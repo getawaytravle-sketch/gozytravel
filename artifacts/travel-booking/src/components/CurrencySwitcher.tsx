@@ -1,5 +1,6 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useCurrency, CURRENCIES } from '@/contexts/CurrencyContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -8,48 +9,28 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 
-const currencies = [
-  { code: 'USD', symbol: '$' },
-  { code: 'EUR', symbol: '€' },
-  { code: 'GBP', symbol: '£' },
-  { code: 'AED', symbol: 'د.إ' },
-  { code: 'SAR', symbol: '﷼' },
-  { code: 'JPY', symbol: '¥' },
-];
-
 export function CurrencySwitcher() {
-  const [currency, setCurrency] = useState('USD');
-
-  useEffect(() => {
-    const stored = localStorage.getItem('currency');
-    if (stored) {
-      setCurrency(stored);
-    }
-  }, []);
-
-  const handleSelect = (code: string) => {
-    setCurrency(code);
-    localStorage.setItem('currency', code);
-  };
-
-  const currentSymbol = currencies.find(c => c.code === currency)?.symbol;
+  const { currency, setCurrencyCode } = useCurrency();
+  const { language } = useLanguage();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-9 font-medium px-2">
-          {currentSymbol} {currency}
+        <Button variant="ghost" className="h-9 font-medium px-2 text-sm gap-1">
+          <span>{currency.symbol}</span>
+          <span>{currency.code}</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
-        {currencies.map((c) => (
-          <DropdownMenuItem 
-            key={c.code} 
-            onClick={() => handleSelect(c.code)}
-            className={currency === c.code ? 'bg-muted' : ''}
+      <DropdownMenuContent align="end" className="min-w-[180px]">
+        {CURRENCIES.map((c) => (
+          <DropdownMenuItem
+            key={c.code}
+            onClick={() => setCurrencyCode(c.code)}
+            className={`flex items-center justify-between gap-3 ${currency.code === c.code ? 'bg-muted font-semibold' : ''}`}
           >
-            <span className="mr-2 font-mono text-muted-foreground w-4 inline-block">{c.symbol}</span>
-            {c.code}
+            <span className="font-mono text-muted-foreground w-5 text-center">{c.symbol}</span>
+            <span className="flex-1">{language === 'ar' ? c.nameAr : c.nameEn}</span>
+            <span className="text-xs text-muted-foreground">{c.code}</span>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

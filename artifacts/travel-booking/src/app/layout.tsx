@@ -5,13 +5,30 @@ import { Footer } from '@/components/Footer';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'SkyBook - Find Your Perfect Journey',
-  description: 'Premium travel booking platform for flights and hotels worldwide.',
+  title: 'GetAwayTravle - اكتشف رحلتك المثالية',
+  description: 'منصة حجز السفر المتميزة في السعودية والخليج - أفضل أسعار الطيران والفنادق حول العالم على getawaytravle.com',
+  keywords: 'حجز طيران, فنادق, سفر, السعودية, دبي, رحلات رخيصة, GetAwayTravle',
+  metadataBase: new URL('https://getawaytravle.com'),
   openGraph: {
-    title: 'SkyBook - Find Your Perfect Journey',
-    description: 'Premium travel booking platform for flights and hotels worldwide.',
-    type: 'website'
-  }
+    title: 'GetAwayTravle - اكتشف رحلتك المثالية',
+    description: 'أفضل أسعار الطيران والفنادق في السعودية والخليج وحول العالم',
+    type: 'website',
+    locale: 'ar_SA',
+    siteName: 'GetAwayTravle',
+    url: 'https://getawaytravle.com',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'GetAwayTravle - اكتشف رحلتك المثالية',
+    description: 'أفضل أسعار الطيران والفنادق في السعودية والخليج',
+  },
+  alternates: {
+    canonical: 'https://getawaytravle.com',
+    languages: {
+      'ar-SA': 'https://getawaytravle.com',
+      'en-US': 'https://getawaytravle.com/en',
+    },
+  },
 };
 
 export default function RootLayout({
@@ -20,7 +37,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body className="flex min-h-screen flex-col">
         <Providers>
           <Navbar />

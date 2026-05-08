@@ -7,7 +7,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { Globe } from 'lucide-react';
 
 export function LanguageSwitcher() {
   const { language, setLanguage } = useLanguage();
@@ -15,17 +14,19 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="h-9 w-9">
-          <Globe className="h-4 w-4" />
-          <span className="sr-only">Switch language</span>
+        <Button variant="ghost" className="h-9 px-2 text-sm font-medium gap-1.5">
+          <span>{language === 'ar' ? '🇸🇦' : '🇬🇧'}</span>
+          <span>{language === 'ar' ? 'عربي' : 'EN'}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={() => setLanguage('en')} className={language === 'en' ? 'bg-muted' : ''}>
-          English (EN)
+        <DropdownMenuItem onClick={() => setLanguage('ar')} className={`gap-3 ${language === 'ar' ? 'bg-muted font-semibold' : ''}`}>
+          <span>🇸🇦</span>
+          <span>العربية</span>
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setLanguage('ar')} className={language === 'ar' ? 'bg-muted' : ''}>
-          العربية (AR)
+        <DropdownMenuItem onClick={() => setLanguage('en')} className={`gap-3 ${language === 'en' ? 'bg-muted font-semibold' : ''}`}>
+          <span>🇬🇧</span>
+          <span>English</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
