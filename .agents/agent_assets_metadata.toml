@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "vUeG4QunM6uU70Bk-GavS"
+uri = "file://artifacts/travel-booking/public/hero-bg.jpg"
+type = "image"
+title = "luxury travel resort beautiful ocean view sky background"

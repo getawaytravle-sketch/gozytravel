@@ -3,13 +3,22 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Travel Booking API - Flights, Hotels, Destinations
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: flights
+    description: Flight search and details
+  - name: hotels
+    description: Hotel search and details
+  - name: destinations
+    description: Destination listings
+  - name: newsletter
+    description: Newsletter subscription
+
 paths:
   /healthz:
     get:
@@ -24,6 +33,250 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /flights/search:
+    get:
+      operationId: searchFlights
+      tags: [flights]
+      summary: Search flights
+      description: Search available flights based on criteria
+      parameters:
+        - name: origin
+          in: query
+          schema:
+            type: string
+        - name: destination
+          in: query
+          schema:
+            type: string
+        - name: departDate
+          in: query
+          schema:
+            type: string
+        - name: returnDate
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: passengers
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: cabin
+          in: query
+          schema:
+            type: string
+            enum: [economy, premium_economy, business, first]
+            default: economy
+        - name: tripType
+          in: query
+          schema:
+            type: string
+            enum: [one_way, round_trip]
+            default: round_trip
+        - name: maxPrice
+          in: query
+          schema:
+            type: ["number", "null"]
+        - name: airline
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: stops
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Flight search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Flight"
+
+  /flights/{id}:
+    get:
+      operationId: getFlight
+      tags: [flights]
+      summary: Get flight by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Flight details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Flight"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /hotels/search:
+    get:
+      operationId: searchHotels
+      tags: [hotels]
+      summary: Search hotels
+      description: Search available hotels based on criteria
+      parameters:
+        - name: destination
+          in: query
+          schema:
+            type: string
+        - name: checkin
+          in: query
+          schema:
+            type: string
+        - name: checkout
+          in: query
+          schema:
+            type: string
+        - name: guests
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: rooms
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: maxPrice
+          in: query
+          schema:
+            type: ["number", "null"]
+        - name: minStars
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: amenities
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Hotel search results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Hotel"
+
+  /hotels/trending:
+    get:
+      operationId: getTrendingHotels
+      tags: [hotels]
+      summary: Get trending hotels
+      responses:
+        "200":
+          description: List of trending hotels
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Hotel"
+
+  /hotels/{id}:
+    get:
+      operationId: getHotel
+      tags: [hotels]
+      summary: Get hotel by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Hotel details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hotel"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /destinations/popular:
+    get:
+      operationId: getPopularDestinations
+      tags: [destinations]
+      summary: Get popular destinations
+      responses:
+        "200":
+          description: List of popular destinations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Destination"
+
+  /destinations/{slug}:
+    get:
+      operationId: getDestination
+      tags: [destinations]
+      summary: Get destination by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Destination details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Destination"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /newsletter/subscribe:
+    post:
+      operationId: subscribeNewsletter
+      tags: [newsletter]
+      summary: Subscribe to newsletter
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewsletterSubscribeBody"
+      responses:
+        "201":
+          description: Successfully subscribed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NewsletterSubscribeResponse"
+        "400":
+          description: Invalid email
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +287,219 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Flight:
+      type: object
+      properties:
+        id:
+          type: string
+        airline:
+          type: string
+        airlineCode:
+          type: string
+        airlineLogo:
+          type: ["string", "null"]
+        flightNumber:
+          type: string
+        origin:
+          type: string
+        originCity:
+          type: string
+        originAirport:
+          type: string
+        destination:
+          type: string
+        destinationCity:
+          type: string
+        destinationAirport:
+          type: string
+        departureTime:
+          type: string
+        arrivalTime:
+          type: string
+        duration:
+          type: string
+        durationMinutes:
+          type: integer
+        stops:
+          type: integer
+        stopCities:
+          type: array
+          items:
+            type: string
+        price:
+          type: number
+        currency:
+          type: string
+        cabin:
+          type: string
+        availableSeats:
+          type: integer
+        baggage:
+          type: string
+        refundable:
+          type: boolean
+        amenities:
+          type: array
+          items:
+            type: string
+        travelpayoutsUrl:
+          type: ["string", "null"]
+      required:
+        - id
+        - airline
+        - airlineCode
+        - flightNumber
+        - origin
+        - originCity
+        - originAirport
+        - destination
+        - destinationCity
+        - destinationAirport
+        - departureTime
+        - arrivalTime
+        - duration
+        - durationMinutes
+        - stops
+        - stopCities
+        - price
+        - currency
+        - cabin
+        - availableSeats
+        - baggage
+        - refundable
+        - amenities
+
+    Hotel:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        location:
+          type: string
+        city:
+          type: string
+        country:
+          type: string
+        stars:
+          type: integer
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        price:
+          type: number
+        currency:
+          type: string
+        image:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        amenities:
+          type: array
+          items:
+            type: string
+        description:
+          type: string
+        trending:
+          type: boolean
+        travelpayoutsUrl:
+          type: ["string", "null"]
+      required:
+        - id
+        - name
+        - slug
+        - location
+        - city
+        - country
+        - stars
+        - rating
+        - reviewCount
+        - price
+        - currency
+        - image
+        - images
+        - amenities
+        - description
+        - trending
+
+    Destination:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        country:
+          type: string
+        continent:
+          type: string
+        image:
+          type: string
+        description:
+          type: string
+        flightPrice:
+          type: number
+        currency:
+          type: string
+        popular:
+          type: boolean
+        highlights:
+          type: array
+          items:
+            type: string
+        bestTimeToVisit:
+          type: string
+        climate:
+          type: string
+      required:
+        - id
+        - name
+        - slug
+        - country
+        - continent
+        - image
+        - description
+        - flightPrice
+        - currency
+        - popular
+        - highlights
+        - bestTimeToVisit
+        - climate
+
+    NewsletterSubscribeBody:
+      type: object
+      properties:
+        email:
+          type: string
+        language:
+          type: string
+          default: en
+      required:
+        - email
+
+    NewsletterSubscribeResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        email:
+          type: string
+      required:
+        - message
+        - email

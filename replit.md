@@ -1,44 +1,68 @@
-# [Project name]
+# SkyBook
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A premium travel booking search engine for flights and hotels worldwide — like Skyscanner meets Booking.com. Multi-language (EN/AR), multi-currency, dark/light mode, SEO optimized, Framer Motion animations.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
+- `pnpm --filter @workspace/travel-booking run dev` — run the Next.js frontend (port from $PORT env)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
+- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- **Frontend**: Next.js 15 App Router, React 19, Tailwind CSS v4, Framer Motion, Lucide icons, next-themes, shadcn/ui components
+- **API**: Express 5
+- **DB**: PostgreSQL + Drizzle ORM
+- **Validation**: Zod (`zod/v4`), `drizzle-zod`
+- **API codegen**: Orval (from OpenAPI spec → React Query hooks)
+- **Build**: esbuild (CJS bundle for server)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/travel-booking/` — Next.js 15 frontend (App Router, `src/` layout)
+  - `src/app/` — pages (home, /flights, /hotels, /destinations/[slug], /about, /contact)
+  - `src/app/globals.css` — CSS theme (ocean-blue palette, Plus Jakarta Sans font)
+  - `src/components/` — all UI components (Navbar, Footer, SearchBox, FlightCard, HotelCard, DestinationCard, FilterSidebar, etc.)
+  - `src/contexts/LanguageContext.tsx` — EN/AR language support
+  - `src/components/ui/` — shadcn/ui base components
+- `artifacts/api-server/` — Express 5 REST API
+  - `src/routes/` — flights, hotels, destinations, newsletter, health
+- `lib/api-spec/openapi.yaml` — OpenAPI 3.0 contract (source of truth)
+- `lib/api-client-react/src/generated/` — auto-generated React Query hooks & Zod schemas
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Contract-first API: OpenAPI spec → Orval codegen → typed React Query hooks used throughout the frontend
+- Next.js App Router with client components for interactive UI; server components export metadata for SEO
+- `suppressHydrationWarning` on `<html>` to prevent next-themes dark mode SSR mismatch
+- CSS theme in `src/app/globals.css` (not `src/index.css` which is the legacy Vite file, unused)
+- All API calls go through the shared reverse proxy at `/api/*` → Express server on port 8080
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Home**: Hero search (flights/hotels tabs), popular destinations grid, trending hotels, why-choose-us features, newsletter signup
+- **Flights** (`/flights`): Search results with filter sidebar (price, stops, airline, cabin, departure time)
+- **Hotels** (`/hotels`): Search results with filter sidebar (price, star rating, amenities, rating)
+- **Destinations** (`/destinations/[slug]`): Destination detail with highlights, climate, flight prices, CTAs
+- **About & Contact**: Informational pages with contact form
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- App name: SkyBook
+- Primary color: ocean blue (hsl(211, 90%, 45%))
+- Font: Plus Jakarta Sans
+- Affiliate-ready for Travelpayouts integration (Book Now / View Deal links)
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Always run `pnpm --filter @workspace/api-spec run codegen` after changing `lib/api-spec/openapi.yaml`
+- Do NOT run `pnpm dev` at the workspace root — use `restart_workflow` or the Replit workflow panel
+- `src/index.css` is the legacy Vite entry CSS and is NOT imported by Next.js — edit `src/app/globals.css` for theme changes
+- Next.js app uses `process.env.NEXT_PUBLIC_*` (not `import.meta.env`)
 
 ## Pointers
 
