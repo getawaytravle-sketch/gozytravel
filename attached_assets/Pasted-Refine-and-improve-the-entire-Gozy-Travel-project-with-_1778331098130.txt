@@ -1,0 +1,99 @@
+Refine and improve the entire Gozy Travel project with professional multilingual travel UX behavior.
+
+LANGUAGE SYSTEM FIX:
+Currently some pages are partially translated only.
+
+Fix ALL pages to become fully locale-aware:
+- Every page must completely change based on selected language
+- Translate:
+  - Titles
+  - Descriptions
+  - Buttons
+  - Navigation
+  - Destinations
+  - Hotel names
+  - Hotel descriptions
+  - Travel info
+  - Labels
+  - Highlights
+  - Cards
+  - Forms
+  - Footer
+  - SEO metadata
+
+Ensure:
+- Arabic pages use RTL correctly
+- English pages use LTR
+- Dynamic localized content architecture everywhere
+
+FLIGHT SEARCH TYPES:
+Replace current simple flight search with professional flight types selector similar to Skyscanner.
+
+Add:
+- One Way (رحلة ذهاب فقط)
+- Round Trip (ذهاب وعودة)
+- Multi City (متعدد الوجهات)
+
+Behavior:
+- Dynamic form fields based on selected trip type
+- Multi-city should allow adding/removing destinations
+- Smooth animated transitions
+
+REMOVE SPECIAL ASSISTANCE:
+- Remove special assistance feature completely
+- Simplify traveler selector
+
+TRAVELER SELECTOR:
+Keep only:
+- Adults
+- Children
+- Infants
+- Cabin class:
+  - Economy
+  - Business
+  - First
+
+CURRENT PAGE INDICATOR:
+Improve navbar UX:
+- Clearly show active/current page
+- Active page should have:
+  - colored underline
+  - active text color
+  - subtle animation
+- Works for all locales
+
+Examples:
+- Home
+- Flights
+- Hotels
+- Destinations
+- About
+- Contact
+
+DESTINATION PAGE IMPROVEMENTS:
+Fix mixed language issues:
+- Destination title should fully localize
+- "About London" should become:
+  - Arabic: "عن لندن"
+  - English: "About London"
+- Highlights section should fully translate
+- Travel info should fully translate
+
+UI/UX IMPROVEMENTS:
+- Improve spacing consistency
+- Improve RTL layouts
+- Improve mobile responsiveness
+- Add cleaner typography hierarchy
+- Better alignment for Arabic text
+- Add smoother hover animations
+- Improve section balance
+
+SEO:
+- Add localized URLs:
+  /ar
+  /en
+  /tr
+- Add hreflang tags
+- Localized metadata for each page
+
+Make everything fully polished, multilingual, and production-ready.

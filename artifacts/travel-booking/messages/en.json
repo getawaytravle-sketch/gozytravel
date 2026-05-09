@@ -4,12 +4,11 @@
   "search": {
     "searchFlights": "Search Flights", "searchHotels": "Search Hotels", "whereFrom": "Where from?", "whereTo": "Where to?", "whereGoing": "Where are you going?",
     "checkIn": "Check-in", "checkOut": "Check-out", "guests": "Guests", "rooms": "Rooms", "passengers": "Passengers",
-    "departDate": "Departure Date", "returnDate": "Return Date", "roundTrip": "Round Trip", "oneWay": "One Way",
-    "economy": "Economy", "business": "Business", "firstClass": "First Class", "premiumEconomy": "Premium Economy",
+    "departDate": "Departure Date", "returnDate": "Return Date", "roundTrip": "Round Trip", "oneWay": "One Way", "multiCity": "Multi-City",
+    "addFlight": "Add Flight",
+    "economy": "Economy", "business": "Business", "firstClass": "First Class",
     "adults": "Adults", "adultsDesc": "Age 12+", "children": "Children", "childrenDesc": "Ages 2–11", "infants": "Infants", "infantsDesc": "Under 2",
-    "done": "Done", "travelerCount": "{count} Traveler", "travelersCount": "{count} Travelers",
-    "specialAssistance": "Special Assistance", "wheelchair": "Wheelchair assistance", "medicalAssistance": "Medical assistance",
-    "elderlyAssistance": "Elderly assistance", "accessibility": "Accessibility support", "travelingWithPets": "Traveling with pets", "extraBaggage": "Extra baggage needs"
+    "done": "Done", "travelerCount": "{count} Traveler", "travelersCount": "{count} Travelers"
   },
   "cityNames": {
     "riyadh": "Riyadh", "dubai": "Dubai", "istanbul": "Istanbul", "london": "London", "maldives": "Maldives",
@@ -30,7 +29,7 @@
   },
   "testimonials": { "title": "What Our Travelers Say", "subtitle": "Real experiences from real travelers around the world" },
   "newsletter": { "title": "Unlock Exclusive Deals", "subtitle": "Subscribe to our newsletter and be the first to know about the best flight and hotel deals.", "placeholder": "Enter your email address", "subscribe": "Subscribe", "subscribing": "Subscribing...", "success": "Successfully subscribed!" },
-  "footer": { "quickLinks": "Quick Links", "support": "Support", "helpCenter": "Help Center", "privacy": "Privacy Policy", "terms": "Terms of Service", "contactUs": "Contact Us", "allRights": "All rights reserved.", "tagline": "Your premium travel concierge for the best flights and hotels in Saudi Arabia, the Gulf, and worldwide." },
+  "footer": { "quickLinks": "Quick Links", "support": "Support", "helpCenter": "Help Center", "privacy": "Privacy Policy", "terms": "Terms of Service", "contactUs": "Contact Us", "allRights": "All rights reserved.", "tagline": "Your premium travel concierge for the best flights and hotels in Saudi Arabia, the Gulf, and worldwide.", "address1": "Riyadh, Saudi Arabia", "address2": "King Fahd Rd, Al Olaya District" },
   "about": { "title": "About Gozy Travel", "subtitle": "We believe that travel should be seamless, inspiring, and accessible to everyone.", "mission": "Our Mission", "missionText": "To connect people with places, cultures, and experiences through a beautifully crafted, effortless booking platform.", "globalReach": "Global Reach", "globalReachText": "Partnering with thousands of airlines and luxury hotels globally to bring you the best options.", "whyUs": "Why Travelers Choose Us", "trustedSecure": "Trusted & Secure", "trustedSecureDesc": "Your data and bookings are protected by industry-leading security.", "customerFirst": "Customer First", "customerFirstDesc": "24/7 dedicated support team ready to assist you anywhere in the world." },
   "contact": { "title": "Contact Us", "subtitle": "Have a question about your booking or need travel advice? Our concierge team is here 24/7.", "firstName": "First Name", "lastName": "Last Name", "email": "Email Address", "subject": "Subject", "message": "Message", "send": "Send Message", "sending": "Sending...", "sent": "Message sent successfully! We'll get back to you shortly." },
   "destinations": { "about": "About", "highlights": "Highlights", "travelInfo": "Travel Info", "bestTime": "Best time to visit", "climate": "Climate", "checkDates": "Check Dates", "searchFlights": "Search Flights", "findHotels": "Find Hotels", "notFound": "Destination not found", "returnHome": "Return Home" },

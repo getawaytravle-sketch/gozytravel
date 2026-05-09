@@ -98,8 +98,8 @@ export function Footer() {
           <div>
             <h4 className="font-semibold mb-4">{tFooter('contactUs')}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>الرياض، المملكة العربية السعودية</li>
-              <li>طريق الملك فهد، حي العليا</li>
+              <li>{tFooter('address1')}</li>
+              <li>{tFooter('address2')}</li>
               <li>
                 <a href="mailto:support@gozytravel.com" className="hover:text-primary transition-colors">
                   support@gozytravel.com

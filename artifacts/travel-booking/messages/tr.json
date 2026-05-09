@@ -4,12 +4,11 @@
   "search": {
     "searchFlights": "Uçuş Ara", "searchHotels": "Otel Ara", "whereFrom": "Nereden?", "whereTo": "Nereye?", "whereGoing": "Nereye gidiyorsunuz?",
     "checkIn": "Giriş", "checkOut": "Çıkış", "guests": "Misafirler", "rooms": "Odalar", "passengers": "Yolcular",
-    "departDate": "Kalkış Tarihi", "returnDate": "Dönüş Tarihi", "roundTrip": "Gidiş-Dönüş", "oneWay": "Tek Yön",
-    "economy": "Ekonomi", "business": "Business", "firstClass": "Birinci Sınıf", "premiumEconomy": "Premium Ekonomi",
+    "departDate": "Kalkış Tarihi", "returnDate": "Dönüş Tarihi", "roundTrip": "Gidiş-Dönüş", "oneWay": "Tek Yön", "multiCity": "Çok Şehirli",
+    "addFlight": "Uçuş Ekle",
+    "economy": "Ekonomi", "business": "Business", "firstClass": "Birinci Sınıf",
     "adults": "Yetişkinler", "adultsDesc": "12 yaş ve üzeri", "children": "Çocuklar", "childrenDesc": "2–11 yaş", "infants": "Bebekler", "infantsDesc": "2 yaş altı",
-    "done": "Tamam", "travelerCount": "{count} Yolcu", "travelersCount": "{count} Yolcu",
-    "specialAssistance": "Özel Yardım", "wheelchair": "Tekerlekli sandalye yardımı", "medicalAssistance": "Tıbbi yardım",
-    "elderlyAssistance": "Yaşlı yolcu yardımı", "accessibility": "Erişilebilirlik desteği", "travelingWithPets": "Evcil hayvanla seyahat", "extraBaggage": "Ekstra bagaj ihtiyacı"
+    "done": "Tamam", "travelerCount": "{count} Yolcu", "travelersCount": "{count} Yolcu"
   },
   "cityNames": {
     "riyadh": "Riyad", "dubai": "Dubai", "istanbul": "İstanbul", "london": "Londra", "maldives": "Maldivler",
@@ -22,7 +21,7 @@
   "home": { "popularDests": "Popüler Destinasyonlar", "popularDestsSubtitle": "Suudi Arabistan, Körfez ve dünyada en çok sevilen şehirleri keşfedin", "trendingHotels": "Trend Oteller", "trendingHotelsSubtitle": "Seyahatçilerimizin en yüksek puan verdiği lüks konaklamalar", "viewAll": "Tümünü gör", "whyChoose": "Neden Gozy Travel", "whyChooseSubtitle": "Her yolcu için özel ayrıcalıklarla premium, sorunsuz rezervasyon deneyimi", "bestPrice": "En İyi Fiyat Garantisi", "bestPriceDesc": "Daha düşük fiyat buldunuz mu? Eşleştiririz ve indirim ekleriz.", "support24": "7/24 Destek", "support24Desc": "Uzman konserj ekibimiz her zaman yardımınıza hazır.", "easyCancel": "Kolay İptal", "easyCancelDesc": "Esnek rezervasyon seçenekleri ve sorunsuz iade politikaları.", "trustedPartners": "Güvenilir Ortaklar", "trustedPartnersDesc": "Yalnızca en iyi havayolları ve otelleriyle çalışıyoruz." },
   "testimonials": { "title": "Gezginlerimiz Ne Diyor", "subtitle": "Dünyanın dört bir yanından gerçek gezginlerin gerçek deneyimleri" },
   "newsletter": { "title": "Özel Fırsatları Kaçırmayın", "subtitle": "Bültenimize abone olun ve en iyi uçuş ve otel fırsatlarından ilk siz haberdar olun.", "placeholder": "E-posta adresinizi girin", "subscribe": "Abone Ol", "subscribing": "Abone olunuyor...", "success": "Başarıyla abone oldunuz!" },
-  "footer": { "quickLinks": "Hızlı Bağlantılar", "support": "Destek", "helpCenter": "Yardım Merkezi", "privacy": "Gizlilik Politikası", "terms": "Kullanım Koşulları", "contactUs": "Bize Ulaşın", "allRights": "Tüm hakları saklıdır.", "tagline": "Suudi Arabistan, Körfez ve dünya genelinde en iyi uçuş ve oteller için premium seyahat rehberiniz." },
+  "footer": { "quickLinks": "Hızlı Bağlantılar", "support": "Destek", "helpCenter": "Yardım Merkezi", "privacy": "Gizlilik Politikası", "terms": "Kullanım Koşulları", "contactUs": "Bize Ulaşın", "allRights": "Tüm hakları saklıdır.", "tagline": "Suudi Arabistan, Körfez ve dünya genelinde en iyi uçuş ve oteller için premium seyahat rehberiniz.", "address1": "Riyad, Suudi Arabistan", "address2": "Kral Fahd Caddesi, Al Olaya Bölgesi" },
   "about": { "title": "Hakkımızda", "subtitle": "Seyahatin herkes için kolay, ilham verici ve erişilebilir olması gerektiğine inanıyoruz.", "mission": "Misyonumuz", "missionText": "İnsanları mekânlar, kültürler ve deneyimlerle özenle tasarlanmış, zahmetsiz bir rezervasyon platformu aracılığıyla buluşturmak.", "globalReach": "Küresel Erişim", "globalReachText": "Size en iyi seçenekleri sunmak için dünya genelinde binlerce havayolu ve lüks otel ile iş birliği yapıyoruz.", "whyUs": "Seyahatçiler Neden Bizi Seçiyor", "trustedSecure": "Güvenilir ve Güvenli", "trustedSecureDesc": "Verileriniz ve rezervasyonlarınız sektör lideri güvenlik standartlarıyla korunmaktadır.", "customerFirst": "Müşteri Önce", "customerFirstDesc": "7/24 destek ekibimiz dünyanın her yerinde size yardımcı olmaya hazır." },
   "contact": { "title": "İletişime Geçin", "subtitle": "Rezervasyonunuzla ilgili sorunuz mu var? Konserj ekibimiz 7/24 burada.", "firstName": "Ad", "lastName": "Soyad", "email": "E-posta Adresi", "subject": "Konu", "message": "Mesaj", "send": "Mesaj Gönder", "sending": "Gönderiliyor...", "sent": "Mesajınız başarıyla gönderildi! Kısa sürede dönüş yapacağız." },
   "destinations": { "about": "Hakkında", "highlights": "Öne Çıkanlar", "travelInfo": "Seyahat Bilgisi", "bestTime": "En iyi ziyaret zamanı", "climate": "İklim", "checkDates": "Tarihleri Kontrol Et", "searchFlights": "Uçuş Ara", "findHotels": "Otel Bul", "notFound": "Destinasyon bulunamadı", "returnHome": "Ana Sayfaya Dön" },

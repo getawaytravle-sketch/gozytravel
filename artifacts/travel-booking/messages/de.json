@@ -4,12 +4,11 @@
   "search": {
     "searchFlights": "Flüge suchen", "searchHotels": "Hotels suchen", "whereFrom": "Von wo?", "whereTo": "Wohin?", "whereGoing": "Wohin reisen Sie?",
     "checkIn": "Anreise", "checkOut": "Abreise", "guests": "Gäste", "rooms": "Zimmer", "passengers": "Passagiere",
-    "departDate": "Abflugdatum", "returnDate": "Rückflugdatum", "roundTrip": "Hin- und Rückflug", "oneWay": "Nur Hinflug",
-    "economy": "Economy", "business": "Business", "firstClass": "Erste Klasse", "premiumEconomy": "Premium Economy",
+    "departDate": "Abflugdatum", "returnDate": "Rückflugdatum", "roundTrip": "Hin- und Rückflug", "oneWay": "Nur Hinflug", "multiCity": "Mehrere Städte",
+    "addFlight": "Flug hinzufügen",
+    "economy": "Economy", "business": "Business", "firstClass": "Erste Klasse",
     "adults": "Erwachsene", "adultsDesc": "Ab 12 Jahre", "children": "Kinder", "childrenDesc": "2–11 Jahre", "infants": "Kleinkinder", "infantsDesc": "Unter 2 Jahre",
-    "done": "Fertig", "travelerCount": "{count} Reisender", "travelersCount": "{count} Reisende",
-    "specialAssistance": "Besondere Bedürfnisse", "wheelchair": "Rollstuhlhilfe", "medicalAssistance": "Medizinische Hilfe",
-    "elderlyAssistance": "Seniorenhilfe", "accessibility": "Barrierefreiheit", "travelingWithPets": "Reise mit Haustieren", "extraBaggage": "Zusätzliches Gepäck"
+    "done": "Fertig", "travelerCount": "{count} Reisender", "travelersCount": "{count} Reisende"
   },
   "cityNames": {
     "riyadh": "Riad", "dubai": "Dubai", "istanbul": "Istanbul", "london": "London", "maldives": "Malediven",
@@ -22,7 +21,7 @@
   "home": { "popularDests": "Beliebte Reiseziele", "popularDestsSubtitle": "Entdecke die beliebtesten Städte in Saudi-Arabien, am Golf und weltweit", "trendingHotels": "Trendhotels", "trendingHotelsSubtitle": "Luxusunterkünfte mit den besten Bewertungen unserer Reisenden", "viewAll": "Alle anzeigen", "whyChoose": "Warum Gozy Travel wählen", "whyChooseSubtitle": "Premium-Buchungserlebnis mit exklusiven Vorteilen für jeden Reisenden", "bestPrice": "Bestpreisgarantie", "bestPriceDesc": "Günstigeren Preis gefunden? Wir gleichen ihn an und geben einen Rabatt.", "support24": "24/7 Support", "support24Desc": "Unser Concierge-Team ist immer für Sie da.", "easyCancel": "Einfache Stornierung", "easyCancelDesc": "Flexible Buchungen mit unkomplizierten Erstattungsrichtlinien.", "trustedPartners": "Vertrauensvolle Partner", "trustedPartnersDesc": "Wir arbeiten nur mit den besten Fluggesellschaften und Hotels weltweit." },
   "testimonials": { "title": "Was unsere Reisenden sagen", "subtitle": "Echte Erfahrungen von echten Reisenden aus aller Welt" },
   "newsletter": { "title": "Exklusive Angebote freischalten", "subtitle": "Abonniere unseren Newsletter und erfahre als Erster von den besten Reiseangeboten.", "placeholder": "E-Mail-Adresse eingeben", "subscribe": "Abonnieren", "subscribing": "Wird abonniert...", "success": "Erfolgreich abonniert!" },
-  "footer": { "quickLinks": "Schnelllinks", "support": "Support", "helpCenter": "Hilfezentrum", "privacy": "Datenschutz", "terms": "Nutzungsbedingungen", "contactUs": "Kontakt", "allRights": "Alle Rechte vorbehalten.", "tagline": "Ihr Premium-Reiseführer für die besten Flüge und Hotels in Saudi-Arabien, am Golf und weltweit." },
+  "footer": { "quickLinks": "Schnelllinks", "support": "Support", "helpCenter": "Hilfezentrum", "privacy": "Datenschutz", "terms": "Nutzungsbedingungen", "contactUs": "Kontakt", "allRights": "Alle Rechte vorbehalten.", "tagline": "Ihr Premium-Reiseführer für die besten Flüge und Hotels in Saudi-Arabien, am Golf und weltweit.", "address1": "Riad, Saudi-Arabien", "address2": "King Fahd Rd, Al Olaya Viertel" },
   "about": { "title": "Über Gozy Travel", "subtitle": "Wir glauben, dass Reisen nahtlos, inspirierend und für jeden zugänglich sein sollte.", "mission": "Unsere Mission", "missionText": "Menschen mit Orten, Kulturen und Erlebnissen über eine durchdachte Buchungsplattform zu verbinden.", "globalReach": "Globale Reichweite", "globalReachText": "Wir kooperieren mit tausenden Fluggesellschaften und Luxushotels weltweit.", "whyUs": "Warum Reisende uns wählen", "trustedSecure": "Vertrauenswürdig & sicher", "trustedSecureDesc": "Ihre Daten und Buchungen sind durch branchenführende Sicherheitsstandards geschützt.", "customerFirst": "Kunde zuerst", "customerFirstDesc": "Unser Support-Team ist rund um die Uhr für Sie da." },
   "contact": { "title": "Kontakt", "subtitle": "Fragen zu Ihrer Buchung? Unser Concierge-Team ist rund um die Uhr erreichbar.", "firstName": "Vorname", "lastName": "Nachname", "email": "E-Mail-Adresse", "subject": "Betreff", "message": "Nachricht", "send": "Nachricht senden", "sending": "Wird gesendet...", "sent": "Nachricht erfolgreich gesendet! Wir melden uns bald." },
   "destinations": { "about": "Über", "highlights": "Highlights", "travelInfo": "Reiseinfos", "bestTime": "Beste Reisezeit", "climate": "Klima", "checkDates": "Termine prüfen", "searchFlights": "Flüge suchen", "findHotels": "Hotels finden", "notFound": "Reiseziel nicht gefunden", "returnHome": "Zur Startseite" },

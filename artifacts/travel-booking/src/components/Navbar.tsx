@@ -1,7 +1,7 @@
 'use client';
 import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { LocaleSwitcher } from './LocaleSwitcher';
 import { CurrencySwitcher } from './CurrencySwitcher';
 import { Button } from '@/components/ui/button';
@@ -60,6 +60,7 @@ const SOCIAL_LINKS = [
 export function Navbar() {
   const { theme, setTheme } = useTheme();
   const t = useTranslations('nav');
+  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -67,6 +68,12 @@ export function Navbar() {
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const isActive = (href: string) => {
+    if (href === '/') return pathname === '/';
+    const segment = '/' + (href as string).replace(/^\//, '').split('/')[0];
+    return pathname === segment || pathname.startsWith(segment + '/');
+  };
 
   const navLinks = [
     { href: '/' as const, label: t('home') },
@@ -85,12 +92,25 @@ export function Navbar() {
           <span className="font-black text-xl tracking-tight">Gozy Travel</span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-6">
-          {navLinks.map((link) => (
-            <Link key={link.href} href={link.href} className="text-sm font-medium text-foreground/80 hover:text-primary transition-colors">
-              {link.label}
-            </Link>
-          ))}
+        <nav className="hidden md:flex items-center gap-1">
+          {navLinks.map((link) => {
+            const active = isActive(link.href);
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`relative px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+                  active
+                    ? 'text-primary'
+                    : 'text-foreground/70 hover:text-primary hover:bg-primary/5'
+                }`}>
+                {link.label}
+                {active && (
+                  <span className="absolute bottom-0 start-3 end-3 h-0.5 bg-primary rounded-full" />
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-1">
@@ -113,11 +133,16 @@ export function Navbar() {
                 <span className="font-black text-xl">Gozy Travel</span>
               </Link>
               <div className="border-b pb-4 mb-2">
-                {navLinks.map((link) => (
-                  <Link key={link.href} href={link.href} className="block py-2.5 text-base font-medium text-foreground hover:text-primary transition-colors">
-                    {link.label}
-                  </Link>
-                ))}
+                {navLinks.map((link) => {
+                  const active = isActive(link.href);
+                  return (
+                    <Link key={link.href} href={link.href}
+                      className={`flex items-center gap-2 py-2.5 text-base font-medium transition-colors ${active ? 'text-primary' : 'text-foreground hover:text-primary'}`}>
+                      {active && <span className="w-1 h-4 bg-primary rounded-full shrink-0" />}
+                      {link.label}
+                    </Link>
+                  );
+                })}
               </div>
               <div className="flex items-center gap-2 flex-wrap pt-2">
                 <CurrencySwitcher />

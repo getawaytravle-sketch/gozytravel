@@ -26,10 +26,11 @@
     "returnDate": "تاريخ العودة",
     "roundTrip": "ذهاب وعودة",
     "oneWay": "ذهاب فقط",
+    "multiCity": "متعدد الوجهات",
+    "addFlight": "إضافة رحلة",
     "economy": "الدرجة الاقتصادية",
     "business": "درجة رجال الأعمال",
     "firstClass": "الدرجة الأولى",
-    "premiumEconomy": "الاقتصادية المميزة",
     "adults": "البالغون",
     "adultsDesc": "12 سنة فأكثر",
     "children": "الأطفال",
@@ -38,14 +39,7 @@
     "infantsDesc": "أقل من سنتين",
     "done": "تأكيد",
     "travelerCount": "{count} مسافر",
-    "travelersCount": "{count} مسافرين",
-    "specialAssistance": "احتياجات خاصة",
-    "wheelchair": "كرسي متحرك",
-    "medicalAssistance": "مساعدة طبية",
-    "elderlyAssistance": "مساعدة لكبار السن",
-    "accessibility": "دعم إمكانية الوصول",
-    "travelingWithPets": "السفر مع حيوانات أليفة",
-    "extraBaggage": "أمتعة إضافية"
+    "travelersCount": "{count} مسافرين"
   },
   "cityNames": {
     "riyadh": "الرياض",
@@ -141,7 +135,9 @@
     "terms": "الشروط والأحكام",
     "contactUs": "تواصل معنا",
     "allRights": "جميع الحقوق محفوظة.",
-    "tagline": "وجهتك المثالية لحجز أفضل رحلات الطيران والفنادق في السعودية والخليج وحول العالم."
+    "tagline": "وجهتك المثالية لحجز أفضل رحلات الطيران والفنادق في السعودية والخليج وحول العالم.",
+    "address1": "الرياض، المملكة العربية السعودية",
+    "address2": "طريق الملك فهد، حي العليا"
   },
   "about": {
     "title": "من نحن",
