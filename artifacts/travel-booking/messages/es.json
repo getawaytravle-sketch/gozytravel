@@ -223,5 +223,25 @@
     "from": "Desde",
     "explore": "Explorar",
     "viewAll": "Ver Todos los Destinos"
+  },
+  "trending": {
+    "title": "Tendencia Ahora",
+    "subtitle": "Los destinos que todos buscan esta semana",
+    "badge": "Tendencias en Vivo",
+    "updatedHourly": "Actualizado por hora",
+    "viewAll": "Ver Todo",
+    "searches": "búsquedas hoy",
+    "from": "Desde",
+    "explore": "Explorar",
+    "hot": "Popular",
+    "rising": "En Alza",
+    "top": "Top Elección"
+  },
+  "weather": {
+    "title": "Clima en Vivo",
+    "live": "En Vivo",
+    "humidity": "Humedad",
+    "wind": "Velocidad del viento",
+    "poweredBy": "Datos meteorológicos vía wttr.in"
   }
 }

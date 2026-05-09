@@ -223,5 +223,25 @@
     "from": "From",
     "explore": "Explore",
     "viewAll": "View All Destinations"
+  },
+  "trending": {
+    "title": "Trending Now",
+    "subtitle": "Destinations everyone is searching this week",
+    "badge": "Live Trends",
+    "updatedHourly": "Updated hourly",
+    "viewAll": "View All",
+    "searches": "searches today",
+    "from": "From",
+    "explore": "Explore",
+    "hot": "Hot",
+    "rising": "Rising",
+    "top": "Top Pick"
+  },
+  "weather": {
+    "title": "Live Weather",
+    "live": "Live",
+    "humidity": "Humidity",
+    "wind": "Wind speed",
+    "poweredBy": "Weather data via wttr.in"
   }
 }

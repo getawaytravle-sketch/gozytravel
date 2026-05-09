@@ -223,5 +223,25 @@
     "from": "Ab",
     "explore": "Entdecken",
     "viewAll": "Alle Reiseziele Anzeigen"
+  },
+  "trending": {
+    "title": "Gerade Im Trend",
+    "subtitle": "Reiseziele, die diese Woche jeder sucht",
+    "badge": "Live-Trends",
+    "updatedHourly": "Stündlich aktualisiert",
+    "viewAll": "Alle Anzeigen",
+    "searches": "Suchen heute",
+    "from": "Ab",
+    "explore": "Entdecken",
+    "hot": "Beliebt",
+    "rising": "Im Aufstieg",
+    "top": "Top-Wahl"
+  },
+  "weather": {
+    "title": "Live-Wetter",
+    "live": "Live",
+    "humidity": "Luftfeuchtigkeit",
+    "wind": "Windgeschwindigkeit",
+    "poweredBy": "Wetterdaten via wttr.in"
   }
 }

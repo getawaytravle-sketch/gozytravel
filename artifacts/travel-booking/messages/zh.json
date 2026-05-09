@@ -223,5 +223,25 @@
     "from": "低至",
     "explore": "探索",
     "viewAll": "查看所有目的地"
+  },
+  "trending": {
+    "title": "当前热门",
+    "subtitle": "本周所有人都在搜索的目的地",
+    "badge": "实时趋势",
+    "updatedHourly": "每小时更新",
+    "viewAll": "查看全部",
+    "searches": "次搜索今日",
+    "from": "低至",
+    "explore": "探索",
+    "hot": "热门",
+    "rising": "上升中",
+    "top": "精选"
+  },
+  "weather": {
+    "title": "实时天气",
+    "live": "实时",
+    "humidity": "湿度",
+    "wind": "风速",
+    "poweredBy": "天气数据来自 wttr.in"
   }
 }

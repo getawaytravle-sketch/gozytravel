@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { Calendar, Sun, MapPin } from 'lucide-react';
+import { WeatherWidget } from '@/components/WeatherWidget';
 import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
@@ -149,6 +150,8 @@ export function DestinationClient({ slug }: { slug: string }) {
                     <Link href={`/flights?destination=${localizedCityName}`}>{tD('checkDates')}</Link>
                   </Button>
                 </div>
+
+                <WeatherWidget slug={slug} />
               </div>
             </div>
           </div>

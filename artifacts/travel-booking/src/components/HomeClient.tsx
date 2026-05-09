@@ -14,6 +14,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useSubscribeNewsletter } from '@workspace/api-client-react';
 import { SeasonalRecommendations } from '@/components/SeasonalRecommendations';
+import { TrendingNow } from '@/components/TrendingNow';
 import type { Hotel, Destination } from '@workspace/api-client-react/src/generated/api.schemas';
 
 const LOCALE_DEST_ORDER: Record<string, string[]> = {
@@ -211,6 +212,8 @@ export function HomeClient() {
       </section>
 
       <SeasonalRecommendations />
+
+      <TrendingNow />
 
       {/* Why Choose */}
       <section className="py-20 bg-muted/30 border-y border-border">

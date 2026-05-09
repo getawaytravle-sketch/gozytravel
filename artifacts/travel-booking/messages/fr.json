@@ -223,5 +223,25 @@
     "from": "À partir de",
     "explore": "Explorer",
     "viewAll": "Voir Toutes les Destinations"
+  },
+  "trending": {
+    "title": "Tendance Maintenant",
+    "subtitle": "Les destinations que tout le monde recherche cette semaine",
+    "badge": "Tendances Live",
+    "updatedHourly": "Mise à jour horaire",
+    "viewAll": "Tout Voir",
+    "searches": "recherches aujourd'hui",
+    "from": "À partir de",
+    "explore": "Explorer",
+    "hot": "Populaire",
+    "rising": "En Hausse",
+    "top": "Top Choix"
+  },
+  "weather": {
+    "title": "Météo en Direct",
+    "live": "Direct",
+    "humidity": "Humidité",
+    "wind": "Vitesse du vent",
+    "poweredBy": "Données météo via wttr.in"
   }
 }

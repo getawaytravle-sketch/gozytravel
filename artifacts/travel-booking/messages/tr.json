@@ -223,5 +223,25 @@
     "from": "İtibaren",
     "explore": "Keşfet",
     "viewAll": "Tüm Destinasyonları Gör"
+  },
+  "trending": {
+    "title": "Şu An Trend",
+    "subtitle": "Bu hafta herkesin aradığı destinasyonlar",
+    "badge": "Canlı Trendler",
+    "updatedHourly": "Saatlik güncellenir",
+    "viewAll": "Tümünü Gör",
+    "searches": "bugün arama",
+    "from": "İtibaren",
+    "explore": "Keşfet",
+    "hot": "Çok Aranan",
+    "rising": "Yükselen",
+    "top": "En İyi"
+  },
+  "weather": {
+    "title": "Canlı Hava Durumu",
+    "live": "Canlı",
+    "humidity": "Nem",
+    "wind": "Rüzgar hızı",
+    "poweredBy": "Hava verisi wttr.in aracılığıyla"
   }
 }

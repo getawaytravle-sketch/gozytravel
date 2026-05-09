@@ -1,0 +1,107 @@
+Upgrade Gozy Travel into a live smart travel platform with dynamic travel intelligence features.
+
+FEATURE 1: TRENDING NOW
+Create a live "Trending Now" section.
+
+Requirements:
+- Show trending destinations dynamically
+- Use:
+  - most searched
+  - most viewed
+  - seasonal popularity
+- Different trending destinations based on locale/country
+- Arabic users see GCC/Middle East trends
+- English users see global trends
+
+UI:
+- Modern animated cards
+- Trending badge
+- Popularity indicators
+- Responsive carousel
+
+FEATURE 2: LIVE WEATHER SYSTEM
+Add real-time weather data for destinations.
+
+Requirements:
+- Display:
+  - temperature
+  - weather condition
+  - weather icon
+  - humidity
+  - best travel time
+- Fully localized
+- Arabic RTL support
+- Dynamic updates
+
+Use weather API integration:
+- OpenWeather API or similar
+
+FEATURE 3: REAL FLIGHT PRICES
+Integrate real live flight pricing.
+
+Requirements:
+- Use Travelpayouts API
+- Display live starting prices
+- Dynamic flight deals
+- Localized currency
+- Auto currency detection
+
+Display:
+- Cheapest flights
+- Best deals today
+- Price trends
+
+FEATURE 4: BEST SEASONS TO TRAVEL
+Create intelligent seasonal recommendations.
+
+Requirements:
+- Dynamic recommendations based on current month
+- Weather-aware suggestions
+- Seasonal travel insights
+- Country-specific travel recommendations
+
+Examples:
+Summer:
+- Bali
+- Maldives
+- London
+
+Winter:
+- Switzerland
+- Vienna
+- Lapland
+
+FEATURE 5: LIVE DESTINATION PAGE
+Enhance destination pages with:
+- Live weather
+- Flight prices
+- Best travel season
+- Popular attractions
+- Localized descriptions
+- Dynamic travel insights
+
+FEATURE 6: PERFORMANCE
+Optimize:
+- API caching
+- Incremental static regeneration
+- Fast loading
+- Skeleton loaders
+- Error handling
+
+FEATURE 7: UI/UX
+Use premium travel-tech design:
+- Smooth animations
+- Modern glassmorphism
+- Clean card layouts
+- Responsive sections
+- Consistent color palette
+- Better typography
+
+FEATURE 8: SEO
+Add:
+- Dynamic metadata
+- Structured data
+- Localized SEO
+- Travel schema markup
+
+Make the platform fully production-ready and scalable.
