@@ -6,21 +6,16 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PlaneTakeoff, PlaneLanding, Wifi, Utensils } from 'lucide-react';
 import Link from 'next/link';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useTranslations, useLocale } from 'next-intl';
 import { useCurrency } from '@/contexts/CurrencyContext';
 
-interface FlightCardProps {
-  flight: Flight;
-}
-
-export function FlightCard({ flight }: FlightCardProps) {
-  const { t, language } = useLanguage();
+export function FlightCard({ flight }: { flight: Flight }) {
+  const t = useTranslations('common');
+  const locale = useLocale();
   const { formatPrice } = useCurrency();
-  const locale = language === 'ar' ? 'ar-SA' : 'en-US';
 
-  const formatTime = (timeStr: string) => {
-    return new Date(timeStr).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
-  };
+  const formatTime = (timeStr: string) =>
+    new Date(timeStr).toLocaleTimeString(locale === 'ar' ? 'ar-SA' : locale, { hour: '2-digit', minute: '2-digit' });
 
   const stopsLabel = flight.stops === 0
     ? t('direct')
@@ -29,7 +24,6 @@ export function FlightCard({ flight }: FlightCardProps) {
   return (
     <Card className="p-5 hover:shadow-lg transition-shadow bg-card duration-300">
       <div className="flex flex-col md:flex-row justify-between gap-6">
-
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-4">
             {flight.airlineLogo ? (
@@ -41,7 +35,7 @@ export function FlightCard({ flight }: FlightCardProps) {
             )}
             <div>
               <h4 className="font-semibold">{flight.airline}</h4>
-              <p className="text-xs text-muted-foreground">{flight.flightNumber} • {flight.cabin}</p>
+              <p className="text-xs text-muted-foreground">{flight.flightNumber} · {flight.cabin}</p>
             </div>
           </div>
 
@@ -80,25 +74,20 @@ export function FlightCard({ flight }: FlightCardProps) {
 
         <div className="flex flex-col items-end justify-between min-w-[180px]">
           <div className="text-end w-full">
-            <p className="text-sm text-muted-foreground">{t('per_adult')}</p>
-            <p className="text-3xl font-bold text-primary" dir="ltr">
-              {formatPrice(flight.price)}
-            </p>
+            <p className="text-sm text-muted-foreground">{t('perAdult')}</p>
+            <p className="text-3xl font-bold text-primary" dir="ltr">{formatPrice(flight.price)}</p>
             {flight.refundable && (
               <Badge variant="outline" className="mt-2 text-green-600 border-green-200 bg-green-50 dark:bg-green-950/20">
                 {t('refundable')}
               </Badge>
             )}
           </div>
-
           <div className="w-full mt-4">
             <Button className="w-full text-base font-semibold" asChild>
-              <Link href={flight.travelpayoutsUrl || '#'}>
-                {t('book_now')}
-              </Link>
+              <Link href={flight.travelpayoutsUrl || '#'}>{t('bookNow')}</Link>
             </Button>
             <p className="text-[10px] text-muted-foreground text-center mt-2">
-              {flight.availableSeats} {t('seats_left')}
+              {flight.availableSeats} {t('seatsLeft')}
             </p>
           </div>
         </div>

@@ -22,6 +22,17 @@ export const CURRENCIES: CurrencyInfo[] = [
   { code: 'GBP', symbol: '£', nameAr: 'جنيه إسترليني', nameEn: 'British Pound', rateFromUSD: 0.79 },
 ];
 
+const CURRENCY_BY_LOCALE: Record<string, CurrencyCode> = {
+  ar: 'SAR',
+  en: 'USD',
+  tr: 'USD',
+  fr: 'EUR',
+  de: 'EUR',
+  es: 'EUR',
+  ru: 'USD',
+  zh: 'USD',
+};
+
 interface CurrencyContextType {
   currency: CurrencyInfo;
   setCurrencyCode: (code: CurrencyCode) => void;
@@ -30,8 +41,9 @@ interface CurrencyContextType {
 
 const CurrencyContext = createContext<CurrencyContextType | undefined>(undefined);
 
-export function CurrencyProvider({ children }: { children: React.ReactNode }) {
-  const [currencyCode, setCurrencyCodeState] = useState<CurrencyCode>('SAR');
+export function CurrencyProvider({ children, locale }: { children: React.ReactNode; locale?: string }) {
+  const localeDefault = (locale && CURRENCY_BY_LOCALE[locale]) || 'SAR';
+  const [currencyCode, setCurrencyCodeState] = useState<CurrencyCode>(localeDefault);
 
   useEffect(() => {
     const stored = localStorage.getItem('skybook_currency') as CurrencyCode;
@@ -49,7 +61,7 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
 
   const formatPrice = (usdPrice: number): string => {
     const converted = Math.round(usdPrice * currency.rateFromUSD);
-    return `${converted.toLocaleString('ar-SA')} ${currency.symbol}`;
+    return `${converted.toLocaleString()} ${currency.symbol}`;
   };
 
   return (

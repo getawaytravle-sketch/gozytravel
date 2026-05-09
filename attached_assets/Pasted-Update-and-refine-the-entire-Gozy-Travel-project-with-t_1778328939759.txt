@@ -1,0 +1,87 @@
+Update and refine the entire Gozy Travel project with the following improvements:
+
+BRANDING UPDATE:
+- Change brand/domain from GetAway Travel to:
+  Gozy Travel
+- Update all metadata, logos, SEO titles, navbar, footer, and page titles
+- New domain:
+  gozytravel.com
+
+CONTACT UPDATE:
+Replace all old emails with:
+support@gozytravel.com
+
+SOCIAL MEDIA UPDATE:
+Update all social links everywhere in the website:
+
+TikTok:
+https://www.tiktok.com/@gozytravel?is_from_webapp=1&sender_device=pc
+
+Snapchat:
+https://snapchat.com/t/4J6n5Msw
+
+Instagram:
+https://instagram.com/gozytravel
+
+X (Twitter):
+https://x.com/gozytravel
+
+YouTube:
+https://youtube.com/@gozytravel
+
+LOCALIZATION IMPROVEMENTS:
+- Make ALL destination names, hotel names, descriptions, labels, buttons, and texts dynamically translated based on current page locale
+- Arabic pages must show Arabic city names and Arabic descriptions
+- English pages must show English names/descriptions
+- Ensure proper locale-based content rendering everywhere
+
+HOTELS SECTION IMPROVEMENTS:
+The “Most Requested Hotels” section currently looks oversized and visually broken.
+
+Fix the entire hotels section:
+- Reduce card height
+- Improve spacing and alignment
+- Make images proportional
+- Improve responsive layout
+- Prevent text overflow
+- Add proper RTL/LTR handling
+- Improve typography hierarchy
+- Add elegant hover animations
+- Make hotel cards consistent size
+- Add better shadows and rounded corners
+- Make the section look similar to Booking.com modern hotel cards
+
+SPECIAL NEEDS FEATURE:
+Add “Special Assistance” options inside passenger/traveler selector:
+- Wheelchair assistance
+- Medical assistance
+- Elderly assistance
+- Accessibility support
+- Traveling with pets
+- Extra baggage needs
+
+PASSENGER SELECTOR:
+Improve traveler selector UI:
+- Adults
+- Children
+- Infants
+- Special assistance
+- Economy / Business / First class
+- Modern dropdown design
+
+UI/UX IMPROVEMENTS:
+- Improve RTL support globally
+- Improve Arabic typography
+- Improve mobile responsiveness
+- Fix section overflow issues
+- Improve card grid consistency
+- Add cleaner spacing
+- Add smoother transitions and animations
+
+SEO:
+- Update canonical URLs to gozytravel.com
+- Update OpenGraph metadata
+- Update multilingual metadata
+- Improve structured data for travel SEO
+
+Make everything fully polished and production-ready.

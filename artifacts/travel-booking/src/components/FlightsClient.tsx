@@ -7,11 +7,11 @@ import { FlightCard } from '@/components/FlightCard';
 import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 import { SearchFlightsCabin, SearchFlightsTripType } from '@workspace/api-client-react/src/generated/api.schemas';
 import { motion } from 'framer-motion';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { useTranslations } from 'next-intl';
 
 export function FlightsClient() {
   const searchParams = useSearchParams();
-  const { t } = useLanguage();
+  const t = useTranslations('flights');
 
   const params = {
     origin: searchParams.get('origin') || undefined,
@@ -26,57 +26,44 @@ export function FlightsClient() {
   const { data: flights, isLoading, error } = useSearchFlights(params, {
     query: {
       enabled: !!params.origin && !!params.destination && !!params.departDate,
-      queryKey: getSearchFlightsQueryKey(params)
+      queryKey: getSearchFlightsQueryKey(params),
     }
   });
 
   const title = params.origin && params.destination
-    ? t('search_results_flights', { origin: params.origin, destination: params.destination })
-    : t('search_flights_title');
+    ? t('fromTo', { origin: params.origin, destination: params.destination })
+    : t('searchTitle');
 
   return (
     <div className="bg-muted/30 min-h-[calc(100vh-64px)] pb-12 pt-8">
       <div className="container mx-auto px-4">
         <h1 className="text-3xl font-bold mb-8">{title}</h1>
-
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           <aside className="hidden lg:block lg:col-span-1">
             <FilterSidebar type="flights" />
           </aside>
-
           <div className="lg:col-span-3">
             {!params.origin && !params.destination && (
               <div className="text-center p-12 bg-card rounded-xl border border-border">
-                <p className="text-muted-foreground text-lg">{t('enter_criteria')}</p>
+                <p className="text-muted-foreground text-lg">{t('enterCriteria')}</p>
               </div>
             )}
-
             {isLoading && <LoadingSkeleton type="flight" count={4} />}
-
             {error && (
               <div className="text-center p-12 bg-destructive/10 text-destructive rounded-xl border border-destructive/20">
-                <p className="font-semibold text-lg">{t('failed_flights')}</p>
+                <p className="font-semibold text-lg">{t('failed')}</p>
               </div>
             )}
-
             {flights && flights.length === 0 && (
               <div className="text-center p-12 bg-card rounded-xl border border-border">
-                <p className="text-muted-foreground text-lg">{t('no_flights')}</p>
+                <p className="text-muted-foreground text-lg">{t('noResults')}</p>
               </div>
             )}
-
             {flights && flights.length > 0 && (
               <div className="space-y-4">
-                <p className="text-sm text-muted-foreground font-medium mb-4">
-                  {flights.length} {t('flights_found')}
-                </p>
+                <p className="text-sm text-muted-foreground font-medium mb-4">{flights.length} {t('foundCount')}</p>
                 {flights.map((flight, i) => (
-                  <motion.div
-                    key={flight.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.08 }}
-                  >
+                  <motion.div key={flight.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.08 }}>
                     <FlightCard flight={flight} />
                   </motion.div>
                 ))}

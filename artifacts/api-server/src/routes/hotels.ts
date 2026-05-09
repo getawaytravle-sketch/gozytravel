@@ -9,9 +9,9 @@ const router: IRouter = Router();
 const MOCK_HOTELS = [
   {
     id: "ht-001",
-    name: "برج العرب جميرا",
+    name: "Burj Al Arab Jumeirah",
     slug: "burj-al-arab-jumeirah",
-    location: "طريق الجميرا البحري، دبي",
+    location: "Jumeirah Beach Rd, Dubai",
     city: "Dubai",
     country: "UAE",
     stars: 5,
@@ -25,15 +25,16 @@ const MOCK_HOTELS = [
       "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800&q=80",
     ],
     amenities: ["Pool", "Spa", "Restaurant", "Bar", "Gym", "WiFi", "Room Service", "Concierge", "Valet Parking"],
-    description: "الفندق الأيقوني على شكل شراع يقف على جزيرته الخاصة، يقدم أعلى مستويات الفخامة والضيافة العالمية.",
+    description: "The iconic sail-shaped hotel standing on its own private island, offering unparalleled luxury and world-class hospitality.",
+    descriptionAr: "الفندق الأيقوني على شكل شراع يقف على جزيرته الخاصة، يقدم أعلى مستويات الفخامة والضيافة العالمية.",
     trending: true,
     travelpayoutsUrl: null,
   },
   {
     id: "ht-002",
-    name: "فندق الريتز كارلتون الرياض",
+    name: "The Ritz-Carlton Riyadh",
     slug: "ritz-carlton-riyadh",
-    location: "حي العليا، الرياض",
+    location: "Al Olaya District, Riyadh",
     city: "Riyadh",
     country: "Saudi Arabia",
     stars: 5,
@@ -47,15 +48,16 @@ const MOCK_HOTELS = [
       "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800&q=80",
     ],
     amenities: ["Pool", "Spa", "Restaurant", "Bar", "Gym", "WiFi", "Butler Service", "Concierge", "Business Center"],
-    description: "قصر الفخامة في قلب العاصمة الرياض، يجمع بين الأناقة الكلاسيكية والتصميم العربي الأصيل مع أرقى الخدمات.",
+    description: "A palace of luxury in the heart of Riyadh, blending classic elegance with authentic Arabian design and the finest service.",
+    descriptionAr: "قصر الفخامة في قلب العاصمة الرياض، يجمع بين الأناقة الكلاسيكية والتصميم العربي الأصيل مع أرقى الخدمات.",
     trending: true,
     travelpayoutsUrl: null,
   },
   {
     id: "ht-003",
-    name: "أتلانتيس ذا بالم",
+    name: "Atlantis The Palm",
     slug: "atlantis-the-palm",
-    location: "نخلة جميرا، دبي",
+    location: "Palm Jumeirah, Dubai",
     city: "Dubai",
     country: "UAE",
     stars: 5,
@@ -68,16 +70,17 @@ const MOCK_HOTELS = [
       "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800&q=80",
       "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=800&q=80",
     ],
-    amenities: ["Waterpark", "Private Beach", "Pool", "Aquarium", "Casino", "Spa", "Multiple Restaurants", "WiFi"],
-    description: "منتجع أسطوري على نخلة جميرا يقدم ترفيهاً استثنائياً وبارك مائي وشاطئ خاص رملي ناصع.",
+    amenities: ["Waterpark", "Private Beach", "Pool", "Aquarium", "Spa", "Multiple Restaurants", "WiFi"],
+    description: "The legendary resort on Palm Jumeirah offering exceptional entertainment — waterpark, private beach, and stunning sea views.",
+    descriptionAr: "منتجع أسطوري على نخلة جميرا يقدم ترفيهاً استثنائياً وبارك مائي وشاطئ خاص رملي ناصع.",
     trending: true,
     travelpayoutsUrl: null,
   },
   {
     id: "ht-004",
-    name: "فندق أنانتارا أبوظبي",
+    name: "Anantara Eastern Mangroves Abu Dhabi",
     slug: "anantara-abudhabi",
-    location: "جزيرة القرم، أبوظبي",
+    location: "Eastern Mangroves, Abu Dhabi",
     city: "Abu Dhabi",
     country: "UAE",
     stars: 5,
@@ -91,15 +94,16 @@ const MOCK_HOTELS = [
       "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800&q=80",
     ],
     amenities: ["Private Beach", "Infinity Pool", "Spa", "Restaurant", "Bar", "Gym", "WiFi", "Water Sports"],
-    description: "ملاذ هادئ بإطلالات خلابة على البحر في قلب أبوظبي، يقدم تجربة إقامة استوائية فاخرة.",
+    description: "A tranquil haven with breathtaking mangrove and sea views in the heart of Abu Dhabi — a tropical luxury escape.",
+    descriptionAr: "ملاذ هادئ بإطلالات خلابة على البحر في قلب أبوظبي، يقدم تجربة إقامة استوائية فاخرة.",
     trending: true,
     travelpayoutsUrl: null,
   },
   {
     id: "ht-005",
-    name: "منتجع سونيفا جوني المالديف",
+    name: "Soneva Jani Maldives",
     slug: "soneva-jani-maldives",
-    location: "نولهيفارو فالافارو، المالديف",
+    location: "Noonu Atoll, Maldives",
     city: "Maldives",
     country: "Maldives",
     stars: 5,
@@ -113,15 +117,16 @@ const MOCK_HOTELS = [
       "https://images.unsplash.com/photo-1573843981267-be1999ff37cd?w=800&q=80",
     ],
     amenities: ["Private Pool", "Private Beach", "Overwater Villa", "Spa", "Diving", "Restaurant", "Bar", "WiFi"],
-    description: "فيلات عائمة فوق المياه الفيروزية الصافية مع مسبح خاص وشريحة في المحيط — تجربة لا تُنسى في جنة المالديف.",
+    description: "Overwater villas above turquoise crystal waters with private pool and ocean slide — an unforgettable Maldives paradise.",
+    descriptionAr: "فيلات عائمة فوق المياه الفيروزية الصافية مع مسبح خاص وشريحة في المحيط — تجربة لا تُنسى في جنة المالديف.",
     trending: true,
     travelpayoutsUrl: null,
   },
   {
     id: "ht-006",
-    name: "فندق كمبينسكي إسطنبول",
+    name: "Kempinski Hotel The Dome Istanbul",
     slug: "kempinski-istanbul",
-    location: "شارع الاستقلال، إسطنبول",
+    location: "Levent, Istanbul",
     city: "Istanbul",
     country: "Turkey",
     stars: 5,
@@ -135,15 +140,16 @@ const MOCK_HOTELS = [
       "https://images.unsplash.com/photo-1543726969-a1da85a6d334?w=800&q=80",
     ],
     amenities: ["Pool", "Spa", "Restaurant", "Bar", "Gym", "WiFi", "Bosphorus View", "Concierge"],
-    description: "فندق راقٍ بإطلالات رائعة على مضيق البوسفور والمساجد التاريخية في قلب إسطنبول.",
+    description: "A refined hotel offering stunning panoramic views of the Bosphorus and historic Istanbul skyline with world-class service.",
+    descriptionAr: "فندق راقٍ بإطلالات رائعة على مضيق البوسفور والمساجد التاريخية في قلب إسطنبول.",
     trending: true,
     travelpayoutsUrl: null,
   },
   {
     id: "ht-007",
-    name: "فندق ساڤوي لندن",
+    name: "The Savoy London",
     slug: "the-savoy-london",
-    location: "ذا ستراند، لندن",
+    location: "The Strand, London",
     city: "London",
     country: "UK",
     stars: 5,
@@ -157,15 +163,16 @@ const MOCK_HOTELS = [
       "https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=800&q=80",
     ],
     amenities: ["Pool", "Spa", "Restaurant", "Bar", "Gym", "WiFi", "Concierge", "Theater View"],
-    description: "أشهر فنادق لندن التاريخية، يجمع بين الأناقة الإدواردية وفن الديكو في قلب العاصمة البريطانية.",
+    description: "London's most iconic hotel blending Edwardian elegance and Art Deco style in the heart of the West End since 1889.",
+    descriptionAr: "أشهر فنادق لندن التاريخية، يجمع بين الأناقة الإدواردية وفن الديكو في قلب العاصمة البريطانية.",
     trending: false,
     travelpayoutsUrl: null,
   },
   {
     id: "ht-008",
-    name: "فندق هيلتون جدة",
+    name: "Hilton Jeddah Corniche",
     slug: "hilton-jeddah",
-    location: "كورنيش جدة، جدة",
+    location: "Corniche Road, Jeddah",
     city: "Jeddah",
     country: "Saudi Arabia",
     stars: 5,
@@ -179,14 +186,52 @@ const MOCK_HOTELS = [
       "https://images.unsplash.com/photo-1564501049412-61c2a3083791?w=800&q=80",
     ],
     amenities: ["Pool", "Spa", "Restaurant", "Bar", "Gym", "WiFi", "Sea View", "Beach Access", "Concierge"],
-    description: "فندق راقٍ على كورنيش جدة الشهير مع إطلالات بحرية خلابة وخدمة عالمية المستوى قريباً من المعالم التاريخية.",
+    description: "A premier hotel on the famous Jeddah Corniche with stunning Red Sea views and world-class service near historic landmarks.",
+    descriptionAr: "فندق راقٍ على كورنيش جدة الشهير مع إطلالات بحرية خلابة وخدمة عالمية المستوى قريباً من المعالم التاريخية.",
     trending: true,
     travelpayoutsUrl: null,
   },
 ];
 
-router.get("/hotels/trending", async (_req, res): Promise<void> => {
-  const trending = MOCK_HOTELS.filter((h) => h.trending);
+type HotelDoc = typeof MOCK_HOTELS[number];
+
+function localize(hotel: HotelDoc, lang: string): Omit<HotelDoc, 'descriptionAr'> {
+  const { descriptionAr, ...rest } = hotel;
+  return {
+    ...rest,
+    description: lang === 'ar' ? (descriptionAr || rest.description) : rest.description,
+    name: lang === 'ar'
+      ? ({
+          'ht-001': 'برج العرب جميرا',
+          'ht-002': 'فندق الريتز كارلتون الرياض',
+          'ht-003': 'أتلانتيس ذا بالم',
+          'ht-004': 'فندق أنانتارا أبوظبي',
+          'ht-005': 'منتجع سونيفا جوني المالديف',
+          'ht-006': 'فندق كمبينسكي إسطنبول',
+          'ht-007': 'فندق ساڤوي لندن',
+          'ht-008': 'فندق هيلتون جدة',
+        }[hotel.id] ?? rest.name)
+      : rest.name,
+    location: lang === 'ar'
+      ? ({
+          'ht-001': 'طريق الجميرا البحري، دبي',
+          'ht-002': 'حي العليا، الرياض',
+          'ht-003': 'نخلة جميرا، دبي',
+          'ht-004': 'جزيرة القرم، أبوظبي',
+          'ht-005': 'نولهيفارو فالافارو، المالديف',
+          'ht-006': 'شارع الاستقلال، إسطنبول',
+          'ht-007': 'ذا ستراند، لندن',
+          'ht-008': 'كورنيش جدة، جدة',
+        }[hotel.id] ?? rest.location)
+      : rest.location,
+  };
+}
+
+router.get("/hotels/trending", async (req, res): Promise<void> => {
+  const lang = typeof req.query.lang === 'string' ? req.query.lang : 'en';
+  const trending = MOCK_HOTELS
+    .filter((h) => h.trending)
+    .map((h) => localize(h, lang));
   res.json(trending);
 });
 
@@ -198,6 +243,7 @@ router.get("/hotels/search", async (req, res): Promise<void> => {
   }
 
   const { destination, maxPrice, minStars, amenities } = parsed.data;
+  const lang = typeof req.query.lang === 'string' ? req.query.lang : 'en';
   let results = [...MOCK_HOTELS];
 
   if (destination) {
@@ -206,25 +252,19 @@ router.get("/hotels/search", async (req, res): Promise<void> => {
         h.city.toLowerCase().includes(destination.toLowerCase()) ||
         h.country.toLowerCase().includes(destination.toLowerCase()) ||
         h.location.toLowerCase().includes(destination.toLowerCase()) ||
-        h.name.includes(destination)
+        h.name.toLowerCase().includes(destination.toLowerCase())
     );
   }
-  if (maxPrice != null) {
-    results = results.filter((h) => h.price <= maxPrice);
-  }
-  if (minStars != null) {
-    results = results.filter((h) => h.stars >= minStars);
-  }
+  if (maxPrice != null) results = results.filter((h) => h.price <= maxPrice);
+  if (minStars != null) results = results.filter((h) => h.stars >= minStars);
   if (amenities) {
     const amenityList = amenities.split(",").map((a) => a.trim().toLowerCase());
     results = results.filter((h) =>
-      amenityList.every((a) =>
-        h.amenities.some((ha) => ha.toLowerCase().includes(a))
-      )
+      amenityList.every((a) => h.amenities.some((ha) => ha.toLowerCase().includes(a)))
     );
   }
 
-  res.json(results);
+  res.json(results.map((h) => localize(h, lang)));
 });
 
 router.get("/hotels/:id", async (req, res): Promise<void> => {
@@ -234,6 +274,7 @@ router.get("/hotels/:id", async (req, res): Promise<void> => {
     return;
   }
 
+  const lang = typeof req.query.lang === 'string' ? req.query.lang : 'en';
   const hotel = MOCK_HOTELS.find(
     (h) => h.id === params.data.id || h.slug === params.data.id
   );
@@ -242,7 +283,7 @@ router.get("/hotels/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  res.json(hotel);
+  res.json(localize(hotel, lang));
 });
 
 export default router;
