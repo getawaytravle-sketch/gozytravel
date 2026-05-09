@@ -195,7 +195,13 @@
     "luxury": "فاخر (أكثر من 500$)",
     "noResults": "لم يتم العثور على وجهات",
     "noResultsHint": "حاول تعديل البحث أو الفلاتر",
-    "showing": "تم العثور على {count} وجهة"
+    "showing": "تم العثور على {count} وجهة",
+    "middleEast": "الشرق الأوسط",
+    "destinationsLabel": "وجهات",
+    "regionsLabel": "مناطق",
+    "supportLabel": "دعم",
+    "exploreWorld": "استكشف العالم",
+    "clearFilters": "مسح الفلاتر"
   },
   "meta": {
     "homeTitle": "Gozy Travel - اكتشف رحلتك المثالية",
