@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Moon, Sun, Menu } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { GozyLogoLink, GozyLogo } from './GozyLogo';
 
 const SOCIAL_LINKS = [
   {
@@ -39,18 +40,6 @@ const SOCIAL_LINKS = [
   },
 ];
 
-function GozyLogoIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="14" cy="14" r="11.5" stroke="currentColor" strokeWidth="1.9" />
-      <path d="M2.5 10.5h23M2.5 17.5h23" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <path
-        d="M14 2.5C11.2 5.9 9.5 9.8 9.5 14s1.7 8.1 4.5 11.5M14 2.5c2.8 3.4 4.5 7.3 4.5 11.5S16.8 22.1 14 25.5"
-        stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"
-      />
-    </svg>
-  );
-}
 
 export function Navbar() {
   const { theme, setTheme } = useTheme();
@@ -82,12 +71,7 @@ export function Navbar() {
   return (
     <header className={`fixed top-0 w-full z-50 transition-all duration-300 ${scrolled ? 'bg-background/95 backdrop-blur-md border-b border-border shadow-sm' : 'bg-transparent'}`}>
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5 text-primary shrink-0">
-          <GozyLogoIcon className="h-7 w-7 text-primary" />
-          <span className="font-black text-[1.2rem] tracking-tight leading-none">
-            Gozy<span className="font-black"> Travel</span>
-          </span>
-        </Link>
+        <GozyLogoLink />
 
         <nav className="hidden md:flex items-center gap-0.5">
           {navLinks.map((link) => {
@@ -125,10 +109,7 @@ export function Navbar() {
               <Button variant="ghost" size="icon"><Menu className="h-5 w-5" /></Button>
             </SheetTrigger>
             <SheetContent side="right" className="flex flex-col gap-4 pt-10 w-72">
-              <Link href="/" className="flex items-center gap-2.5 text-primary mb-2">
-                <GozyLogoIcon className="h-7 w-7 text-primary" />
-                <span className="font-black text-xl tracking-tight">Gozy Travel</span>
-              </Link>
+              <div className="mb-2"><GozyLogo /></div>
               <div className="border-b pb-4 mb-2">
                 {navLinks.map((link) => {
                   const active = isActive(link.href);

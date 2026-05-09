@@ -1,16 +1,7 @@
 'use client';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-
-function GozyLogoIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <circle cx="14" cy="14" r="11.5" stroke="currentColor" strokeWidth="1.9" />
-      <path d="M2.5 10.5h23M2.5 17.5h23" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-      <path d="M14 2.5C11.2 5.9 9.5 9.8 9.5 14s1.7 8.1 4.5 11.5M14 2.5c2.8 3.4 4.5 7.3 4.5 11.5S16.8 22.1 14 25.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-    </svg>
-  );
-}
+import { GozyLogo } from './GozyLogo';
 
 const SOCIAL_LINKS = [
   {
@@ -70,9 +61,8 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           {/* Brand */}
           <div className="space-y-4">
-            <Link href="/" className="flex items-center gap-2.5 text-primary">
-              <GozyLogoIcon className="h-7 w-7 text-primary" />
-              <span className="font-black text-xl tracking-tight">Gozy Travel</span>
+            <Link href="/" className="flex shrink-0" aria-label="Gozy Travel — Home">
+              <GozyLogo />
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed">{tFooter('tagline')}</p>
           </div>
