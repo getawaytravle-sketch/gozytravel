@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useSubscribeNewsletter } from '@workspace/api-client-react';
+import { SeasonalRecommendations } from '@/components/SeasonalRecommendations';
 import type { Hotel, Destination } from '@workspace/api-client-react/src/generated/api.schemas';
 
 const LOCALE_DEST_ORDER: Record<string, string[]> = {
@@ -208,6 +209,8 @@ export function HomeClient() {
           </div>
         </div>
       </section>
+
+      <SeasonalRecommendations />
 
       {/* Why Choose */}
       <section className="py-20 bg-muted/30 border-y border-border">

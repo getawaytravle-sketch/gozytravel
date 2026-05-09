@@ -216,5 +216,12 @@
     "contactDesc": "有问题吗？Gozy Travel 团队全天候为您服务。",
     "destinationsTitle": "所有目的地 | Gozy Travel",
     "destinationsDesc": "探索全球16个精彩目的地。"
+  },
+  "seasonal": {
+    "title": "本月最佳目的地",
+    "subtitle": "由我们的旅行专家根据季节精心挑选",
+    "from": "低至",
+    "explore": "探索",
+    "viewAll": "查看所有目的地"
   }
 }

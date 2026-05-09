@@ -216,5 +216,12 @@
     "contactDesc": "Fragen? Das Gozy Travel-Team ist rund um die Uhr erreichbar.",
     "destinationsTitle": "Alle Reiseziele | Gozy Travel",
     "destinationsDesc": "Entdecke 16 tolle Reiseziele weltweit."
+  },
+  "seasonal": {
+    "title": "Beste Reiseziele Diesen Monat",
+    "subtitle": "Von unseren Reiseexperten saisongerecht ausgewählt",
+    "from": "Ab",
+    "explore": "Entdecken",
+    "viewAll": "Alle Reiseziele Anzeigen"
   }
 }

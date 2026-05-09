@@ -216,5 +216,12 @@
     "contactDesc": "Have a question? Gozy Travel's team is available to help 24/7.",
     "destinationsTitle": "All Destinations | Gozy Travel",
     "destinationsDesc": "Explore 16 amazing destinations worldwide — find flights and hotels for your next adventure."
+  },
+  "seasonal": {
+    "title": "Best Destinations This Month",
+    "subtitle": "Handpicked by our travel experts based on the season",
+    "from": "From",
+    "explore": "Explore",
+    "viewAll": "View All Destinations"
   }
 }

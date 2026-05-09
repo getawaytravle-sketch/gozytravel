@@ -216,5 +216,12 @@
     "contactDesc": "Une question ? L'équipe Gozy Travel est disponible 24h/24.",
     "destinationsTitle": "Toutes les destinations | Gozy Travel",
     "destinationsDesc": "Explorez 16 destinations incroyables dans le monde entier."
+  },
+  "seasonal": {
+    "title": "Meilleures Destinations du Mois",
+    "subtitle": "Sélectionnées par nos experts voyage selon la saison",
+    "from": "À partir de",
+    "explore": "Explorer",
+    "viewAll": "Voir Toutes les Destinations"
   }
 }

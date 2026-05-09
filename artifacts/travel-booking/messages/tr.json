@@ -216,5 +216,12 @@
     "contactDesc": "Sorunuz mu var? Gozy Travel ekibi 7/24 yardımcı olmaya hazır.",
     "destinationsTitle": "Tüm Destinasyonlar | Gozy Travel",
     "destinationsDesc": "Dünya genelinde 16 harika destinasyonu keşfedin."
+  },
+  "seasonal": {
+    "title": "Bu Ayın En İyi Destinasyonları",
+    "subtitle": "Seyahat uzmanlarımız tarafından mevsime göre özenle seçildi",
+    "from": "İtibaren",
+    "explore": "Keşfet",
+    "viewAll": "Tüm Destinasyonları Gör"
   }
 }
