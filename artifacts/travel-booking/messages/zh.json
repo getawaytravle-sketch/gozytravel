@@ -124,12 +124,21 @@
     "subtitle": "来自世界各地真实旅客的亲身体验"
   },
   "newsletter": {
-    "title": "解锁专属优惠",
-    "subtitle": "订阅我们的通讯，第一时间获取最佳机票和酒店优惠信息。",
+    "title": "获取独家优惠",
+    "subtitle": "订阅我们的电子报，第一时间获取最佳机票和酒店优惠。",
     "placeholder": "输入您的电子邮件",
     "subscribe": "订阅",
     "subscribing": "订阅中...",
-    "success": "订阅成功！"
+    "success": "您已成功订阅。欢迎加入 Gozy Travel 社区！",
+    "badge": "电子报",
+    "successTitle": "订阅成功！",
+    "perkDeals": "每周独家优惠",
+    "perkNoSpam": "绝不发送垃圾邮件",
+    "perkUnsubscribe": "随时取消订阅",
+    "errorEmail": "请输入有效的电子邮件地址",
+    "errorDuplicate": "此邮箱已订阅",
+    "errorRateLimit": "请求过多，请稍等。",
+    "error": "出错了，请重试。"
   },
   "footer": {
     "quickLinks": "快速链接",

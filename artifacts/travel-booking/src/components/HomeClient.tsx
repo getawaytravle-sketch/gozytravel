@@ -4,17 +4,15 @@ import { useQuery } from '@tanstack/react-query';
 import { SearchBox } from '@/components/SearchBox';
 import { DestinationCard } from '@/components/DestinationCard';
 import { HotelCard } from '@/components/HotelCard';
-import { ShieldCheck, Clock, CheckCircle2, Globe2, Plane, Star } from 'lucide-react';
+import { ShieldCheck, Clock, CheckCircle2, Globe2, Star } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { motion } from 'framer-motion';
-import { useState, useMemo } from 'react';
-import { toast } from 'sonner';
+import { useMemo } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { useSubscribeNewsletter } from '@workspace/api-client-react';
 import { SeasonalRecommendations } from '@/components/SeasonalRecommendations';
 import { TrendingNow } from '@/components/TrendingNow';
+import { NewsletterSection } from '@/components/NewsletterSection';
 import type { Hotel, Destination } from '@workspace/api-client-react/src/generated/api.schemas';
 
 const LOCALE_DEST_ORDER: Record<string, string[]> = {
@@ -97,12 +95,9 @@ const fadeUp = {
 };
 
 export function HomeClient() {
-  const subscribe = useSubscribeNewsletter();
-  const [email, setEmail] = useState('');
   const locale = useLocale();
   const tHero = useTranslations('hero');
   const tHome = useTranslations('home');
-  const tNL = useTranslations('newsletter');
 
   const { data: destinations, isLoading: destLoading } = useQuery<Destination[]>({
     queryKey: ['destinations', 'popular', locale],
@@ -134,15 +129,6 @@ export function HomeClient() {
       return ia - ib;
     });
   }, [destinations, locale]);
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) return;
-    subscribe.mutate({ data: { email } }, {
-      onSuccess: () => { toast.success(tNL('success')); setEmail(''); },
-      onError: () => { toast.error('Error. Please try again.'); }
-    });
-  };
 
   const features = [
     { icon: ShieldCheck, title: tHome('bestPrice'), desc: tHome('bestPriceDesc') },
@@ -273,25 +259,7 @@ export function HomeClient() {
         </div>
       </section>
 
-      {/* Newsletter */}
-      <section className="py-24 bg-primary relative overflow-hidden">
-        <div className="absolute top-0 end-0 -translate-y-12 translate-x-1/3 opacity-15"><Plane className="w-96 h-96 text-white" /></div>
-        <div className="absolute bottom-0 start-0 translate-y-1/3 -translate-x-1/4 opacity-10"><Globe2 className="w-[500px] h-[500px] text-white" /></div>
-        <div className="container relative z-10 mx-auto px-4">
-          <div className="max-w-2xl mx-auto text-center text-primary-foreground">
-            <h2 className="text-3xl md:text-5xl font-black tracking-tight mb-6">{tNL('title')}</h2>
-            <p className="text-primary-foreground/80 text-lg mb-10 leading-relaxed">{tNL('subtitle')}</p>
-            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-              <Input type="email" placeholder={tNL('placeholder')}
-                className="bg-white/10 border-white/20 text-white placeholder:text-white/60 h-14 px-6 rounded-xl focus-visible:ring-white/50 flex-1"
-                value={email} onChange={(e) => setEmail(e.target.value)} required dir="ltr" />
-              <Button type="submit" size="lg" className="h-14 px-8 rounded-xl bg-white text-primary hover:bg-white/90 font-bold whitespace-nowrap shrink-0" disabled={subscribe.isPending}>
-                {subscribe.isPending ? tNL('subscribing') : tNL('subscribe')}
-              </Button>
-            </form>
-          </div>
-        </div>
-      </section>
+      <NewsletterSection />
     </div>
   );
 }

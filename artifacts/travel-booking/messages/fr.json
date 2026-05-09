@@ -125,11 +125,20 @@
   },
   "newsletter": {
     "title": "Débloquez des offres exclusives",
-    "subtitle": "Abonnez-vous à notre newsletter et soyez le premier informé des meilleures offres.",
+    "subtitle": "Abonnez-vous à notre newsletter et soyez le premier informé des meilleures offres de vols et d'hôtels.",
     "placeholder": "Entrez votre adresse e-mail",
     "subscribe": "S'abonner",
-    "subscribing": "Inscription en cours...",
-    "success": "Inscription réussie !"
+    "subscribing": "Inscription...",
+    "success": "Inscription réussie. Bienvenue dans la communauté Gozy Travel !",
+    "badge": "Newsletter",
+    "successTitle": "Vous êtes inscrit !",
+    "perkDeals": "Offres exclusives chaque semaine",
+    "perkNoSpam": "Zéro spam",
+    "perkUnsubscribe": "Désinscription facile",
+    "errorEmail": "Veuillez entrer une adresse e-mail valide",
+    "errorDuplicate": "Cet e-mail est déjà inscrit",
+    "errorRateLimit": "Trop de requêtes. Attendez quelques minutes.",
+    "error": "Une erreur est survenue. Réessayez."
   },
   "footer": {
     "quickLinks": "Liens rapides",

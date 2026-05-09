@@ -124,12 +124,21 @@
     "subtitle": "Experiencias reales de viajeros reales de todo el mundo"
   },
   "newsletter": {
-    "title": "Desbloquea ofertas exclusivas",
-    "subtitle": "Suscríbete a nuestro boletín y sé el primero en conocer las mejores ofertas.",
+    "title": "Consigue ofertas exclusivas",
+    "subtitle": "Suscríbete a nuestro boletín y sé el primero en conocer las mejores ofertas de vuelos y hoteles.",
     "placeholder": "Introduce tu correo electrónico",
     "subscribe": "Suscribirse",
     "subscribing": "Suscribiendo...",
-    "success": "¡Suscripción exitosa!"
+    "success": "¡Te has suscrito con éxito. Bienvenido a la comunidad Gozy Travel!",
+    "badge": "Boletín",
+    "successTitle": "¡Estás dentro!",
+    "perkDeals": "Ofertas exclusivas semanales",
+    "perkNoSpam": "Sin spam, nunca",
+    "perkUnsubscribe": "Cancela cuando quieras",
+    "errorEmail": "Introduce un correo electrónico válido",
+    "errorDuplicate": "Este correo ya está suscrito",
+    "errorRateLimit": "Demasiadas solicitudes. Espera.",
+    "error": "Error. Inténtalo de nuevo."
   },
   "footer": {
     "quickLinks": "Enlaces rápidos",

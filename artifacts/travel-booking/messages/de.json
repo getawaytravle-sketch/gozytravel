@@ -124,12 +124,21 @@
     "subtitle": "Echte Erfahrungen von echten Reisenden aus aller Welt"
   },
   "newsletter": {
-    "title": "Exklusive Angebote freischalten",
-    "subtitle": "Abonniere unseren Newsletter und erfahre als Erster von den besten Reiseangeboten.",
+    "title": "Exklusive Angebote sichern",
+    "subtitle": "Abonniere unseren Newsletter und erfahre als Erster von den besten Flug- und Hotelangeboten.",
     "placeholder": "E-Mail-Adresse eingeben",
     "subscribe": "Abonnieren",
     "subscribing": "Wird abonniert...",
-    "success": "Erfolgreich abonniert!"
+    "success": "Erfolgreich abonniert. Willkommen in der Gozy Travel Community!",
+    "badge": "Newsletter",
+    "successTitle": "Du bist dabei!",
+    "perkDeals": "Wöchentliche Exklusivangebote",
+    "perkNoSpam": "Kein Spam, niemals",
+    "perkUnsubscribe": "Jederzeit abmelden",
+    "errorEmail": "Bitte eine gültige E-Mail eingeben",
+    "errorDuplicate": "Diese E-Mail ist bereits abonniert",
+    "errorRateLimit": "Zu viele Anfragen. Bitte warten.",
+    "error": "Fehler. Bitte erneut versuchen."
   },
   "footer": {
     "quickLinks": "Schnelllinks",

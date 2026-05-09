@@ -1,0 +1,12 @@
+[
+  {
+    "email": "test@example.com",
+    "subscribedAt": "2026-05-09T17:36:07.993Z",
+    "locale": "en"
+  },
+  {
+    "email": "ahmad@example.com",
+    "subscribedAt": "2026-05-09T17:37:20.909Z",
+    "locale": "ar"
+  }
+]

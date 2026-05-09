@@ -124,12 +124,21 @@
     "subtitle": "Real experiences from real travelers around the world"
   },
   "newsletter": {
-    "title": "Unlock Exclusive Deals",
+    "title": "Get Exclusive Deals",
     "subtitle": "Subscribe to our newsletter and be the first to know about the best flight and hotel deals.",
     "placeholder": "Enter your email address",
     "subscribe": "Subscribe",
     "subscribing": "Subscribing...",
-    "success": "Successfully subscribed!"
+    "success": "You've successfully subscribed. Welcome to the Gozy Travel community!",
+    "badge": "Newsletter",
+    "successTitle": "You're in!",
+    "perkDeals": "Weekly exclusive deals",
+    "perkNoSpam": "No spam, ever",
+    "perkUnsubscribe": "Unsubscribe anytime",
+    "errorEmail": "Please enter a valid email address",
+    "errorDuplicate": "This email is already subscribed",
+    "errorRateLimit": "Too many requests. Please wait a few minutes.",
+    "error": "Something went wrong. Please try again."
   },
   "footer": {
     "quickLinks": "Quick Links",

@@ -129,7 +129,16 @@
     "placeholder": "E-posta adresinizi girin",
     "subscribe": "Abone Ol",
     "subscribing": "Abone olunuyor...",
-    "success": "Başarıyla abone oldunuz!"
+    "success": "Başarıyla abone oldunuz. Gozy Travel topluluğuna hoş geldiniz!",
+    "badge": "Bülten",
+    "successTitle": "Harika!",
+    "perkDeals": "Haftalık özel fırsatlar",
+    "perkNoSpam": "Spam yok, asla",
+    "perkUnsubscribe": "İstediğiniz zaman çıkın",
+    "errorEmail": "Geçerli bir e-posta adresi girin",
+    "errorDuplicate": "Bu e-posta zaten abone",
+    "errorRateLimit": "Çok fazla istek. Lütfen bekleyin.",
+    "error": "Bir hata oluştu. Tekrar deneyin."
   },
   "footer": {
     "quickLinks": "Hızlı Bağlantılar",
