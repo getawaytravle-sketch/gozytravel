@@ -242,6 +242,7 @@
     "live": "مباشر",
     "humidity": "الرطوبة",
     "wind": "سرعة الرياح",
-    "poweredBy": "بيانات الطقس عبر wttr.in"
+    "poweredBy": "مدعوم من OpenWeather",
+    "feelsLike": "يبدو كأنه"
   }
 }

@@ -242,6 +242,7 @@
     "live": "Live",
     "humidity": "Влажность",
     "wind": "Скорость ветра",
-    "poweredBy": "Данные о погоде через wttr.in"
+    "poweredBy": "Работает на OpenWeather",
+    "feelsLike": "Ощущается"
   }
 }

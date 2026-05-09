@@ -242,6 +242,7 @@
     "live": "实时",
     "humidity": "湿度",
     "wind": "风速",
-    "poweredBy": "天气数据来自 wttr.in"
+    "poweredBy": "由 OpenWeather 提供",
+    "feelsLike": "体感温度"
   }
 }

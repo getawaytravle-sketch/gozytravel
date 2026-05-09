@@ -242,6 +242,7 @@
     "live": "Canlı",
     "humidity": "Nem",
     "wind": "Rüzgar hızı",
-    "poweredBy": "Hava verisi wttr.in aracılığıyla"
+    "poweredBy": "OpenWeather ile desteklenmektedir",
+    "feelsLike": "Hissedilen"
   }
 }

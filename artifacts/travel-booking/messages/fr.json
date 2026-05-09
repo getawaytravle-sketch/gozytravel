@@ -242,6 +242,7 @@
     "live": "Direct",
     "humidity": "Humidité",
     "wind": "Vitesse du vent",
-    "poweredBy": "Données météo via wttr.in"
+    "poweredBy": "Propulsé par OpenWeather",
+    "feelsLike": "Ressenti"
   }
 }
