@@ -12,7 +12,8 @@
   },
   "cityNames": {
     "riyadh": "Riyadh", "dubai": "Dubai", "istanbul": "Istanbul", "london": "London", "maldives": "Maldives",
-    "jeddah": "Jeddah", "paris": "Paris", "abudhabi": "Abu Dhabi", "cairo": "Cairo", "tokyo": "Tokyo", "new-york": "New York", "bali": "Bali"
+    "jeddah": "Jeddah", "paris": "Paris", "abudhabi": "Abu Dhabi", "cairo": "Cairo", "tokyo": "Tokyo",
+    "new-york": "New York", "bali": "Bali", "rome": "Rome", "singapore": "Singapore", "bangkok": "Bangkok", "kuala-lumpur": "Kuala Lumpur"
   },
   "common": { "bookNow": "Book Now", "viewDeal": "View Deal", "refundable": "Refundable", "trending": "Trending", "perNight": "/ night", "perAdult": "Price per adult", "seatsLeft": "seats left at this price", "direct": "Direct", "stop": "Stop", "stops": "Stops", "flightsFrom": "Flights from", "excellent": "Excellent", "veryGood": "Very Good", "good": "Good", "reviews": "reviews" },
   "flights": { "searchTitle": "Search Flights", "foundCount": "flights found", "noResults": "No flights found matching your criteria.", "enterCriteria": "Please enter your search criteria to find flights.", "fromTo": "Flights from {origin} to {destination}", "failed": "Failed to load flights. Please try again." },
@@ -33,5 +34,13 @@
   "about": { "title": "About Gozy Travel", "subtitle": "We believe that travel should be seamless, inspiring, and accessible to everyone.", "mission": "Our Mission", "missionText": "To connect people with places, cultures, and experiences through a beautifully crafted, effortless booking platform.", "globalReach": "Global Reach", "globalReachText": "Partnering with thousands of airlines and luxury hotels globally to bring you the best options.", "whyUs": "Why Travelers Choose Us", "trustedSecure": "Trusted & Secure", "trustedSecureDesc": "Your data and bookings are protected by industry-leading security.", "customerFirst": "Customer First", "customerFirstDesc": "24/7 dedicated support team ready to assist you anywhere in the world." },
   "contact": { "title": "Contact Us", "subtitle": "Have a question about your booking or need travel advice? Our concierge team is here 24/7.", "firstName": "First Name", "lastName": "Last Name", "email": "Email Address", "subject": "Subject", "message": "Message", "send": "Send Message", "sending": "Sending...", "sent": "Message sent successfully! We'll get back to you shortly." },
   "destinations": { "about": "About", "highlights": "Highlights", "travelInfo": "Travel Info", "bestTime": "Best time to visit", "climate": "Climate", "checkDates": "Check Dates", "searchFlights": "Search Flights", "findHotels": "Find Hotels", "notFound": "Destination not found", "returnHome": "Return Home" },
-  "meta": { "homeTitle": "Gozy Travel - Find Your Perfect Journey", "homeDesc": "Premium travel booking for Saudi Arabia, the Gulf, and worldwide. Best flight and hotel deals.", "flightsTitle": "Search Flights | Gozy Travel", "flightsDesc": "Find the best flight deals to Saudi Arabia, the Gulf, and worldwide.", "hotelsTitle": "Search Hotels | Gozy Travel", "hotelsDesc": "Find luxury hotels and accommodations in Saudi Arabia, the Gulf, and worldwide.", "aboutTitle": "About Us | Gozy Travel", "aboutDesc": "Learn about Gozy Travel, your premium travel concierge for the Gulf region and beyond.", "contactTitle": "Contact Us | Gozy Travel", "contactDesc": "Have a question? Gozy Travel's team is available to help 24/7." }
+  "destinationsPage": {
+    "title": "All Destinations", "subtitle": "Discover amazing places around the world — 16 unique destinations await you",
+    "searchPlaceholder": "Search destinations...", "allRegions": "All Regions",
+    "asia": "Asia", "europe": "Europe", "africa": "Africa", "americas": "Americas",
+    "allPrices": "All Prices", "budget": "Budget (< $250)", "midrange": "Mid-range ($250–$500)", "luxury": "Luxury ($500+)",
+    "noResults": "No destinations found", "noResultsHint": "Try adjusting your search or filters",
+    "showing": "{count} destinations found"
+  },
+  "meta": { "homeTitle": "Gozy Travel - Find Your Perfect Journey", "homeDesc": "Premium travel booking for Saudi Arabia, the Gulf, and worldwide. Best flight and hotel deals.", "flightsTitle": "Search Flights | Gozy Travel", "flightsDesc": "Find the best flight deals to Saudi Arabia, the Gulf, and worldwide.", "hotelsTitle": "Search Hotels | Gozy Travel", "hotelsDesc": "Find luxury hotels and accommodations in Saudi Arabia, the Gulf, and worldwide.", "aboutTitle": "About Us | Gozy Travel", "aboutDesc": "Learn about Gozy Travel, your premium travel concierge for the Gulf region and beyond.", "contactTitle": "Contact Us | Gozy Travel", "contactDesc": "Have a question? Gozy Travel's team is available to help 24/7.", "destinationsTitle": "All Destinations | Gozy Travel", "destinationsDesc": "Explore 16 amazing destinations worldwide — find flights and hotels for your next adventure." }
 }

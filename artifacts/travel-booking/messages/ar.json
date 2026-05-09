@@ -53,7 +53,11 @@
     "cairo": "القاهرة",
     "tokyo": "طوكيو",
     "new-york": "نيويورك",
-    "bali": "بالي"
+    "bali": "بالي",
+    "rome": "روما",
+    "singapore": "سنغافورة",
+    "bangkok": "بانكوك",
+    "kuala-lumpur": "كوالالمبور"
   },
   "common": {
     "bookNow": "احجز الآن",
@@ -176,6 +180,23 @@
     "notFound": "الوجهة غير موجودة",
     "returnHome": "العودة للرئيسية"
   },
+  "destinationsPage": {
+    "title": "جميع الوجهات",
+    "subtitle": "اكتشف وجهات رائعة حول العالم — 16 وجهة فريدة في انتظارك",
+    "searchPlaceholder": "ابحث عن وجهات...",
+    "allRegions": "جميع المناطق",
+    "asia": "آسيا",
+    "europe": "أوروبا",
+    "africa": "أفريقيا",
+    "americas": "الأمريكتان",
+    "allPrices": "جميع الأسعار",
+    "budget": "اقتصادي (أقل من 250$)",
+    "midrange": "متوسط (250$ - 500$)",
+    "luxury": "فاخر (أكثر من 500$)",
+    "noResults": "لم يتم العثور على وجهات",
+    "noResultsHint": "حاول تعديل البحث أو الفلاتر",
+    "showing": "تم العثور على {count} وجهة"
+  },
   "meta": {
     "homeTitle": "Gozy Travel - اكتشف رحلتك المثالية",
     "homeDesc": "منصة حجز السفر المتميزة في السعودية والخليج - أفضل أسعار الطيران والفنادق حول العالم",
@@ -186,6 +207,8 @@
     "aboutTitle": "من نحن | Gozy Travel",
     "aboutDesc": "تعرف على Gozy Travel، منصة حجز السفر المتميزة للمسافر العربي",
     "contactTitle": "تواصل معنا | Gozy Travel",
-    "contactDesc": "هل لديك استفسار؟ فريق Gozy Travel متاح للمساعدة 24/7"
+    "contactDesc": "هل لديك استفسار؟ فريق Gozy Travel متاح للمساعدة 24/7",
+    "destinationsTitle": "جميع الوجهات | Gozy Travel",
+    "destinationsDesc": "استكشف 16 وجهة رائعة حول العالم — ابحث عن رحلات وفنادق لمغامرتك القادمة"
   }
 }

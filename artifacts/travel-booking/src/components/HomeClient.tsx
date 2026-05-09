@@ -1,6 +1,5 @@
 'use client';
 
-import { useGetPopularDestinations, useSubscribeNewsletter } from '@workspace/api-client-react';
 import { useQuery } from '@tanstack/react-query';
 import { SearchBox } from '@/components/SearchBox';
 import { DestinationCard } from '@/components/DestinationCard';
@@ -12,7 +11,9 @@ import { motion } from 'framer-motion';
 import { useState, useMemo } from 'react';
 import { toast } from 'sonner';
 import { useTranslations, useLocale } from 'next-intl';
-import type { Hotel } from '@workspace/api-client-react/src/generated/api.schemas';
+import { Link } from '@/i18n/navigation';
+import { useSubscribeNewsletter } from '@workspace/api-client-react';
+import type { Hotel, Destination } from '@workspace/api-client-react/src/generated/api.schemas';
 
 const LOCALE_DEST_ORDER: Record<string, string[]> = {
   ar: ['riyadh', 'jeddah', 'dubai', 'istanbul', 'cairo', 'maldives', 'abudhabi', 'paris'],
@@ -22,7 +23,7 @@ const LOCALE_DEST_ORDER: Record<string, string[]> = {
   de: ['london', 'paris', 'dubai', 'istanbul', 'tokyo', 'bali', 'cairo', 'maldives'],
   es: ['dubai', 'bali', 'london', 'paris', 'tokyo', 'maldives', 'istanbul', 'cairo'],
   ru: ['istanbul', 'dubai', 'cairo', 'maldives', 'london', 'paris', 'tokyo', 'bali'],
-  zh: ['tokyo', 'dubai', 'maldives', 'bali', 'london', 'paris', 'istanbul', 'cairo'],
+  zh: ['tokyo', 'dubai', 'maldives', 'bali', 'singapore', 'london', 'paris', 'istanbul'],
 };
 
 const TESTIMONIALS = [
@@ -84,13 +85,21 @@ function TestimonialsSection() {
 }
 
 export function HomeClient() {
-  const { data: destinations, isLoading: destLoading } = useGetPopularDestinations();
   const subscribe = useSubscribeNewsletter();
   const [email, setEmail] = useState('');
   const locale = useLocale();
   const tHero = useTranslations('hero');
   const tHome = useTranslations('home');
   const tNL = useTranslations('newsletter');
+
+  const { data: destinations, isLoading: destLoading } = useQuery<Destination[]>({
+    queryKey: ['destinations', 'popular', locale],
+    queryFn: async () => {
+      const res = await fetch(`/api/destinations/popular?lang=${locale}`);
+      if (!res.ok) throw new Error('Failed to load destinations');
+      return res.json();
+    },
+  });
 
   const { data: hotels, isLoading: hotelsLoading } = useQuery<Hotel[]>({
     queryKey: ['hotels', 'trending', locale],
@@ -154,7 +163,9 @@ export function HomeClient() {
               <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-3">{tHome('popularDests')}</h2>
               <p className="text-muted-foreground text-lg">{tHome('popularDestsSubtitle')}</p>
             </div>
-            <Button variant="ghost" className="hidden md:flex text-primary">{tHome('viewAll')}</Button>
+            <Button variant="ghost" className="hidden md:flex text-primary" asChild>
+              <Link href="/destinations">{tHome('viewAll')}</Link>
+            </Button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             {destLoading
@@ -164,6 +175,11 @@ export function HomeClient() {
                   <DestinationCard destination={dest} />
                 </motion.div>
               ))}
+          </div>
+          <div className="flex justify-center mt-10 md:hidden">
+            <Button variant="outline" className="text-primary border-primary/30" asChild>
+              <Link href="/destinations">{tHome('viewAll')}</Link>
+            </Button>
           </div>
         </div>
       </section>

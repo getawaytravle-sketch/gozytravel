@@ -1,0 +1,104 @@
+Fix the multilingual content system and destinations functionality across the entire Gozy Travel project.
+
+CURRENT ISSUES TO FIX:
+
+1. MIXED LANGUAGE BUG
+The website is currently showing Arabic content while English language is selected.
+
+Fix ALL localization issues:
+- Every text must fully match selected locale
+- No Arabic content should appear in English pages
+- No English content should appear in Arabic pages
+
+Translate dynamically:
+- Destination names
+- Destination descriptions
+- Hotel names
+- Hotel descriptions
+- Buttons
+- Labels
+- Sections
+- Cards
+- Footer
+- Navbar
+- Meta titles
+
+Examples:
+English:
+- London
+- Paris
+- Dubai
+- Tokyo
+
+Arabic:
+- لندن
+- باريس
+- دبي
+- طوكيو
+
+2. DESTINATIONS DATA SYSTEM
+Currently destinations are hardcoded and incomplete.
+
+Create a scalable localized destinations database with:
+- English translations
+- Arabic translations
+- Country names
+- Descriptions
+- Pricing
+- Images
+- SEO slugs
+
+Add MANY destinations including:
+- Dubai
+- Riyadh
+- Jeddah
+- London
+- Paris
+- Tokyo
+- Istanbul
+- Bali
+- Maldives
+- New York
+- Rome
+- Singapore
+- Bangkok
+- Kuala Lumpur
+- Cairo
+
+3. "VIEW ALL" BUTTON NOT WORKING
+Fix the “View all” button functionality:
+- Create proper destinations page
+- Link button correctly
+- Add route handling
+- Add pagination or grid layout
+
+4. DESTINATIONS PAGE
+Create professional destinations listing page:
+- Search destinations
+- Filter by region
+- Filter by price
+- Responsive grid
+- Localized content
+- SEO optimized
+
+5. LOCALE ROUTING FIX
+Ensure locale routing works correctly:
+- /en
+- /ar
+- /tr
+
+Every route must fully localize content dynamically.
+
+6. RTL/LTR FIXES
+Fix text alignment based on locale:
+- Arabic = RTL
+- English = LTR
+
+7. TRANSLATION ARCHITECTURE
+Move all static content into translation files:
+- messages/ar.json
+- messages/en.json
+
+Do not hardcode mixed-language content anymore.
+
+Make everything production-ready and fully multilingual.

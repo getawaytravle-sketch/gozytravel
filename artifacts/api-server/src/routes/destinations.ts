@@ -229,6 +229,74 @@ const MOCK_DESTINATIONS: BilingualDestination[] = [
       bestTimeToVisit: "April to October", climate: "Tropical, excellent dry season April–September",
     },
   },
+  {
+    id: "dest-013", slug: "rome", continent: "Europe",
+    image: "https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=800&q=80",
+    flightPrice: 360, currency: "USD", popular: true,
+    ar: {
+      name: "روما", country: "إيطاليا",
+      description: "المدينة الأبدية — تاريخ يمتد آلاف السنين في كل زاوية، من الكولوسيوم الأسطوري إلى نافورة تريفي والفاتيكان، مع المطبخ الإيطالي الشهير.",
+      highlights: ["الكولوسيوم", "نافورة تريفي", "دولة الفاتيكان", "المنتدى الروماني", "بانثيون"],
+      bestTimeToVisit: "أبريل حتى يونيو، سبتمبر حتى أكتوبر", climate: "متوسطي، صيف دافئ وشتاء معتدل",
+    },
+    en: {
+      name: "Rome", country: "Italy",
+      description: "The Eternal City — thousands of years of history in every corner, from the legendary Colosseum to Trevi Fountain and the Vatican, paired with world-famous Italian cuisine.",
+      highlights: ["Colosseum", "Trevi Fountain", "Vatican City", "Roman Forum", "Pantheon"],
+      bestTimeToVisit: "April to June, September to October", climate: "Mediterranean, warm summers and mild winters",
+    },
+  },
+  {
+    id: "dest-014", slug: "singapore", continent: "Asia",
+    image: "https://images.unsplash.com/photo-1525625293386-3f8f99389edd?w=800&q=80",
+    flightPrice: 490, currency: "USD", popular: true,
+    ar: {
+      name: "سنغافورة", country: "سنغافورة",
+      description: "مدينة المستقبل في جنوب شرق آسيا — حدائق عند الخليج الأيقونية، مارينا باي ساندز الرائع، وتنوع ثقافي وغستروني لا مثيل له في العالم.",
+      highlights: ["حدائق عند الخليج", "مارينا باي ساندز", "حديقة الطيور جورونغ", "سنتوسا", "حي تشاينا تاون"],
+      bestTimeToVisit: "فبراير حتى أبريل", climate: "استوائي رطب، دافئ ومشمس طوال العام",
+    },
+    en: {
+      name: "Singapore", country: "Singapore",
+      description: "The city of the future in Southeast Asia — iconic Gardens by the Bay, stunning Marina Bay Sands, and unrivalled cultural and gastronomic diversity.",
+      highlights: ["Gardens by the Bay", "Marina Bay Sands", "Jurong Bird Park", "Sentosa Island", "Chinatown"],
+      bestTimeToVisit: "February to April", climate: "Tropical humid, warm and sunny year-round",
+    },
+  },
+  {
+    id: "dest-015", slug: "bangkok", continent: "Asia",
+    image: "https://images.unsplash.com/photo-1508009603885-50cf7c579365?w=800&q=80",
+    flightPrice: 420, currency: "USD", popular: true,
+    ar: {
+      name: "بانكوك", country: "تايلاند",
+      description: "مدينة الملائكة — أسواق عائمة مبهرة ومعابد بوذية ذهبية وحياة ليلية نابضة ومطبخ تايلاندي شهير يسحر حواسك في كل زاوية.",
+      highlights: ["قصر الكبير وتمثال بوذا الزمردي", "السوق العائم", "معبد وات فو", "خاو سان رود", "أسواق المساء"],
+      bestTimeToVisit: "نوفمبر حتى مارس", climate: "استوائي موسوني، موسم جاف بارد وجميل",
+    },
+    en: {
+      name: "Bangkok", country: "Thailand",
+      description: "The City of Angels — breathtaking floating markets, golden Buddhist temples, vibrant nightlife, and world-famous Thai cuisine that enchants your senses at every turn.",
+      highlights: ["Grand Palace & Emerald Buddha", "Floating Markets", "Wat Pho Temple", "Khao San Road", "Night Markets"],
+      bestTimeToVisit: "November to March", climate: "Tropical monsoon, cool and beautiful dry season",
+    },
+  },
+  {
+    id: "dest-016", slug: "kuala-lumpur", continent: "Asia",
+    image: "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?w=800&q=80",
+    flightPrice: 390, currency: "USD", popular: true,
+    ar: {
+      name: "كوالالمبور", country: "ماليزيا",
+      description: "عاصمة ماليزيا المتلألئة — أبراج بتروناس الأيقونية تخترق السحاب فوق مدينة تجمع بين الحداثة المتقدمة والتراث الآسيوي العريق وتسوق العالم.",
+      highlights: ["أبراج بتروناس", "برج كوالالمبور", "مغارات باتو", "حي بوكيت بينتانغ", "سوق المنتجات الحرفية"],
+      bestTimeToVisit: "مارس حتى أكتوبر", climate: "استوائي رطب، دافئ طوال العام",
+    },
+    en: {
+      name: "Kuala Lumpur", country: "Malaysia",
+      description: "Malaysia's glittering capital — iconic Petronas Towers pierce the clouds above a city blending advanced modernity with rich Asian heritage and world-class shopping.",
+      highlights: ["Petronas Twin Towers", "KL Tower", "Batu Caves", "Bukit Bintang District", "Central Market"],
+      bestTimeToVisit: "March to October", climate: "Tropical humid, warm year-round",
+    },
+  },
 ];
 
 function serializeDestination(dest: BilingualDestination, lang: string) {
@@ -247,9 +315,15 @@ function serializeDestination(dest: BilingualDestination, lang: string) {
 }
 
 router.get("/destinations/popular", async (req, res): Promise<void> => {
-  const lang = (req.query.lang as string) || 'ar';
+  const lang = (req.query.lang as string) || 'en';
   const popular = MOCK_DESTINATIONS.filter(d => d.popular).map(d => serializeDestination(d, lang));
   res.json(popular);
+});
+
+router.get("/destinations/all", async (req, res): Promise<void> => {
+  const lang = (req.query.lang as string) || 'en';
+  const all = MOCK_DESTINATIONS.map(d => serializeDestination(d, lang));
+  res.json(all);
 });
 
 router.get("/destinations/:slug", async (req, res): Promise<void> => {
@@ -267,7 +341,7 @@ router.get("/destinations/:slug", async (req, res): Promise<void> => {
     return;
   }
 
-  const lang = (req.query.lang as string) || 'ar';
+  const lang = (req.query.lang as string) || 'en';
   res.json(serializeDestination(destination, lang));
 });
 

@@ -12,7 +12,8 @@
   },
   "cityNames": {
     "riyadh": "Riyad", "dubai": "Dubai", "istanbul": "İstanbul", "london": "Londra", "maldives": "Maldivler",
-    "jeddah": "Cidde", "paris": "Paris", "abudhabi": "Abu Dabi", "cairo": "Kahire", "tokyo": "Tokyo", "new-york": "New York", "bali": "Bali"
+    "jeddah": "Cidde", "paris": "Paris", "abudhabi": "Abu Dabi", "cairo": "Kahire", "tokyo": "Tokyo",
+    "new-york": "New York", "bali": "Bali", "rome": "Roma", "singapore": "Singapur", "bangkok": "Bangkok", "kuala-lumpur": "Kuala Lumpur"
   },
   "common": { "bookNow": "Şimdi Rezervasyon", "viewDeal": "Teklifi Gör", "refundable": "İade Edilebilir", "trending": "Trend", "perNight": "/ gece", "perAdult": "Kişi başı fiyat", "seatsLeft": "koltuk kaldı", "direct": "Direkt", "stop": "Aktarma", "stops": "Aktarmalar", "flightsFrom": "Uçuşlar", "excellent": "Mükemmel", "veryGood": "Çok İyi", "good": "İyi", "reviews": "yorum" },
   "flights": { "searchTitle": "Uçuş Ara", "foundCount": "uçuş bulundu", "noResults": "Arama kriterlerinize uyan uçuş bulunamadı.", "enterCriteria": "Uçuş bulmak için arama kriterlerini giriniz.", "fromTo": "{origin} → {destination} Uçuşları", "failed": "Uçuşlar yüklenemedi. Lütfen tekrar deneyin." },
@@ -25,5 +26,13 @@
   "about": { "title": "Hakkımızda", "subtitle": "Seyahatin herkes için kolay, ilham verici ve erişilebilir olması gerektiğine inanıyoruz.", "mission": "Misyonumuz", "missionText": "İnsanları mekânlar, kültürler ve deneyimlerle özenle tasarlanmış, zahmetsiz bir rezervasyon platformu aracılığıyla buluşturmak.", "globalReach": "Küresel Erişim", "globalReachText": "Size en iyi seçenekleri sunmak için dünya genelinde binlerce havayolu ve lüks otel ile iş birliği yapıyoruz.", "whyUs": "Seyahatçiler Neden Bizi Seçiyor", "trustedSecure": "Güvenilir ve Güvenli", "trustedSecureDesc": "Verileriniz ve rezervasyonlarınız sektör lideri güvenlik standartlarıyla korunmaktadır.", "customerFirst": "Müşteri Önce", "customerFirstDesc": "7/24 destek ekibimiz dünyanın her yerinde size yardımcı olmaya hazır." },
   "contact": { "title": "İletişime Geçin", "subtitle": "Rezervasyonunuzla ilgili sorunuz mu var? Konserj ekibimiz 7/24 burada.", "firstName": "Ad", "lastName": "Soyad", "email": "E-posta Adresi", "subject": "Konu", "message": "Mesaj", "send": "Mesaj Gönder", "sending": "Gönderiliyor...", "sent": "Mesajınız başarıyla gönderildi! Kısa sürede dönüş yapacağız." },
   "destinations": { "about": "Hakkında", "highlights": "Öne Çıkanlar", "travelInfo": "Seyahat Bilgisi", "bestTime": "En iyi ziyaret zamanı", "climate": "İklim", "checkDates": "Tarihleri Kontrol Et", "searchFlights": "Uçuş Ara", "findHotels": "Otel Bul", "notFound": "Destinasyon bulunamadı", "returnHome": "Ana Sayfaya Dön" },
-  "meta": { "homeTitle": "Gozy Travel - Mükemmel Yolculuğunuzu Keşfedin", "homeDesc": "Suudi Arabistan, Körfez ve dünya genelinde premium seyahat rezervasyonu.", "flightsTitle": "Uçuş Ara | Gozy Travel", "flightsDesc": "Suudi Arabistan, Körfez ve dünya genelinde en iyi uçuş fırsatlarını bulun.", "hotelsTitle": "Otel Ara | Gozy Travel", "hotelsDesc": "Suudi Arabistan, Körfez ve dünya genelinde lüks oteller.", "aboutTitle": "Hakkımızda | Gozy Travel", "aboutDesc": "Premium seyahat rehberiniz Gozy Travel hakkında bilgi edinin.", "contactTitle": "İletişim | Gozy Travel", "contactDesc": "Sorunuz mu var? Gozy Travel ekibi 7/24 yardımcı olmaya hazır." }
+  "destinationsPage": {
+    "title": "Tüm Destinasyonlar", "subtitle": "Dünya genelinde harika yerleri keşfedin — 16 benzersiz destinasyon sizi bekliyor",
+    "searchPlaceholder": "Destinasyon ara...", "allRegions": "Tüm Bölgeler",
+    "asia": "Asya", "europe": "Avrupa", "africa": "Afrika", "americas": "Amerika",
+    "allPrices": "Tüm Fiyatlar", "budget": "Ekonomik (< $250)", "midrange": "Orta ($250–$500)", "luxury": "Lüks ($500+)",
+    "noResults": "Destinasyon bulunamadı", "noResultsHint": "Arama veya filtrelerinizi ayarlamayı deneyin",
+    "showing": "{count} destinasyon bulundu"
+  },
+  "meta": { "homeTitle": "Gozy Travel - Mükemmel Yolculuğunuzu Keşfedin", "homeDesc": "Suudi Arabistan, Körfez ve dünya genelinde premium seyahat rezervasyonu.", "flightsTitle": "Uçuş Ara | Gozy Travel", "flightsDesc": "Suudi Arabistan, Körfez ve dünya genelinde en iyi uçuş fırsatlarını bulun.", "hotelsTitle": "Otel Ara | Gozy Travel", "hotelsDesc": "Suudi Arabistan, Körfez ve dünya genelinde lüks oteller.", "aboutTitle": "Hakkımızda | Gozy Travel", "aboutDesc": "Premium seyahat rehberiniz Gozy Travel hakkında bilgi edinin.", "contactTitle": "İletişim | Gozy Travel", "contactDesc": "Sorunuz mu var? Gozy Travel ekibi 7/24 yardımcı olmaya hazır.", "destinationsTitle": "Tüm Destinasyonlar | Gozy Travel", "destinationsDesc": "Dünya genelinde 16 harika destinasyonu keşfedin." }
 }

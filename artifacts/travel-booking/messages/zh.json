@@ -12,7 +12,8 @@
   },
   "cityNames": {
     "riyadh": "利雅得", "dubai": "迪拜", "istanbul": "伊斯坦布尔", "london": "伦敦", "maldives": "马尔代夫",
-    "jeddah": "吉达", "paris": "巴黎", "abudhabi": "阿布扎比", "cairo": "开罗", "tokyo": "东京", "new-york": "纽约", "bali": "巴厘岛"
+    "jeddah": "吉达", "paris": "巴黎", "abudhabi": "阿布扎比", "cairo": "开罗", "tokyo": "东京",
+    "new-york": "纽约", "bali": "巴厘岛", "rome": "罗马", "singapore": "新加坡", "bangkok": "曼谷", "kuala-lumpur": "吉隆坡"
   },
   "common": { "bookNow": "立即预订", "viewDeal": "查看优惠", "refundable": "可退款", "trending": "热门", "perNight": "/ 晚", "perAdult": "每位成人价格", "seatsLeft": "个座位剩余", "direct": "直飞", "stop": "中转", "stops": "中转次数", "flightsFrom": "出发航班", "excellent": "优秀", "veryGood": "非常好", "good": "良好", "reviews": "条评价" },
   "flights": { "searchTitle": "搜索航班", "foundCount": "个航班", "noResults": "未找到符合条件的航班。", "enterCriteria": "请输入搜索条件以查找航班。", "fromTo": "{origin} 到 {destination} 的航班", "failed": "加载航班失败，请重试。" },
@@ -25,5 +26,13 @@
   "about": { "title": "关于 Gozy Travel", "subtitle": "我们相信旅行应该轻松、鼓舞人心，且对所有人都可及。", "mission": "我们的使命", "missionText": "通过精心设计的预订平台，将人们与地方、文化和体验连接起来。", "globalReach": "全球覆盖", "globalReachText": "与全球数千家航空公司和豪华酒店合作，为您提供最佳选择。", "whyUs": "旅行者为何选择我们", "trustedSecure": "可信且安全", "trustedSecureDesc": "您的数据和预订受到行业领先安全标准的保护。", "customerFirst": "客户至上", "customerFirstDesc": "专属支持团队全天候为您提供帮助。" },
   "contact": { "title": "联系我们", "subtitle": "对您的预订有疑问？我们的礼宾团队全天候为您服务。", "firstName": "名字", "lastName": "姓氏", "email": "电子邮件", "subject": "主题", "message": "消息", "send": "发送消息", "sending": "发送中...", "sent": "消息发送成功！我们将尽快回复您。" },
   "destinations": { "about": "关于", "highlights": "亮点", "travelInfo": "旅行信息", "bestTime": "最佳游览时间", "climate": "气候", "checkDates": "查看日期", "searchFlights": "搜索航班", "findHotels": "查找酒店", "notFound": "未找到目的地", "returnHome": "返回首页" },
-  "meta": { "homeTitle": "Gozy Travel - 发现您的完美旅程", "homeDesc": "沙特阿拉伯、海湾地区及全球的优质旅行预订平台。", "flightsTitle": "搜索航班 | Gozy Travel", "flightsDesc": "查找前往沙特阿拉伯及全球的最优惠机票。", "hotelsTitle": "搜索酒店 | Gozy Travel", "hotelsDesc": "查找沙特阿拉伯及全球豪华酒店。", "aboutTitle": "关于我们 | Gozy Travel", "aboutDesc": "了解 Gozy Travel，您的优质旅行礼宾服务。", "contactTitle": "联系我们 | Gozy Travel", "contactDesc": "有问题吗？Gozy Travel 团队全天候为您服务。" }
+  "destinationsPage": {
+    "title": "所有目的地", "subtitle": "探索全球各地的精彩地方 — 16个独特目的地等待您的到来",
+    "searchPlaceholder": "搜索目的地...", "allRegions": "所有地区",
+    "asia": "亚洲", "europe": "欧洲", "africa": "非洲", "americas": "美洲",
+    "allPrices": "所有价格", "budget": "经济型 (< $250)", "midrange": "中档 ($250–$500)", "luxury": "豪华 ($500+)",
+    "noResults": "未找到目的地", "noResultsHint": "请尝试调整搜索或筛选条件",
+    "showing": "找到 {count} 个目的地"
+  },
+  "meta": { "homeTitle": "Gozy Travel - 发现您的完美旅程", "homeDesc": "沙特阿拉伯、海湾地区及全球的优质旅行预订平台。", "flightsTitle": "搜索航班 | Gozy Travel", "flightsDesc": "查找前往沙特阿拉伯及全球的最优惠机票。", "hotelsTitle": "搜索酒店 | Gozy Travel", "hotelsDesc": "查找沙特阿拉伯及全球豪华酒店。", "aboutTitle": "关于我们 | Gozy Travel", "aboutDesc": "了解 Gozy Travel，您的优质旅行礼宾服务。", "contactTitle": "联系我们 | Gozy Travel", "contactDesc": "有问题吗？Gozy Travel 团队全天候为您服务。", "destinationsTitle": "所有目的地 | Gozy Travel", "destinationsDesc": "探索全球16个精彩目的地。" }
 }

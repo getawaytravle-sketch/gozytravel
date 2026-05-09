@@ -12,7 +12,8 @@
   },
   "cityNames": {
     "riyadh": "Riad", "dubai": "Dubái", "istanbul": "Estambul", "london": "Londres", "maldives": "Maldivas",
-    "jeddah": "Yeda", "paris": "París", "abudhabi": "Abu Dabi", "cairo": "El Cairo", "tokyo": "Tokio", "new-york": "Nueva York", "bali": "Bali"
+    "jeddah": "Yeda", "paris": "París", "abudhabi": "Abu Dabi", "cairo": "El Cairo", "tokyo": "Tokio",
+    "new-york": "Nueva York", "bali": "Bali", "rome": "Roma", "singapore": "Singapur", "bangkok": "Bangkok", "kuala-lumpur": "Kuala Lumpur"
   },
   "common": { "bookNow": "Reservar", "viewDeal": "Ver oferta", "refundable": "Reembolsable", "trending": "Tendencia", "perNight": "/ noche", "perAdult": "Precio por adulto", "seatsLeft": "asientos disponibles", "direct": "Directo", "stop": "Escala", "stops": "Escalas", "flightsFrom": "Vuelos desde", "excellent": "Excelente", "veryGood": "Muy bueno", "good": "Bueno", "reviews": "opiniones" },
   "flights": { "searchTitle": "Buscar vuelos", "foundCount": "vuelos encontrados", "noResults": "No se encontraron vuelos con tus criterios.", "enterCriteria": "Introduce tus criterios para encontrar vuelos.", "fromTo": "Vuelos de {origin} a {destination}", "failed": "No se pudieron cargar los vuelos. Inténtalo de nuevo." },
@@ -25,5 +26,13 @@
   "about": { "title": "Sobre Gozy Travel", "subtitle": "Creemos que viajar debe ser fácil, inspirador y accesible para todos.", "mission": "Nuestra misión", "missionText": "Conectar a las personas con lugares, culturas y experiencias a través de una plataforma de reservas elegante.", "globalReach": "Alcance global", "globalReachText": "Colaboramos con miles de aerolíneas y hoteles de lujo para ofrecerte las mejores opciones.", "whyUs": "Por qué los viajeros nos eligen", "trustedSecure": "Confiable y seguro", "trustedSecureDesc": "Tus datos y reservas están protegidos con seguridad de vanguardia.", "customerFirst": "El cliente primero", "customerFirstDesc": "Equipo de soporte dedicado disponible 24/7 para ayudarte en cualquier lugar del mundo." },
   "contact": { "title": "Contáctanos", "subtitle": "¿Tienes alguna pregunta sobre tu reserva? Nuestro equipo está disponible 24/7.", "firstName": "Nombre", "lastName": "Apellido", "email": "Correo electrónico", "subject": "Asunto", "message": "Mensaje", "send": "Enviar mensaje", "sending": "Enviando...", "sent": "¡Mensaje enviado con éxito! Te responderemos pronto." },
   "destinations": { "about": "Sobre", "highlights": "Lo más destacado", "travelInfo": "Info de viaje", "bestTime": "Mejor época para visitar", "climate": "Clima", "checkDates": "Comprobar fechas", "searchFlights": "Buscar vuelos", "findHotels": "Buscar hoteles", "notFound": "Destino no encontrado", "returnHome": "Volver al inicio" },
-  "meta": { "homeTitle": "Gozy Travel - Descubre Tu Viaje Perfecto", "homeDesc": "Reserva de viajes premium en Arabia Saudí, el Golfo y todo el mundo.", "flightsTitle": "Buscar vuelos | Gozy Travel", "flightsDesc": "Encuentra las mejores ofertas de vuelos hacia Arabia Saudí y el mundo.", "hotelsTitle": "Buscar hoteles | Gozy Travel", "hotelsDesc": "Encuentra hoteles de lujo en Arabia Saudí y el mundo.", "aboutTitle": "Nosotros | Gozy Travel", "aboutDesc": "Conoce Gozy Travel, tu guía de viaje premium.", "contactTitle": "Contacto | Gozy Travel", "contactDesc": "¿Tienes preguntas? El equipo de Gozy Travel está disponible 24/7." }
+  "destinationsPage": {
+    "title": "Todos los destinos", "subtitle": "Descubre lugares increíbles en todo el mundo — 16 destinos únicos te esperan",
+    "searchPlaceholder": "Buscar destinos...", "allRegions": "Todas las regiones",
+    "asia": "Asia", "europe": "Europa", "africa": "África", "americas": "Américas",
+    "allPrices": "Todos los precios", "budget": "Económico (< 250$)", "midrange": "Gama media (250$–500$)", "luxury": "Lujo (500$+)",
+    "noResults": "No se encontraron destinos", "noResultsHint": "Intenta ajustar tu búsqueda o filtros",
+    "showing": "{count} destinos encontrados"
+  },
+  "meta": { "homeTitle": "Gozy Travel - Descubre Tu Viaje Perfecto", "homeDesc": "Reserva de viajes premium en Arabia Saudí, el Golfo y todo el mundo.", "flightsTitle": "Buscar vuelos | Gozy Travel", "flightsDesc": "Encuentra las mejores ofertas de vuelos hacia Arabia Saudí y el mundo.", "hotelsTitle": "Buscar hoteles | Gozy Travel", "hotelsDesc": "Encuentra hoteles de lujo en Arabia Saudí y el mundo.", "aboutTitle": "Nosotros | Gozy Travel", "aboutDesc": "Conoce Gozy Travel, tu guía de viaje premium.", "contactTitle": "Contacto | Gozy Travel", "contactDesc": "¿Tienes preguntas? El equipo de Gozy Travel está disponible 24/7.", "destinationsTitle": "Todos los destinos | Gozy Travel", "destinationsDesc": "Explora 16 destinos increíbles en todo el mundo." }
 }
