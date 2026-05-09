@@ -84,6 +84,16 @@ function TestimonialsSection() {
   );
 }
 
+const stagger = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.04, delayChildren: 0 } },
+};
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
+};
+
 export function HomeClient() {
   const subscribe = useSubscribeNewsletter();
   const [email, setEmail] = useState('');
@@ -111,7 +121,7 @@ export function HomeClient() {
   });
 
   const sortedDestinations = useMemo(() => {
-    if (!destinations) return [];
+    if (!destinations || destinations.length === 0) return [];
     const order = LOCALE_DEST_ORDER[locale] ?? LOCALE_DEST_ORDER.en;
     return [...destinations].sort((a, b) => {
       const ia = order.indexOf(a.slug);
@@ -139,8 +149,11 @@ export function HomeClient() {
     { icon: Globe2, title: tHome('trustedPartners'), desc: tHome('trustedPartnersDesc') },
   ];
 
+  const displayedDestinations = sortedDestinations.slice(0, 8);
+
   return (
     <div className="flex flex-col min-h-screen">
+      {/* Hero */}
       <section className="relative w-full min-h-[700px] flex items-center justify-center py-20">
         <div className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
           style={{ backgroundImage: 'url(https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=1600&q=80)' }}>
@@ -156,6 +169,7 @@ export function HomeClient() {
         </div>
       </section>
 
+      {/* Popular Destinations */}
       <section className="py-20 bg-background">
         <div className="container mx-auto px-4">
           <div className="flex items-end justify-between mb-10">
@@ -163,19 +177,30 @@ export function HomeClient() {
               <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-3">{tHome('popularDests')}</h2>
               <p className="text-muted-foreground text-lg">{tHome('popularDestsSubtitle')}</p>
             </div>
-            <Button variant="ghost" className="hidden md:flex text-primary" asChild>
-              <Link href="/destinations">{tHome('viewAll')}</Link>
+            <Button variant="ghost" className="hidden md:flex text-primary font-semibold" asChild>
+              <Link href="/destinations">{tHome('viewAll')} →</Link>
             </Button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {destLoading
-              ? Array.from({ length: 8 }).map((_, i) => <div key={i} className="w-full h-[300px] rounded-2xl bg-muted animate-pulse" />)
-              : sortedDestinations.slice(0, 8).map((dest, i) => (
-                <motion.div key={dest.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.07 }}>
-                  <DestinationCard destination={dest} />
-                </motion.div>
+
+          {destLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="w-full h-[280px] rounded-2xl bg-muted animate-pulse" />
               ))}
-          </div>
+            </div>
+          ) : (
+            <motion.div
+              className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+            >
+              {displayedDestinations.map((dest) => (
+                <DestinationCard key={dest.id} destination={dest} />
+              ))}
+            </motion.div>
+          )}
+
           <div className="flex justify-center mt-10 md:hidden">
             <Button variant="outline" className="text-primary border-primary/30" asChild>
               <Link href="/destinations">{tHome('viewAll')}</Link>
@@ -184,6 +209,7 @@ export function HomeClient() {
         </div>
       </section>
 
+      {/* Why Choose */}
       <section className="py-20 bg-muted/30 border-y border-border">
         <div className="container mx-auto px-4">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -192,7 +218,11 @@ export function HomeClient() {
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {features.map((feature, i) => (
-              <motion.div key={i} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
+              <motion.div key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ delay: i * 0.1, duration: 0.4 }}
                 className="bg-card p-6 rounded-2xl border border-border text-center flex flex-col items-center hover:shadow-md transition-shadow">
                 <div className="w-14 h-14 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-5">
                   <feature.icon className="w-7 h-7" />
@@ -207,24 +237,37 @@ export function HomeClient() {
 
       <TestimonialsSection />
 
+      {/* Trending Hotels */}
       <section className="py-20 bg-background">
         <div className="container mx-auto px-4">
           <div className="mb-10">
             <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-3">{tHome('trendingHotels')}</h2>
             <p className="text-muted-foreground text-lg">{tHome('trendingHotelsSubtitle')}</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
-            {hotelsLoading
-              ? Array.from({ length: 6 }).map((_, i) => <div key={i} className="w-full h-[360px] rounded-2xl bg-muted animate-pulse" />)
-              : hotels?.slice(0, 6).map((hotel, i) => (
-                <motion.div key={hotel.id} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="h-full">
+          {hotelsLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="w-full h-[360px] rounded-2xl bg-muted animate-pulse" />
+              ))}
+            </div>
+          ) : (
+            <motion.div
+              className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5"
+              variants={stagger}
+              initial="hidden"
+              animate="show"
+            >
+              {hotels?.slice(0, 6).map((hotel) => (
+                <motion.div key={hotel.id} variants={fadeUp} className="h-full">
                   <HotelCard hotel={hotel} />
                 </motion.div>
               ))}
-          </div>
+            </motion.div>
+          )}
         </div>
       </section>
 
+      {/* Newsletter */}
       <section className="py-24 bg-primary relative overflow-hidden">
         <div className="absolute top-0 end-0 -translate-y-12 translate-x-1/3 opacity-15"><Plane className="w-96 h-96 text-white" /></div>
         <div className="absolute bottom-0 start-0 translate-y-1/3 -translate-x-1/4 opacity-10"><Globe2 className="w-[500px] h-[500px] text-white" /></div>

@@ -59,32 +59,28 @@ export function Footer() {
     <footer className="bg-card border-t border-border pt-16 pb-8">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+          {/* Brand */}
           <div className="space-y-4">
             <Link href="/" className="flex items-center gap-2 text-primary">
               <Plane className="h-6 w-6" />
               <span className="font-black text-xl">Gozy Travel</span>
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed">{tFooter('tagline')}</p>
-            <div className="flex gap-3 pt-2 flex-wrap">
-              {SOCIAL_LINKS.map((s) => (
-                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
-                  className="text-muted-foreground hover:text-primary transition-colors">
-                  {s.icon}
-                </a>
-              ))}
-            </div>
           </div>
 
+          {/* Quick Links */}
           <div>
             <h4 className="font-semibold mb-4">{tFooter('quickLinks')}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link href="/" className="hover:text-primary transition-colors">{tNav('home')}</Link></li>
               <li><Link href="/flights" className="hover:text-primary transition-colors">{tNav('flights')}</Link></li>
               <li><Link href="/hotels" className="hover:text-primary transition-colors">{tNav('hotels')}</Link></li>
-              <li><Link href="/destinations/dubai" className="hover:text-primary transition-colors">{tNav('destinations')}</Link></li>
+              <li><Link href="/destinations" className="hover:text-primary transition-colors">{tNav('destinations')}</Link></li>
+              <li><Link href="/about" className="hover:text-primary transition-colors">{tNav('about')}</Link></li>
             </ul>
           </div>
 
+          {/* Support */}
           <div>
             <h4 className="font-semibold mb-4">{tFooter('support')}</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
@@ -95,18 +91,24 @@ export function Footer() {
             </ul>
           </div>
 
+          {/* Social Media */}
           <div>
             <h4 className="font-semibold mb-4">{tFooter('contactUs')}</h4>
-            <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>{tFooter('address1')}</li>
-              <li>{tFooter('address2')}</li>
-              <li>
-                <a href="mailto:support@gozytravel.com" className="hover:text-primary transition-colors">
-                  support@gozytravel.com
+            <div className="flex flex-wrap gap-3">
+              {SOCIAL_LINKS.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="w-10 h-10 rounded-xl bg-muted flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+                >
+                  {s.icon}
                 </a>
-              </li>
-              <li dir="ltr" className="text-start">+966 11 000 0000</li>
-            </ul>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground mt-4 leading-relaxed">@gozytravel</p>
           </div>
         </div>
 
