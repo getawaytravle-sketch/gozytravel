@@ -166,7 +166,17 @@
     "message": "Message",
     "send": "Envoyer",
     "sending": "Envoi en cours...",
-    "sent": "Message envoyé avec succès ! Nous vous répondrons rapidement."
+    "sent": "Votre message a été envoyé avec succès. Nous vous répondrons très bientôt.",
+    "successTitle": "Message envoyé !",
+    "sendAnother": "Envoyer un autre message",
+    "subjectPlaceholder": "Ex. Demande de réservation, Conseils de voyage...",
+    "messagePlaceholder": "Dites-nous comment nous pouvons vous aider...",
+    "errorRequired": "Ce champ est obligatoire",
+    "errorEmail": "Veuillez entrer une adresse e-mail valide",
+    "errorMessage": "Le message doit contenir au moins 10 caractères",
+    "errorValidation": "Veuillez corriger les erreurs ci-dessus",
+    "errorRateLimit": "Trop de requêtes. Veuillez patienter quelques minutes.",
+    "error": "Une erreur est survenue. Veuillez réessayer."
   },
   "destinations": {
     "about": "À propos de",

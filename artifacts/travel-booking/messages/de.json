@@ -166,7 +166,17 @@
     "message": "Nachricht",
     "send": "Nachricht senden",
     "sending": "Wird gesendet...",
-    "sent": "Nachricht erfolgreich gesendet! Wir melden uns bald."
+    "sent": "Ihre Nachricht wurde erfolgreich gesendet. Wir melden uns in Kürze.",
+    "successTitle": "Nachricht gesendet!",
+    "sendAnother": "Weitere Nachricht senden",
+    "subjectPlaceholder": "z.B. Buchungsanfrage, Reiseberatung...",
+    "messagePlaceholder": "Erzählen Sie uns, wie wir Ihnen helfen können...",
+    "errorRequired": "Dieses Feld ist erforderlich",
+    "errorEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein",
+    "errorMessage": "Die Nachricht muss mindestens 10 Zeichen lang sein",
+    "errorValidation": "Bitte korrigieren Sie die obigen Fehler",
+    "errorRateLimit": "Zu viele Anfragen. Bitte warten Sie einige Minuten.",
+    "error": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
   },
   "destinations": {
     "about": "Über",

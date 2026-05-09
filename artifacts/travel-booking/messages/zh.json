@@ -166,7 +166,17 @@
     "message": "消息",
     "send": "发送消息",
     "sending": "发送中...",
-    "sent": "消息发送成功！我们将尽快回复您。"
+    "sent": "您的消息已成功发送。我们会尽快与您联系。",
+    "successTitle": "消息已发送！",
+    "sendAnother": "发送另一条消息",
+    "subjectPlaceholder": "例如：预订咨询、旅行建议...",
+    "messagePlaceholder": "告诉我们如何帮助您...",
+    "errorRequired": "此字段为必填项",
+    "errorEmail": "请输入有效的电子邮件地址",
+    "errorMessage": "消息至少需要10个字符",
+    "errorValidation": "请修正上述错误",
+    "errorRateLimit": "请求过多，请稍等几分钟。",
+    "error": "出现错误，请重试。"
   },
   "destinations": {
     "about": "关于",

@@ -166,7 +166,17 @@
     "message": "Mesaj",
     "send": "Mesaj Gönder",
     "sending": "Gönderiliyor...",
-    "sent": "Mesajınız başarıyla gönderildi! Kısa sürede dönüş yapacağız."
+    "sent": "Mesajınız başarıyla gönderildi. En kısa sürede size geri döneceğiz.",
+    "successTitle": "Mesaj gönderildi!",
+    "sendAnother": "Başka mesaj gönder",
+    "subjectPlaceholder": "Örn. Rezervasyon sorgusu, Seyahat tavsiyesi...",
+    "messagePlaceholder": "Size nasıl yardımcı olabileceğimizi anlatın...",
+    "errorRequired": "Bu alan zorunludur",
+    "errorEmail": "Lütfen geçerli bir e-posta adresi girin",
+    "errorMessage": "Mesaj en az 10 karakter olmalıdır",
+    "errorValidation": "Lütfen yukarıdaki hataları düzeltin",
+    "errorRateLimit": "Çok fazla istek. Lütfen birkaç dakika bekleyin.",
+    "error": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
   },
   "destinations": {
     "about": "Hakkında",

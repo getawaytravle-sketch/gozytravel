@@ -166,7 +166,17 @@
     "message": "Mensaje",
     "send": "Enviar mensaje",
     "sending": "Enviando...",
-    "sent": "¡Mensaje enviado con éxito! Te responderemos pronto."
+    "sent": "Tu mensaje ha sido enviado con éxito. Te responderemos pronto.",
+    "successTitle": "¡Mensaje enviado!",
+    "sendAnother": "Enviar otro mensaje",
+    "subjectPlaceholder": "Ej. Consulta de reserva, Consejos de viaje...",
+    "messagePlaceholder": "Cuéntanos cómo podemos ayudarte...",
+    "errorRequired": "Este campo es obligatorio",
+    "errorEmail": "Por favor, introduce un correo electrónico válido",
+    "errorMessage": "El mensaje debe tener al menos 10 caracteres",
+    "errorValidation": "Por favor, corrige los errores anteriores",
+    "errorRateLimit": "Demasiadas solicitudes. Espera unos minutos.",
+    "error": "Algo salió mal. Por favor, inténtalo de nuevo."
   },
   "destinations": {
     "about": "Sobre",
