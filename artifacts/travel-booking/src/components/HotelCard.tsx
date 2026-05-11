@@ -1,6 +1,6 @@
 'use client';
 
-import { Hotel } from '@workspace/api-client-react/src/generated/api.schemas';
+import { Hotel } from '@workspace/api-client-react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -63,7 +63,7 @@ export function HotelCard({ hotel }: { hotel: Hotel }) {
         </p>
 
         <div className="flex flex-wrap gap-1.5 mb-auto">
-          {hotel.amenities?.slice(0, 4).map((amenity) => (
+          {hotel.amenities?.slice(0, 4).map((amenity: string) => (
             <span key={amenity} className="inline-flex items-center gap-1 text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
               {AMENITY_ICONS[amenity] ?? null}
               {amenity}

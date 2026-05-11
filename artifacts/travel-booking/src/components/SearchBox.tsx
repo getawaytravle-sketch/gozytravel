@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plane, Building2, CalendarIcon, Users, MapPin, Search, ChevronDown, X, Plus } from 'lucide-react';
-import { SearchFlightsCabin } from '@workspace/api-client-react/src/generated/api.schemas';
+import { SearchFlightsCabin } from '@workspace/api-client-react';
 import { useTranslations } from 'next-intl';
 import { AnimatePresence, motion } from 'framer-motion';
 

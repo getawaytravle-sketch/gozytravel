@@ -8,7 +8,7 @@ import { Search, MapPin } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { DestinationCard } from '@/components/DestinationCard';
-import type { Destination } from '@workspace/api-client-react/src/generated/api.schemas';
+import type { Destination } from '@workspace/api-client-react';
 
 type PriceFilter = 'all' | 'budget' | 'midrange' | 'luxury';
 type RegionKey = 'all' | 'middle-east' | 'europe' | 'asia' | 'africa' | 'americas';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Flight } from '@workspace/api-client-react/src/generated/api.schemas';
+import { Flight } from '@workspace/api-client-react';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -42,7 +42,7 @@ export function FlightCard({ flight }: { flight: Flight }) {
           <div className="flex items-center justify-between gap-4">
             <div className="text-center">
               <p className="text-2xl font-bold" dir="ltr">{formatTime(flight.departureTime)}</p>
-              <p className="text-sm text-muted-foreground">{flight.originCode || flight.origin}</p>
+              <p className="text-sm text-muted-foreground">{flight.origin}</p>
             </div>
 
             <div className="flex-1 flex flex-col items-center">
@@ -65,7 +65,7 @@ export function FlightCard({ flight }: { flight: Flight }) {
 
             <div className="text-center">
               <p className="text-2xl font-bold" dir="ltr">{formatTime(flight.arrivalTime)}</p>
-              <p className="text-sm text-muted-foreground">{flight.destinationCode || flight.destination}</p>
+              <p className="text-sm text-muted-foreground">{flight.destination}</p>
             </div>
           </div>
         </div>
@@ -95,7 +95,7 @@ export function FlightCard({ flight }: { flight: Flight }) {
 
       {flight.amenities && flight.amenities.length > 0 && (
         <div className="mt-4 pt-4 border-t flex gap-2 flex-wrap">
-          {flight.amenities.map(a => (
+          {flight.amenities.map((a: string) => (
             <Badge key={a} variant="secondary" className="text-xs font-normal rounded-full px-2.5 py-0.5">
               {a.toLowerCase().includes('wifi') && <Wifi className="w-3 h-3 me-1 inline" />}
               {a.toLowerCase().includes('meal') && <Utensils className="w-3 h-3 me-1 inline" />}

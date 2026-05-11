@@ -1,6 +1,6 @@
 'use client';
 
-import { Destination } from '@workspace/api-client-react/src/generated/api.schemas';
+import { Destination } from '@workspace/api-client-react';
 import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';

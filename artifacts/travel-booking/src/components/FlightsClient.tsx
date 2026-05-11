@@ -5,7 +5,7 @@ import { useSearchFlights, getSearchFlightsQueryKey } from '@workspace/api-clien
 import { FilterSidebar } from '@/components/FilterSidebar';
 import { FlightCard } from '@/components/FlightCard';
 import { LoadingSkeleton } from '@/components/LoadingSkeleton';
-import { SearchFlightsCabin, SearchFlightsTripType } from '@workspace/api-client-react/src/generated/api.schemas';
+import { SearchFlightsCabin, SearchFlightsTripType } from '@workspace/api-client-react';
 import { motion } from 'framer-motion';
 import { useTranslations } from 'next-intl';
 

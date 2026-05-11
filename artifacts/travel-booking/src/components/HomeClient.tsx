@@ -13,7 +13,7 @@ import { Link } from '@/i18n/navigation';
 import { SeasonalRecommendations } from '@/components/SeasonalRecommendations';
 import { TrendingNow } from '@/components/TrendingNow';
 import { NewsletterSection } from '@/components/NewsletterSection';
-import type { Hotel, Destination } from '@workspace/api-client-react/src/generated/api.schemas';
+import type { Hotel, Destination } from '@workspace/api-client-react';
 
 const LOCALE_DEST_ORDER: Record<string, string[]> = {
   ar: ['riyadh', 'jeddah', 'dubai', 'istanbul', 'cairo', 'maldives', 'abudhabi', 'paris'],
@@ -91,7 +91,7 @@ const stagger = {
 
 const fadeUp = {
   hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.28, ease: 'easeOut' as const } },
 };
 
 export function HomeClient() {
