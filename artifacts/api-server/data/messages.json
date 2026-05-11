@@ -1,0 +1,11 @@
+[
+  {
+    "id": "msg-1778513590780-3bsepb",
+    "firstName": "Ahmed",
+    "lastName": "Hassan",
+    "email": "ahmed@example.com",
+    "subject": "Flight inquiry",
+    "message": "I want to book a flight to Dubai next month.",
+    "createdAt": "2026-05-11T15:33:10.780Z"
+  }
+]

@@ -8,5 +8,10 @@
     "email": "ahmad@example.com",
     "subscribedAt": "2026-05-09T17:37:20.909Z",
     "locale": "ar"
+  },
+  {
+    "email": "test2@test.com",
+    "subscribedAt": "2026-05-11T15:33:47.357Z",
+    "locale": "fr"
   }
 ]

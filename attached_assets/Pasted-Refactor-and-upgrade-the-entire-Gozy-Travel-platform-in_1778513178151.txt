@@ -1,0 +1,319 @@
+Refactor and upgrade the entire Gozy Travel platform into a scalable professional multilingual travel booking platform.
+
+IMPORTANT:
+For now, use Replit Database / local backend architecture instead of external services like Supabase.
+
+GOALS:
+- Professional architecture
+- Scalable codebase
+- Admin dashboard
+- Travelpayouts-compatible search forms
+- Production-ready structure
+- Better SEO
+- Better performance
+- Clean maintainable code
+
+TECH STACK:
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- next-intl
+- Replit DB / local JSON database architecture
+- Server Actions / API routes
+
+REMOVE:
+- Remove Resend integration completely
+- Remove unused API logic
+- Remove unnecessary mock systems
+- Clean old duplicated code
+
+==================================================
+1. DATABASE ARCHITECTURE
+==================================================
+
+Create scalable backend-ready data models using Replit DB or local database layer.
+
+Create collections/tables for:
+
+USERS
+- id
+- name
+- email
+- role
+- password hash
+- created_at
+
+DESTINATIONS
+- id
+- slug
+- name_ar
+- name_en
+- country_ar
+- country_en
+- description_ar
+- description_en
+- image
+- temperature
+- weather
+- featured
+- trending
+- season
+- created_at
+
+HOTELS
+- id
+- destination_id
+- name_ar
+- name_en
+- stars
+- image
+- price
+- featured
+- amenities
+- created_at
+
+CONTACT_MESSAGES
+- id
+- first_name
+- last_name
+- email
+- subject
+- message
+- created_at
+
+NEWSLETTER_SUBSCRIBERS
+- id
+- email
+- locale
+- created_at
+
+TRENDING_DESTINATIONS
+- id
+- destination_id
+- ranking
+- searches
+- views
+
+==================================================
+2. ADMIN DASHBOARD
+==================================================
+
+Create a professional admin panel.
+
+Routes:
+- /admin
+- /admin/login
+- /admin/dashboard
+
+Features:
+- Secure authentication
+- Protected routes
+- Session handling
+- Role-based access
+
+Dashboard widgets:
+- Total destinations
+- Total hotels
+- Newsletter subscribers
+- Contact messages
+- Trending destinations
+
+Admin management sections:
+- Manage destinations
+- Manage hotels
+- Manage homepage content
+- Manage trending destinations
+- Manage seasonal recommendations
+- Manage SEO metadata
+- Manage translations
+
+Features:
+- Create
+- Edit
+- Delete
+- Upload images
+- Toggle featured/trending
+
+UI:
+- Premium modern dashboard
+- Responsive sidebar
+- Clean analytics cards
+- Table management system
+- Search and filters
+
+==================================================
+3. TRAVELPAYOUTS SEARCH COMPATIBILITY
+==================================================
+
+Refactor all flight and hotel search forms to match Travelpayouts structure exactly.
+
+FLIGHT SEARCH FIELDS:
+- origin
+- destination
+- departure_at
+- return_at
+- adults
+- children
+- infants
+- cabin_class
+
+TRIP TYPES:
+- One way
+- Round trip
+- Multi-city
+
+HOTEL SEARCH FIELDS:
+- city
+- checkIn
+- checkOut
+- guests
+- rooms
+
+SEARCH FEATURES:
+- Airport autocomplete
+- City autocomplete
+- Date pickers
+- Passenger selector
+- Cabin class selector
+
+==================================================
+4. MULTILINGUAL SYSTEM
+==================================================
+
+Fix and improve localization system completely.
+
+Requirements:
+- Full Arabic support
+- Full English support
+- Future-ready for more languages
+
+Fix:
+- Mixed language bugs
+- RTL/LTR layout issues
+- Dynamic translations
+
+All content must support:
+- Arabic translations
+- English translations
+
+Move all static text into:
+- messages/ar.json
+- messages/en.json
+
+==================================================
+5. UI/UX IMPROVEMENTS
+==================================================
+
+Unify entire website design system.
+
+Requirements:
+- Consistent colors
+- Light modern travel-tech design
+- Premium clean UI
+- Better typography
+- Better spacing
+- Better responsiveness
+
+Improve:
+- Homepage
+- Trending section
+- Destination cards
+- Hotel cards
+- Search forms
+- Navbar
+- Footer
+
+WEATHER BADGES:
+Display live-looking temperature badges on destination images.
+
+Example:
+☀️ 34°C
+
+Style:
+- Glassmorphism badge
+- Rounded pill
+- Top image corner
+- Elegant blur effect
+
+==================================================
+6. SEO SYSTEM
+==================================================
+
+Build scalable SEO architecture.
+
+Features:
+- Dynamic metadata
+- Localized titles
+- Localized descriptions
+- Open Graph
+- Twitter cards
+- Sitemap-ready structure
+- SEO-friendly slugs
+
+Destination URLs:
+- /en/destinations/dubai
+- /ar/destinations/dubai
+
+==================================================
+7. PERFORMANCE OPTIMIZATION
+==================================================
+
+Optimize:
+- Hydration issues
+- Rendering
+- Client/server component usage
+- Image optimization
+- Lazy loading
+- Skeleton loading
+- Route performance
+
+Use:
+- Next.js Image component
+- Dynamic imports where needed
+- Proper caching preparation
+
+==================================================
+8. SECURITY
+==================================================
+
+Add:
+- Input validation
+- Admin route protection
+- Secure sessions
+- Environment variable handling
+- Rate limiting preparation
+- API protection
+
+==================================================
+9. FUTURE SCALABILITY
+==================================================
+
+Prepare architecture for future integrations:
+- Travelpayouts API
+- Weather APIs
+- User accounts
+- Affiliate tracking
+- Booking systems
+- Payments
+- External databases later
+
+Architecture should allow easy migration later from Replit DB to:
+- Supabase
+- PostgreSQL
+- Firebase
+
+==================================================
+10. FINAL GOAL
+==================================================
+
+Transform Gozy Travel into a real startup-grade multilingual travel platform with:
+- Professional frontend
+- Real backend structure
+- Admin dashboard
+- SEO optimization
+- Scalable architecture
+- Travel affiliate readiness
+- Production-ready codebase
+
+Clean all bad practices and make the project maintainable and professional.

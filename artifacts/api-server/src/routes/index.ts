@@ -6,6 +6,7 @@ import destinationsRouter from "./destinations";
 import newsletterRouter from "./newsletter";
 import weatherRouter from "./weather";
 import contactRouter from "./contact";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(destinationsRouter);
 router.use(newsletterRouter);
 router.use(weatherRouter);
 router.use(contactRouter);
+router.use(adminRouter);
 
 export default router;

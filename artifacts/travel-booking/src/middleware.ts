@@ -5,6 +5,11 @@ import { routing } from './i18n/routing';
 const intlMiddleware = createMiddleware(routing);
 
 export default function middleware(request: NextRequest) {
+  // Skip intl middleware for admin routes
+  if (request.nextUrl.pathname.startsWith('/admin')) {
+    return NextResponse.next();
+  }
+
   const response = intlMiddleware(request);
 
   if (!response) return response;
