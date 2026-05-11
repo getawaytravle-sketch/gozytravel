@@ -7,6 +7,7 @@ import { Providers } from '../providers';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Toaster } from 'sonner';
+import { AnalyticsTracker } from '@/components/AnalyticsTracker';
 import '../globals.css';
 
 type Props = {
@@ -69,6 +70,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             </main>
             <Footer />
             <Toaster richColors position="top-center" />
+            <AnalyticsTracker />
           </Providers>
         </NextIntlClientProvider>
       </body>
