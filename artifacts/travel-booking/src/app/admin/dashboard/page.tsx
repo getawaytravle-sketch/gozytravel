@@ -6,16 +6,18 @@ import {
   LayoutDashboard, Users, Mail, MapPin, Hotel, LogOut,
   Plane, RefreshCw, ChevronDown, ChevronUp, TrendingUp,
   MessageSquare, Bell, BarChart2, Settings, Globe, ExternalLink,
-  Monitor, Smartphone, Tablet, Menu, X,
+  Monitor, Smartphone, Tablet, Menu, X, Star, CheckCircle, XCircle,
+  ShieldCheck, Clock,
 } from 'lucide-react';
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
-  BarChart, Bar, PieChart, Pie, Cell, Legend,
+  BarChart, Bar, PieChart, Pie, Cell,
 } from 'recharts';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface Stats {
   subscribers: number; messages: number; destinations: number; hotels: number;
+  reviews: number; pendingReviews: number;
   visitorsToday: number; visitorsWeek: number; visitorsMonth: number; visitorsTotal: number;
 }
 interface Subscriber { email: string; subscribedAt: string; locale: string; }
@@ -29,8 +31,13 @@ interface Analytics {
 }
 interface Destination { id: string; name: string; slug: string; country: string; flightPrice: number; currency: string; }
 interface HotelItem { id: string; name: string; city: string; country: string; stars: number; rating: number; price: number; }
+interface Review {
+  id: string; type: 'hotel' | 'destination'; targetId: string;
+  userName: string; rating: number; title: string; text: string;
+  locale: string; helpful: number; status: 'approved' | 'pending' | 'rejected'; createdAt: string;
+}
 
-type Tab = 'overview' | 'analytics' | 'subscribers' | 'messages' | 'destinations' | 'hotels' | 'settings';
+type Tab = 'overview' | 'analytics' | 'subscribers' | 'messages' | 'reviews' | 'destinations' | 'hotels' | 'settings';
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 function fmt(iso: string) {
@@ -46,6 +53,13 @@ const LOCALE_NAMES: Record<string, string> = {
 };
 const PIE_COLORS = ['#0057B8', '#f97316', '#10b981', '#8b5cf6', '#ec4899', '#14b8a6', '#f59e0b', '#6366f1'];
 const INACTIVITY_MS = 30 * 60 * 1000;
+
+function apiFetch<T>(url: string, opts?: RequestInit): Promise<T> {
+  return fetch(url, { credentials: 'include', ...opts }).then(r => {
+    if (!r.ok) throw Object.assign(new Error('API error'), { status: r.status });
+    return r.json() as Promise<T>;
+  });
+}
 
 // ── Sub-components ─────────────────────────────────────────────────────────────
 function StatCard({ icon: Icon, label, value, sub, color }: {
@@ -76,85 +90,117 @@ function SectionEmpty({ icon: Icon, text }: { icon: React.ElementType; text: str
   );
 }
 
+function StarRow({ rating }: { rating: number }) {
+  return (
+    <span className="inline-flex gap-0.5">
+      {[1,2,3,4,5].map(i => (
+        <Star key={i} className={`w-3 h-3 ${i <= rating ? 'text-amber-400 fill-amber-400' : 'text-slate-200 fill-slate-200'}`} />
+      ))}
+    </span>
+  );
+}
+
 // ── Main ───────────────────────────────────────────────────────────────────────
 export default function DashboardPage() {
   const router = useRouter();
-  const [token, setToken] = useState<string | null>(null);
+  const [adminEmail, setAdminEmail] = useState<string>('');
   const [stats, setStats] = useState<Stats | null>(null);
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [messages, setMessages] = useState<ContactMessage[]>([]);
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [hotels, setHotels] = useState<HotelItem[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [reviewFilter, setReviewFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>('overview');
   const [expandedMsg, setExpandedMsg] = useState<string | null>(null);
   const [mobileMenu, setMobileMenu] = useState(false);
   const inactivityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // ── Auth helpers ──
-  const logout = useCallback((reason?: string) => {
-    sessionStorage.removeItem('admin_token');
-    localStorage.removeItem('admin_token');
-    router.push(reason ? `/admin/login?reason=${reason}` : '/admin/login');
+  // ── Auth helpers ──────────────────────────────────────────────────────────────
+  const logout = useCallback(async (reason?: string) => {
+    try { await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' }); } catch { /* ignore */ }
+    router.push(reason ? `/admin/login?reason=${reason}` : '/admin/login?reason=logout');
   }, [router]);
 
-  const apiFetch = useCallback(async <T,>(url: string, tok: string): Promise<T> => {
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${tok}` } });
-    if (res.status === 401) { logout(); throw new Error('Unauthorized'); }
-    return res.json() as Promise<T>;
-  }, [logout]);
-
-  // ── Inactivity auto-logout ──
+  // ── Inactivity auto-logout ────────────────────────────────────────────────────
   useEffect(() => {
     const reset = () => {
       if (inactivityTimer.current) clearTimeout(inactivityTimer.current);
-      inactivityTimer.current = setTimeout(() => logout('timeout'), INACTIVITY_MS);
+      inactivityTimer.current = setTimeout(() => void logout('timeout'), INACTIVITY_MS);
     };
     reset();
-    const events = ['mousemove', 'keydown', 'click', 'touchstart'];
-    events.forEach(ev => window.addEventListener(ev, reset, { passive: true }));
+    const evts = ['mousemove', 'keydown', 'click', 'touchstart'];
+    evts.forEach(ev => window.addEventListener(ev, reset, { passive: true }));
     return () => {
       if (inactivityTimer.current) clearTimeout(inactivityTimer.current);
-      events.forEach(ev => window.removeEventListener(ev, reset));
+      evts.forEach(ev => window.removeEventListener(ev, reset));
     };
   }, [logout]);
 
-  // ── Load data ──
-  const loadData = useCallback(async (tok: string) => {
+  // ── Load data ─────────────────────────────────────────────────────────────────
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [s, subs, msgs, ana, dests, htls] = await Promise.all([
-        apiFetch<Stats>('/api/admin/stats', tok),
-        apiFetch<Subscriber[]>('/api/admin/subscribers', tok),
-        apiFetch<ContactMessage[]>('/api/admin/messages', tok),
-        apiFetch<Analytics>('/api/admin/analytics', tok),
-        fetch('/api/destinations/popular').then(r => r.json()) as Promise<Destination[]>,
-        fetch('/api/hotels/trending').then(r => r.json()) as Promise<HotelItem[]>,
+      const [s, subs, msgs, ana, dests, htls, revs] = await Promise.all([
+        apiFetch<Stats>('/api/admin/stats'),
+        apiFetch<Subscriber[]>('/api/admin/subscribers'),
+        apiFetch<ContactMessage[]>('/api/admin/messages'),
+        apiFetch<Analytics>('/api/admin/analytics'),
+        fetch('/api/destinations/popular', { credentials: 'include' }).then(r => r.json()) as Promise<Destination[]>,
+        fetch('/api/hotels/trending', { credentials: 'include' }).then(r => r.json()) as Promise<HotelItem[]>,
+        apiFetch<Review[]>('/api/admin/reviews'),
       ]);
       setStats(s); setSubscribers(subs); setMessages(msgs);
       setAnalytics(ana); setDestinations(dests); setHotels(htls);
-    } catch { /* handled */ } finally {
+      setReviews(revs);
+    } catch (err) {
+      if ((err as { status?: number }).status === 401) {
+        void logout();
+      }
+    } finally {
       setLoading(false);
     }
-  }, [apiFetch]);
+  }, [logout]);
 
+  // ── Auth check on mount ───────────────────────────────────────────────────────
   useEffect(() => {
-    const tok = sessionStorage.getItem('admin_token') ?? localStorage.getItem('admin_token');
-    if (!tok) { router.push('/admin/login'); return; }
-    setToken(tok);
-    void loadData(tok);
+    apiFetch<{ ok: boolean; email: string }>('/api/admin/verify')
+      .then(data => {
+        setAdminEmail(data.email ?? '');
+        void loadData();
+      })
+      .catch(() => router.push('/admin/login'));
   }, [router, loadData]);
 
-  // ── Sidebar nav config ──
+  // ── Review moderation ─────────────────────────────────────────────────────────
+  async function moderateReview(id: string, status: 'approved' | 'rejected') {
+    try {
+      await apiFetch(`/api/admin/reviews/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      });
+      setReviews(prev => prev.map(r => r.id === id ? { ...r, status } : r));
+      setStats(prev => prev ? {
+        ...prev,
+        reviews: status === 'approved' ? prev.reviews + 1 : prev.reviews,
+        pendingReviews: Math.max(0, prev.pendingReviews - 1),
+      } : prev);
+    } catch { /* ignore */ }
+  }
+
+  // ── Sidebar nav config ────────────────────────────────────────────────────────
   const navItems: { id: Tab; label: string; icon: React.ElementType; badge?: number }[] = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'analytics', label: 'Analytics', icon: BarChart2 },
-    { id: 'subscribers', label: 'Subscribers', icon: Bell, badge: stats?.subscribers },
-    { id: 'messages', label: 'Messages', icon: MessageSquare, badge: stats?.messages },
-    { id: 'destinations', label: 'Destinations', icon: MapPin, badge: stats?.destinations },
-    { id: 'hotels', label: 'Hotels', icon: Hotel, badge: stats?.hotels },
-    { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'overview',      label: 'Overview',      icon: LayoutDashboard },
+    { id: 'analytics',     label: 'Analytics',     icon: BarChart2 },
+    { id: 'subscribers',   label: 'Subscribers',   icon: Bell,        badge: stats?.subscribers },
+    { id: 'messages',      label: 'Messages',      icon: MessageSquare, badge: stats?.messages },
+    { id: 'reviews',       label: 'Reviews',       icon: Star,        badge: stats?.pendingReviews },
+    { id: 'destinations',  label: 'Destinations',  icon: MapPin,      badge: stats?.destinations },
+    { id: 'hotels',        label: 'Hotels',        icon: Hotel,       badge: stats?.hotels },
+    { id: 'settings',      label: 'Settings',      icon: Settings },
   ];
 
   function NavList() {
@@ -173,7 +219,7 @@ export default function DashboardPage() {
             {badge !== undefined && badge > 0 && (
               <span className={`ml-auto text-xs px-1.5 py-0.5 rounded-full font-semibold ${
                 tab === id ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'
-              }`}>{badge}</span>
+              } ${id === 'reviews' && badge > 0 ? '!bg-amber-100 !text-amber-700' : ''}`}>{badge}</span>
             )}
           </button>
         ))}
@@ -181,14 +227,15 @@ export default function DashboardPage() {
     );
   }
 
-  // ── Tab title ──
   const tabTitle: Record<Tab, string> = {
     overview: 'Dashboard Overview', analytics: 'Visitor Analytics',
     subscribers: 'Newsletter Subscribers', messages: 'Contact Messages',
-    destinations: 'Destinations', hotels: 'Hotels', settings: 'Settings',
+    reviews: 'User Reviews', destinations: 'Destinations', hotels: 'Hotels', settings: 'Settings',
   };
 
-  if (!token || loading) {
+  const filteredReviews = reviewFilter === 'all' ? reviews : reviews.filter(r => r.status === reviewFilter);
+
+  if (loading) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
@@ -218,13 +265,21 @@ export default function DashboardPage() {
           <NavList />
         </nav>
         <div className="p-3 border-t border-slate-100 space-y-0.5">
-          <button onClick={() => token && void loadData(token)} className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+          {adminEmail && (
+            <div className="px-3 py-2 mb-1">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                <p className="text-[11px] text-slate-500 truncate">{adminEmail}</p>
+              </div>
+            </div>
+          )}
+          <button onClick={() => void loadData()} className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
             <RefreshCw className="w-4 h-4 shrink-0" />Refresh
           </button>
           <a href="/" target="_blank" rel="noopener noreferrer" className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
             <ExternalLink className="w-4 h-4 shrink-0" />View site
           </a>
-          <button onClick={() => logout()} className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition-colors">
+          <button onClick={() => void logout()} className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition-colors">
             <LogOut className="w-4 h-4 shrink-0" />Sign out
           </button>
         </div>
@@ -248,7 +303,7 @@ export default function DashboardPage() {
             </div>
             <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto"><NavList /></nav>
             <div className="p-3 border-t border-slate-100 space-y-0.5">
-              <button onClick={() => logout()} className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition-colors">
+              <button onClick={() => void logout()} className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-red-500 hover:bg-red-50 transition-colors">
                 <LogOut className="w-4 h-4" />Sign out
               </button>
             </div>
@@ -272,7 +327,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="flex items-center gap-2">
-            <button onClick={() => token && void loadData(token)} className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-700 px-2.5 py-1.5 rounded-lg hover:bg-slate-50 transition-colors">
+            <button onClick={() => void loadData()} className="hidden sm:flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-700 px-2.5 py-1.5 rounded-lg hover:bg-slate-50 transition-colors">
               <RefreshCw className="w-3.5 h-3.5" />Refresh
             </button>
             <a href="/" target="_blank" rel="noopener noreferrer" className="text-xs font-semibold bg-blue-50 text-blue-600 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors">
@@ -295,7 +350,7 @@ export default function DashboardPage() {
               <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
                 <StatCard icon={Globe} label="Total Visitors" value={stats?.visitorsTotal ?? 0} color="bg-slate-600" sub="All time" />
                 <StatCard icon={TrendingUp} label="This Month" value={stats?.visitorsMonth ?? 0} color="bg-purple-600" sub="Last 30 days" />
-                <StatCard icon={MapPin} label="Destinations" value={stats?.destinations ?? 0} color="bg-teal-600" sub="Active listings" />
+                <StatCard icon={Star} label="Live Reviews" value={stats?.reviews ?? 0} color="bg-amber-500" sub={`${stats?.pendingReviews ?? 0} pending`} />
                 <StatCard icon={Hotel} label="Hotels" value={stats?.hotels ?? 0} color="bg-rose-600" sub="Listed properties" />
               </div>
 
@@ -392,11 +447,7 @@ export default function DashboardPage() {
                       <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                       <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#94a3b8' }} tickLine={false} axisLine={false} interval={4} />
                       <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} tickLine={false} axisLine={false} allowDecimals={false} />
-                      <Tooltip
-                        contentStyle={{ background: '#1e293b', border: 'none', borderRadius: 10, color: '#f8fafc', fontSize: 12 }}
-                        itemStyle={{ color: '#93c5fd' }}
-                        labelStyle={{ color: '#94a3b8' }}
-                      />
+                      <Tooltip contentStyle={{ background: '#1e293b', border: 'none', borderRadius: 10, color: '#f8fafc', fontSize: 12 }} itemStyle={{ color: '#93c5fd' }} labelStyle={{ color: '#94a3b8' }} />
                       <Line type="monotone" dataKey="count" stroke="#0057B8" strokeWidth={2} dot={false} activeDot={{ r: 4, fill: '#0057B8' }} />
                     </LineChart>
                   </ResponsiveContainer>
@@ -408,7 +459,7 @@ export default function DashboardPage() {
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                   <h3 className="font-semibold text-slate-900 text-sm mb-5">Top Pages</h3>
                   {(analytics?.topPages?.length ?? 0) === 0 ? (
-                    <SectionEmpty icon={BarChart2} text="No data yet — visitors will appear here" />
+                    <SectionEmpty icon={BarChart2} text="No data yet" />
                   ) : (
                     <div className="h-52">
                       <ResponsiveContainer width="100%" height="100%">
@@ -423,12 +474,10 @@ export default function DashboardPage() {
                   )}
                 </div>
 
-                {/* Locale + device breakdown */}
+                {/* Locale + device */}
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                   <h3 className="font-semibold text-slate-900 text-sm mb-5">Language & Device</h3>
-                  {(analytics?.locales?.length ?? 0) === 0 ? (
-                    <SectionEmpty icon={Globe} text="No data yet" />
-                  ) : (
+                  {(analytics?.locales?.length ?? 0) === 0 ? <SectionEmpty icon={Globe} text="No data yet" /> : (
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <p className="text-xs text-slate-500 font-medium mb-3 uppercase tracking-wide">Language</p>
@@ -563,14 +612,92 @@ export default function DashboardPage() {
                       </div>
                       <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Message</p>
                       <div className="bg-slate-50 rounded-xl p-4 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{m.message}</div>
-                      <div className="mt-4">
-                        <a href={`mailto:${m.email}?subject=Re: ${encodeURIComponent(m.subject)}`}
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold bg-blue-600 text-white px-3 py-1.5 rounded-lg hover:bg-blue-700 transition-colors">
-                          <Mail className="w-3.5 h-3.5" />Reply by email
-                        </a>
-                      </div>
+                      <a href={`mailto:${m.email}?subject=Re: ${encodeURIComponent(m.subject)}`}
+                        className="inline-flex items-center gap-1.5 mt-3 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors">
+                        <Mail className="w-3.5 h-3.5" />Reply by email
+                      </a>
                     </div>
                   )}
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* ── REVIEWS ── */}
+          {tab === 'reviews' && (
+            <div className="space-y-4">
+              {/* Filter bar */}
+              <div className="flex items-center gap-2 flex-wrap">
+                {(['all', 'pending', 'approved', 'rejected'] as const).map(f => (
+                  <button
+                    key={f}
+                    onClick={() => setReviewFilter(f)}
+                    className={`text-xs font-semibold px-3 py-1.5 rounded-lg capitalize transition-colors ${
+                      reviewFilter === f
+                        ? f === 'pending' ? 'bg-amber-100 text-amber-700' : f === 'approved' ? 'bg-emerald-100 text-emerald-700' : f === 'rejected' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-700'
+                        : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+                    }`}
+                  >
+                    {f === 'all' ? `All (${reviews.length})` :
+                     f === 'pending' ? `Pending (${reviews.filter(r => r.status === 'pending').length})` :
+                     f === 'approved' ? `Approved (${reviews.filter(r => r.status === 'approved').length})` :
+                     `Rejected (${reviews.filter(r => r.status === 'rejected').length})`}
+                  </button>
+                ))}
+              </div>
+
+              {filteredReviews.length === 0 ? (
+                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm">
+                  <SectionEmpty icon={Star} text={`No ${reviewFilter === 'all' ? '' : reviewFilter} reviews yet`} />
+                </div>
+              ) : filteredReviews.map(r => (
+                <div key={r.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="w-9 h-9 bg-slate-100 rounded-full flex items-center justify-center shrink-0 text-sm font-bold text-slate-600">
+                        {r.userName[0]?.toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <p className="font-semibold text-slate-900 text-sm">{r.userName}</p>
+                          <StarRow rating={r.rating} />
+                          <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                            r.status === 'approved' ? 'bg-emerald-100 text-emerald-700' :
+                            r.status === 'pending'  ? 'bg-amber-100 text-amber-700' :
+                            'bg-red-100 text-red-600'
+                          }`}>{r.status}</span>
+                          <span className="text-[11px] text-slate-400 capitalize">{r.type}: {r.targetId}</span>
+                        </div>
+                        <p className="font-semibold text-slate-800 mt-1.5">{r.title}</p>
+                        <p className="text-sm text-slate-600 mt-1 leading-relaxed">{r.text}</p>
+                        <div className="flex items-center gap-3 mt-2 text-xs text-slate-400">
+                          <span>{fmtShort(r.createdAt)}</span>
+                          <span>{LOCALE_NAMES[r.locale] ?? r.locale}</span>
+                          <span>{r.helpful} helpful votes</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Moderation actions */}
+                    <div className="flex items-center gap-2 shrink-0">
+                      {r.status !== 'approved' && (
+                        <button
+                          onClick={() => void moderateReview(r.id, 'approved')}
+                          className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1.5 rounded-lg transition-colors"
+                        >
+                          <CheckCircle className="w-3.5 h-3.5" />Approve
+                        </button>
+                      )}
+                      {r.status !== 'rejected' && (
+                        <button
+                          onClick={() => void moderateReview(r.id, 'rejected')}
+                          className="flex items-center gap-1.5 text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 px-2.5 py-1.5 rounded-lg transition-colors"
+                        >
+                          <XCircle className="w-3.5 h-3.5" />Reject
+                        </button>
+                      )}
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
@@ -583,30 +710,23 @@ export default function DashboardPage() {
                 <h3 className="font-semibold text-slate-900">Destinations</h3>
                 <p className="text-xs text-slate-400 mt-0.5">{destinations.length} active listings</p>
               </div>
-              {destinations.length === 0 ? <SectionEmpty icon={MapPin} text="No destinations loaded" /> : (
+              {destinations.length === 0 ? <SectionEmpty icon={MapPin} text="No destinations found" /> : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="bg-slate-50 border-b border-slate-100">
-                        {['Destination', 'Slug', 'Country', 'From price'].map(h => (
+                        {['Name', 'Country', 'Slug', 'From price'].map(h => (
                           <th key={h} className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-50">
-                      {destinations.map((d) => (
+                      {destinations.map(d => (
                         <tr key={d.id} className="hover:bg-slate-50/60 transition-colors">
-                          <td className="px-5 py-3.5">
-                            <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 bg-teal-100 rounded-lg flex items-center justify-center shrink-0"><MapPin className="w-3.5 h-3.5 text-teal-600" /></div>
-                              <span className="font-medium text-slate-900">{d.name}</span>
-                            </div>
-                          </td>
-                          <td className="px-5 py-3.5 font-mono text-xs text-slate-500">{d.slug}</td>
+                          <td className="px-5 py-3.5 font-medium text-slate-900">{d.name}</td>
                           <td className="px-5 py-3.5 text-slate-600">{d.country}</td>
-                          <td className="px-5 py-3.5 font-semibold text-slate-900" dir="ltr">
-                            {d.currency} {d.flightPrice?.toLocaleString()}
-                          </td>
+                          <td className="px-5 py-3.5 font-mono text-xs text-slate-400">{d.slug}</td>
+                          <td className="px-5 py-3.5 font-semibold text-blue-700">{d.currency} {d.flightPrice.toLocaleString()}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -623,35 +743,30 @@ export default function DashboardPage() {
                 <h3 className="font-semibold text-slate-900">Hotels</h3>
                 <p className="text-xs text-slate-400 mt-0.5">{hotels.length} listed properties</p>
               </div>
-              {hotels.length === 0 ? <SectionEmpty icon={Hotel} text="No hotels loaded" /> : (
+              {hotels.length === 0 ? <SectionEmpty icon={Hotel} text="No hotels found" /> : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="bg-slate-50 border-b border-slate-100">
-                        {['Hotel', 'City', 'Stars', 'Rating', 'Price / night'].map(h => (
+                        {['Hotel', 'Location', 'Stars', 'Rating', 'Price/night'].map(h => (
                           <th key={h} className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-50">
-                      {hotels.map((h) => (
+                      {hotels.map(h => (
                         <tr key={h.id} className="hover:bg-slate-50/60 transition-colors">
+                          <td className="px-5 py-3.5 font-medium text-slate-900">{h.name}</td>
+                          <td className="px-5 py-3.5 text-slate-600">{h.city}, {h.country}</td>
                           <td className="px-5 py-3.5">
-                            <div className="flex items-center gap-2.5">
-                              <div className="w-7 h-7 bg-rose-100 rounded-lg flex items-center justify-center shrink-0"><Hotel className="w-3.5 h-3.5 text-rose-600" /></div>
-                              <span className="font-medium text-slate-900">{h.name}</span>
+                            <div className="flex gap-0.5">
+                              {Array.from({ length: h.stars }).map((_, i) => <Star key={i} className="w-3 h-3 text-amber-400 fill-amber-400" />)}
                             </div>
                           </td>
-                          <td className="px-5 py-3.5 text-slate-600">{h.city}</td>
-                          <td className="px-5 py-3.5 text-amber-500">{'★'.repeat(h.stars)}</td>
                           <td className="px-5 py-3.5">
-                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full">
-                              ★ {h.rating?.toFixed(1)}
-                            </span>
+                            <span className="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full">{h.rating}</span>
                           </td>
-                          <td className="px-5 py-3.5 font-semibold text-slate-900" dir="ltr">
-                            USD {h.price?.toLocaleString()}
-                          </td>
+                          <td className="px-5 py-3.5 font-semibold text-blue-700">${h.price}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -664,68 +779,89 @@ export default function DashboardPage() {
           {/* ── SETTINGS ── */}
           {tab === 'settings' && (
             <div className="space-y-5 max-w-2xl">
-              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-5">
-                <h3 className="font-semibold text-slate-900 text-sm border-b border-slate-100 pb-4">Authentication</h3>
-                <div className="grid sm:grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-1">Admin Password</p>
-                    <p className="text-sm text-slate-700">Set via <code className="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono">ADMIN_PASSWORD</code> env var</p>
-                    <p className="text-xs text-slate-400 mt-1">Default: REDACTED</p>
+              {/* Auth info */}
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                <h3 className="font-semibold text-slate-900 text-sm mb-4 flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-emerald-500" />Authentication
+                </h3>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between py-3 border-b border-slate-50">
+                    <div>
+                      <p className="text-sm font-medium text-slate-900">Signed in as</p>
+                      <p className="text-xs text-slate-500 mt-0.5">{adminEmail || '—'}</p>
+                    </div>
+                    <span className="text-xs font-semibold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">Active session</span>
                   </div>
-                  <div>
-                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-1">Session Secret</p>
-                    <p className="text-sm text-slate-700">Set via <code className="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono">SESSION_SECRET</code> env var</p>
-                    <p className="text-xs text-slate-400 mt-1">Used for HMAC token signing</p>
+                  <div className="flex items-center justify-between py-3 border-b border-slate-50">
+                    <div>
+                      <p className="text-sm font-medium text-slate-900">Authentication method</p>
+                      <p className="text-xs text-slate-500 mt-0.5">Email + bcrypt password hash</p>
+                    </div>
+                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
                   </div>
-                  <div>
-                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-1">Token TTL</p>
-                    <p className="text-sm text-slate-700">24 hours</p>
+                  <div className="flex items-center justify-between py-3 border-b border-slate-50">
+                    <div>
+                      <p className="text-sm font-medium text-slate-900">Session type</p>
+                      <p className="text-xs text-slate-500 mt-0.5">Server-side session with httpOnly cookie</p>
+                    </div>
+                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
                   </div>
-                  <div>
-                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-1">Auto-logout</p>
-                    <p className="text-sm text-slate-700">30 min inactivity</p>
+                  <div className="flex items-center justify-between py-3">
+                    <div>
+                      <p className="text-sm font-medium text-slate-900">Auto-logout inactivity</p>
+                      <p className="text-xs text-slate-500 mt-0.5">30 minutes of inactivity</p>
+                    </div>
+                    <Clock className="w-4 h-4 text-slate-400" />
                   </div>
                 </div>
+                <button
+                  onClick={() => void logout()}
+                  className="mt-4 flex items-center gap-2 text-sm font-semibold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-4 py-2 rounded-xl transition-colors"
+                >
+                  <LogOut className="w-4 h-4" />Sign out of admin panel
+                </button>
               </div>
 
-              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6 space-y-5">
-                <h3 className="font-semibold text-slate-900 text-sm border-b border-slate-100 pb-4">Platform</h3>
-                <div className="grid sm:grid-cols-2 gap-4">
+              {/* Platform info */}
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                <h3 className="font-semibold text-slate-900 text-sm mb-4">Platform Information</h3>
+                <div className="grid sm:grid-cols-2 gap-4 text-sm">
                   {[
                     ['Brand', 'Gozy Travel'], ['Domain', 'gozytravel.com'],
-                    ['Email', 'support@gozytravel.com'], ['Languages', '8 (AR default)'],
-                    ['Primary color', '#0057B8 (Ocean Blue)'], ['Font', 'Plus Jakarta Sans'],
-                    ['Affiliate', 'Travelpayouts ready'], ['API', 'Express 5 / Port 8080'],
+                    ['Email', 'support@gozytravel.com'], ['Languages', '8 (AR default, RTL)'],
+                    ['Affiliate', 'Travelpayouts ready'], ['Reviews', `${stats?.reviews ?? 0} approved, ${stats?.pendingReviews ?? 0} pending`],
                   ].map(([k, v]) => (
-                    <div key={k}>
-                      <p className="text-xs font-medium text-slate-500 uppercase tracking-wide mb-0.5">{k}</p>
-                      <p className="text-sm text-slate-800 font-medium">{v}</p>
+                    <div key={k} className="flex flex-col">
+                      <p className="text-xs text-slate-400 uppercase tracking-wider font-semibold">{k}</p>
+                      <p className="text-slate-900 font-medium mt-0.5">{v}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-6">
-                <h3 className="font-semibold text-slate-900 text-sm border-b border-slate-100 pb-4 mb-4">Data Storage</h3>
-                <div className="space-y-3">
+              {/* Data storage */}
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                <h3 className="font-semibold text-slate-900 text-sm mb-4">Data Storage</h3>
+                <div className="space-y-2 text-sm">
                   {[
-                    { file: 'subscribers.json', desc: 'Newsletter signups', count: stats?.subscribers ?? 0, color: 'bg-blue-100 text-blue-700' },
-                    { file: 'messages.json', desc: 'Contact form submissions', count: stats?.messages ?? 0, color: 'bg-orange-100 text-orange-700' },
-                    { file: 'analytics.json', desc: 'Page view events', count: analytics?.total ?? 0, color: 'bg-purple-100 text-purple-700' },
-                  ].map(({ file, desc, count, color }) => (
-                    <div key={file} className="flex items-center justify-between">
+                    { label: 'Newsletter subscribers', value: stats?.subscribers ?? 0, file: 'subscribers.json' },
+                    { label: 'Contact messages', value: stats?.messages ?? 0, file: 'messages.json' },
+                    { label: 'Analytics events', value: stats?.visitorsTotal ?? 0, file: 'analytics.json' },
+                    { label: 'Approved reviews', value: stats?.reviews ?? 0, file: 'reviews.json' },
+                    { label: 'Pending reviews', value: stats?.pendingReviews ?? 0, file: 'reviews.json' },
+                  ].map(({ label, value, file }) => (
+                    <div key={label} className="flex items-center justify-between py-2.5 border-b border-slate-50 last:border-0">
                       <div>
-                        <p className="text-sm font-medium text-slate-900 font-mono">{file}</p>
-                        <p className="text-xs text-slate-400">{desc}</p>
+                        <p className="font-medium text-slate-900">{label}</p>
+                        <p className="text-xs text-slate-400 font-mono mt-0.5">{file}</p>
                       </div>
-                      <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${color}`}>{count} records</span>
+                      <span className="text-xs font-semibold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full">{value.toLocaleString()} records</span>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
           )}
-
         </div>
       </main>
     </div>

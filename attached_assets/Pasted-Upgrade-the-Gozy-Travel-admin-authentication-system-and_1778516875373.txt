@@ -1,0 +1,211 @@
+Upgrade the Gozy Travel admin authentication system and transform the platform into a real live-data travel platform.
+
+==================================================
+1. SECURE ADMIN AUTHENTICATION
+==================================================
+
+Replace the current insecure password-only admin login system.
+
+CURRENT PROBLEMS:
+- Single password login
+- Password visible in UI
+- Weak authentication flow
+- Not production safe
+
+NEW REQUIREMENTS:
+
+AUTH SYSTEM:
+- Email + password authentication
+- Secure sessions
+- Password hashing using bcrypt
+- Session cookies (httpOnly)
+- CSRF-ready structure
+- Protected middleware
+- Secure logout
+- Remember me option
+
+ADMIN LOGIN PAGE:
+- Modern premium UI
+- Email field
+- Password field
+- Forgot password UI
+- Show/hide password
+- Loading state
+- Error handling
+- Login attempt rate limiting
+- Brute-force protection
+
+SECURITY:
+- Remove all visible default passwords
+- Remove hardcoded credentials
+- Store passwords securely
+- Use environment variables correctly
+- Auto logout after inactivity
+- Protect all /admin routes
+- Add audit logging for admin activity
+
+ADMIN USERS TABLE:
+- id
+- email
+- password_hash
+- role
+- last_login
+- created_at
+
+==================================================
+2. LIVE HOTEL PRICES
+==================================================
+
+Replace mock hotel pricing system with live-ready architecture.
+
+GOAL:
+Prepare real-time hotel pricing integration.
+
+FEATURES:
+- Live hotel prices
+- Dynamic room availability
+- Live currency conversion
+- Real-time hotel details
+- Hotel image galleries
+
+INTEGRATION PREPARATION:
+Prepare backend structure compatible with:
+- Travelpayouts hotel APIs
+- Hotel affiliate feeds
+- Dynamic search APIs
+
+CACHE STRATEGY:
+- Cache prices temporarily
+- Revalidate periodically
+- Prevent excessive API calls
+
+==================================================
+3. LIVE FLIGHT PRICES
+==================================================
+
+Replace fake flight pricing with real-time architecture.
+
+FEATURES:
+- Live flight prices
+- Dynamic airline pricing
+- Real-time availability
+- Flight duration
+- Airline logos
+- Layover info
+- Cabin class pricing
+
+TRAVELPAYOUTS COMPATIBILITY:
+Use compatible search parameters:
+- origin
+- destination
+- departure_at
+- return_at
+- adults
+- children
+- infants
+- cabin_class
+
+PREPARE:
+- search result pages
+- loading states
+- API response normalization
+- pagination
+- sorting
+- filters
+
+==================================================
+4. LIVE USER REVIEWS
+==================================================
+
+Build real review system.
+
+FEATURES:
+- User reviews
+- Star ratings
+- Verified reviews
+- Review moderation
+- Helpful votes
+- Average rating calculations
+
+REVIEW DATABASE:
+- id
+- user_name
+- destination_id or hotel_id
+- rating
+- review_text
+- locale
+- created_at
+
+DISPLAY:
+- Live review counts
+- Average score
+- Dynamic updates
+- Multi-language support
+
+==================================================
+5. ADMIN DASHBOARD IMPROVEMENTS
+==================================================
+
+Add advanced analytics:
+
+- Live visitors
+- Active users
+- Top destinations
+- Most searched flights
+- Hotel popularity
+- Revenue estimates
+- Click analytics
+- User locales
+
+Create:
+- charts
+- graphs
+- analytics cards
+- recent activity feed
+
+==================================================
+6. API SECURITY
+==================================================
+
+Secure all APIs:
+- validation
+- sanitization
+- rate limiting
+- server-side only secrets
+- proper error handling
+
+==================================================
+7. PERFORMANCE
+==================================================
+
+Optimize:
+- caching
+- lazy loading
+- API requests
+- image optimization
+- server rendering
+- hydration
+
+==================================================
+8. PRODUCTION READINESS
+==================================================
+
+Prepare project for:
+- Vercel deployment
+- external database migration
+- scaling
+- CDN optimization
+- future payment integration
+
+==================================================
+9. FINAL GOAL
+==================================================
+
+Transform Gozy Travel into a real modern travel startup platform with:
+- enterprise-grade admin authentication
+- live pricing architecture
+- live reviews
+- secure backend
+- scalable APIs
+- professional UX
+- production-ready structure

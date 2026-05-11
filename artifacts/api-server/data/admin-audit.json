@@ -1,0 +1,37 @@
+[
+  {
+    "ts": "2026-05-11T16:38:07.277Z",
+    "email": "admin@gozytravel.com",
+    "action": "login_success",
+    "ip": "127.0.0.1",
+    "userAgent": "curl/8.14.1"
+  },
+  {
+    "ts": "2026-05-11T16:38:08.231Z",
+    "email": "admin@gozytravel.com",
+    "action": "login_failed",
+    "ip": "127.0.0.1",
+    "userAgent": "curl/8.14.1"
+  },
+  {
+    "ts": "2026-05-11T16:38:08.272Z",
+    "email": "hacker@bad.com",
+    "action": "login_failed",
+    "ip": "127.0.0.1",
+    "userAgent": "curl/8.14.1"
+  },
+  {
+    "ts": "2026-05-11T16:38:08.311Z",
+    "email": "admin@gozytravel.com",
+    "action": "logout",
+    "ip": "127.0.0.1",
+    "userAgent": "curl/8.14.1"
+  },
+  {
+    "ts": "2026-05-11T16:38:08.734Z",
+    "email": "admin@gozytravel.com",
+    "action": "login_success",
+    "ip": "127.0.0.1",
+    "userAgent": "curl/8.14.1"
+  }
+]
