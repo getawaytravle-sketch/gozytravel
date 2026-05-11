@@ -1,6 +1,0 @@
-{
-  "/[locale]/page": "app/[locale]/page.js",
-  "/admin/dashboard/page": "app/admin/dashboard/page.js",
-  "/[locale]/contact/page": "app/[locale]/contact/page.js",
-  "/admin/login/page": "app/admin/login/page.js"
-}
