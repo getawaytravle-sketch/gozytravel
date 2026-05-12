@@ -1,0 +1,30 @@
+<svg width="512" height="512" viewBox="0 0 100 100" fill="none"
+  xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gozy Travel">
+  <title>Gozy Travel</title>
+  <!--
+    GozyMark — premium redesign
+    Blue #0057B8 rounded square, rx=22 (22% — iOS app-icon spec)
+    Flat white paper plane — cleaner geometry, wider wingspan
+    Orange #FF7A00 departure-dot — travel-map motif (origin point)
+    No gradients — fully flat, premium, Skyscanner-quality
+  -->
+
+  <!-- Background -->
+  <rect width="100" height="100" rx="22" fill="#0057B8"/>
+
+  <!-- ── Plane body ── -->
+  <!-- Nose: (82,14)  Tail-L: (10,80)  Tail-R: (90,84)  Fold: (44,53) -->
+  <path d="M 10 80 L 82 14 L 90 84 L 44 53 Z" fill="white"/>
+
+  <!-- Wing crease — depth without gloss -->
+  <path d="M 10 80 L 44 53"
+        stroke="white" stroke-width="3.5" stroke-opacity="0.28"
+        stroke-linecap="round" fill="none"/>
+
+  <!-- Tail fold highlight -->
+  <path d="M 44 53 L 66 70 L 90 84 Z" fill="white" fill-opacity="0.40"/>
+
+  <!-- ── Orange departure dot — "origin airport" travel-map motif ── -->
+  <!-- Placed at the tail-left origin point (10,80) -->
+  <circle cx="12" cy="77" r="5.5" fill="#FF7A00"/>
+</svg>

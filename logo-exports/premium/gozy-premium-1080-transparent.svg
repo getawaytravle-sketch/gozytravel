@@ -1,0 +1,51 @@
+<svg width="1080" height="1080" viewBox="0 0 1080 1080" fill="none"
+  xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gozy Travel">
+  <title>Gozy Travel — Social 1080×1080</title>
+  <!--
+    Transparent-background social media version.
+    Mark: 360×360 centered, y=266
+    "Gozy":  weight-800, #0A0F1E (near-black), y=768
+    "Travel": weight-600, #FF7A00 (orange), wide-tracked, y=820
+    Vertical margins: 266px top + 265px bottom — optically centred.
+  -->
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;800&amp;display=swap');
+    </style>
+  </defs>
+
+  <!-- ── Mark: 360×360, x=360, y=266 ── -->
+  <svg x="360" y="266" width="360" height="360" viewBox="0 0 100 100" overflow="visible">
+    <rect width="100" height="100" rx="22" fill="#0057B8"/>
+    <path d="M 10 80 L 82 14 L 90 84 L 44 53 Z" fill="white"/>
+    <path d="M 10 80 L 44 53"
+          stroke="white" stroke-width="3.5" stroke-opacity="0.28"
+          stroke-linecap="round" fill="none"/>
+    <path d="M 44 53 L 66 70 L 90 84 Z" fill="white" fill-opacity="0.40"/>
+    <circle cx="12" cy="77" r="5.5" fill="#FF7A00"/>
+  </svg>
+
+  <!-- ── "Gozy" — extrabold 800, near-black, tight tracking ── -->
+  <!-- letter-spacing = -0.02em × 124 = -2.48 -->
+  <text
+    x="540" y="768"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, Arial, sans-serif"
+    font-weight="800"
+    font-size="124"
+    letter-spacing="-2.48"
+    fill="#0A0F1E"
+    text-anchor="middle"
+  >Gozy</text>
+
+  <!-- ── "TRAVEL" — semibold 600, orange, wide-tracked ── -->
+  <!-- letter-spacing = 0.16em × 48 = 7.68, x nudged +3.84 to optically centre tracked text -->
+  <text
+    x="544" y="826"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, Arial, sans-serif"
+    font-weight="600"
+    font-size="48"
+    letter-spacing="7.68"
+    fill="#FF7A00"
+    text-anchor="middle"
+  >TRAVEL</text>
+</svg>
