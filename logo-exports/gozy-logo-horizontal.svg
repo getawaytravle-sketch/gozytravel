@@ -1,0 +1,46 @@
+<svg width="600" height="120" viewBox="0 0 600 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gozy Travel horizontal logo">
+  <title>Gozy Travel</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;800&amp;display=swap');
+    </style>
+    <radialGradient id="h-gloss" cx="30%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="white" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Mark: 120×120 blue rounded square -->
+  <rect width="120" height="120" rx="27" fill="#0057B8"/>
+  <rect width="120" height="120" rx="27" fill="url(#h-gloss)"/>
+
+  <!-- Plane inside mark (scaled to 120×120) -->
+  <!-- Nose: (93,19)  Tail-L: (17,91)  Tail-R: (103,101)  Fold: (53,62) -->
+  <path d="M 17 91 L 93 19 L 103 101 L 53 62 Z" fill="white"/>
+  <path d="M 17 91 L 53 62"
+        stroke="white" stroke-width="4.2" stroke-opacity="0.35"
+        stroke-linecap="round" fill="none"/>
+  <path d="M 53 62 L 78 85 L 103 101 Z" fill="white" fill-opacity="0.45"/>
+
+  <!-- Wordmark -->
+  <!-- "Gozy" — heavy weight, tight tracking -->
+  <text
+    x="140" y="73"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, Arial, sans-serif"
+    font-weight="800"
+    font-size="54"
+    letter-spacing="-1"
+    fill="#0A0F1E"
+  >Gozy</text>
+
+  <!-- "TRAVEL" — medium, wide-tracked, brand blue -->
+  <text
+    x="142" y="100"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, Arial, sans-serif"
+    font-weight="600"
+    font-size="16"
+    letter-spacing="5"
+    fill="#0057B8"
+    fill-opacity="0.75"
+  >TRAVEL</text>
+</svg>

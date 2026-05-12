@@ -1,0 +1,39 @@
+<svg width="600" height="120" viewBox="0 0 600 120" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gozy Travel white logo">
+  <title>Gozy Travel — White Version</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;800&amp;display=swap');
+    </style>
+  </defs>
+
+  <!-- Mark: white outline square with white plane icon -->
+  <rect width="120" height="120" rx="27" fill="white" fill-opacity="0.15"/>
+  <rect x="1.5" y="1.5" width="117" height="117" rx="25.5" stroke="white" stroke-opacity="0.6" stroke-width="1.5" fill="none"/>
+
+  <!-- Plane (same coords as horizontal — white) -->
+  <path d="M 17 91 L 93 19 L 103 101 L 53 62 Z" fill="white"/>
+  <path d="M 17 91 L 53 62"
+        stroke="white" stroke-width="4.2" stroke-opacity="0.4"
+        stroke-linecap="round" fill="none"/>
+  <path d="M 53 62 L 78 85 L 103 101 Z" fill="white" fill-opacity="0.5"/>
+
+  <!-- White wordmark -->
+  <text
+    x="140" y="73"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, Arial, sans-serif"
+    font-weight="800"
+    font-size="54"
+    letter-spacing="-1"
+    fill="white"
+  >Gozy</text>
+
+  <text
+    x="142" y="100"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, Arial, sans-serif"
+    font-weight="600"
+    font-size="16"
+    letter-spacing="5"
+    fill="white"
+    fill-opacity="0.65"
+  >TRAVEL</text>
+</svg>

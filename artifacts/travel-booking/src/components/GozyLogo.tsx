@@ -7,14 +7,32 @@ export function GozyMark({ size = 34 }: { size?: number }) {
     <svg
       width={size}
       height={size}
-      viewBox="0 0 36 36"
+      viewBox="0 0 100 100"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      <rect width="36" height="36" rx="9" fill="#0057B8" />
-      <path d="M8 24 L28 8 L19 28 L15 19 Z" fill="white" />
-      <path d="M15 19 L19 28 L21 23 Z" fill="white" fillOpacity="0.5" />
+      <defs>
+        <radialGradient id="mark-gloss" cx="30%" cy="22%" r="55%">
+          <stop offset="0%" stopColor="white" stopOpacity="0.08" />
+          <stop offset="100%" stopColor="white" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {/* Background — 22% corner radius for premium app-icon quality */}
+      <rect width="100" height="100" rx="22" fill="#0057B8" />
+      <rect width="100" height="100" rx="22" fill="url(#mark-gloss)" />
+      {/* Plane body — upper-right pointing */}
+      <path d="M 14 76 L 78 16 L 86 82 L 44 52 Z" fill="white" />
+      {/* Wing crease — 3-D paper fold depth */}
+      <path
+        d="M 14 76 L 44 52"
+        stroke="white"
+        strokeWidth="3.5"
+        strokeOpacity="0.35"
+        strokeLinecap="round"
+      />
+      {/* Tail fold highlight */}
+      <path d="M 44 52 L 65 68 L 86 82 Z" fill="white" fillOpacity="0.45" />
     </svg>
   );
 }

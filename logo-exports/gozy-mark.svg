@@ -1,0 +1,29 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gozy Travel logo mark">
+  <title>Gozy Travel</title>
+
+  <!-- Background rounded square — 22% corner radius for premium app-icon feel -->
+  <rect width="512" height="512" rx="114" fill="#0057B8"/>
+
+  <!-- Subtle inner depth gradient -->
+  <rect width="512" height="512" rx="114" fill="url(#mark-gloss)"/>
+
+  <!-- Paper plane body — pointing upper-right -->
+  <path d="M 72 389 L 400 82 L 440 420 L 225 266 Z" fill="white"/>
+
+  <!-- Wing crease — gives 3-D paper fold depth -->
+  <path d="M 72 389 L 225 266"
+        stroke="white" stroke-width="18" stroke-opacity="0.35"
+        stroke-linecap="round" fill="none"/>
+
+  <!-- Tail fold highlight triangle -->
+  <path d="M 225 266 L 332 358 L 440 420 Z"
+        fill="white" fill-opacity="0.45"/>
+
+  <defs>
+    <!-- Very subtle top-left gloss — keeps flat look but adds quality -->
+    <radialGradient id="mark-gloss" cx="30%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="white" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+</svg>

@@ -1,0 +1,60 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gozy Travel social card">
+  <title>Gozy Travel</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&amp;display=swap');
+    </style>
+    <radialGradient id="sc-bg" cx="70%" cy="30%" r="65%">
+      <stop offset="0%" stop-color="#0A7AE0"/>
+      <stop offset="100%" stop-color="#0A0F1E"/>
+    </radialGradient>
+    <radialGradient id="sc-gloss" cx="30%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="white" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#sc-bg)"/>
+
+  <!-- Decorative large plane silhouette (background, very subtle) -->
+  <path d="M 720 520 L 1150 80 L 1200 600 L 930 420 Z"
+        fill="white" fill-opacity="0.04"/>
+
+  <!-- Mark: 200×200 at (80, 215) -->
+  <rect x="80" y="215" width="200" height="200" rx="44" fill="#0057B8"/>
+  <rect x="80" y="215" width="200" height="200" rx="44" fill="url(#sc-gloss)"/>
+  <!-- Plane scaled 2× from 100×100 base, offset by (80,215) -->
+  <path d="M 108 367 L 236 247 L 252 379 L 168 319 Z" fill="white"/>
+  <path d="M 108 367 L 168 319"
+        stroke="white" stroke-width="7" stroke-opacity="0.35"
+        stroke-linecap="round" fill="none"/>
+  <path d="M 168 319 L 210 351 L 252 379 Z" fill="white" fill-opacity="0.45"/>
+
+  <!-- Wordmark -->
+  <text x="304" y="352"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, Arial, sans-serif"
+    font-weight="800"
+    font-size="130"
+    letter-spacing="-3"
+    fill="white"
+  >Gozy</text>
+
+  <text x="310" y="418"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, Arial, sans-serif"
+    font-weight="600"
+    font-size="34"
+    letter-spacing="14"
+    fill="white"
+    fill-opacity="0.55"
+  >TRAVEL</text>
+
+  <!-- Tagline -->
+  <text x="80" y="564"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, Arial, sans-serif"
+    font-weight="400"
+    font-size="26"
+    fill="white"
+    fill-opacity="0.4"
+  >Find your perfect journey · gozytravel.com</text>
+</svg>

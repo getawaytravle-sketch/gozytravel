@@ -6,3 +6,93 @@ id = "vUeG4QunM6uU70Bk-GavS"
 uri = "file://artifacts/travel-booking/public/hero-bg.jpg"
 type = "image"
 title = "luxury travel resort beautiful ocean view sky background"
+
+[[outputs]]
+id = "0JgHjst3pCuEpKFE5AYhL"
+uri = "file://gozy-travel-logo-package.tar.gz"
+type = "unspecified"
+title = "Gozy Travel — Full Logo Package (21 files)"
+
+[[outputs]]
+id = "PShssy0QEm4t1GJd3gdO9"
+uri = "file://logo-exports/gozy-mark.svg"
+type = "image"
+title = "Mark — SVG vector (512×512 canonical)"
+
+[[outputs]]
+id = "9RndDiHpZSLRDD6YPV87u"
+uri = "file://logo-exports/gozy-logo-horizontal.svg"
+type = "image"
+title = "Horizontal Logo — SVG vector"
+
+[[outputs]]
+id = "HPS-pzyQfzOteDpyGEp6a"
+uri = "file://logo-exports/gozy-logo-stacked.svg"
+type = "image"
+title = "Stacked Logo — SVG vector"
+
+[[outputs]]
+id = "1U_n31allJhchAXTGc-u3"
+uri = "file://logo-exports/gozy-logo-white.svg"
+type = "image"
+title = "White Version — SVG (for dark backgrounds)"
+
+[[outputs]]
+id = "ho_ksd8tEAAcDXT2tFOxN"
+uri = "file://logo-exports/gozy-logo-dark-bg.svg"
+type = "image"
+title = "Dark Background Version — SVG"
+
+[[outputs]]
+id = "Rc2t3ys-WRweEYIYYJJq7"
+uri = "file://logo-exports/gozy-social-card.svg"
+type = "image"
+title = "Social Card — SVG (1200×630 OG)"
+
+[[outputs]]
+id = "DNitglzSQL_wm3uEiESLk"
+uri = "file://logo-exports/gozy-app-icon-1024.png"
+type = "image"
+title = "App Icon — 1024×1024 PNG"
+
+[[outputs]]
+id = "p3I5ydLL_2wYhSf427l9x"
+uri = "file://logo-exports/gozy-social-avatar-400.png"
+type = "image"
+title = "Social Avatar — 400×400 PNG"
+
+[[outputs]]
+id = "809Lg8uFxoHPiPxouZiT9"
+uri = "file://logo-exports/gozy-logo-horizontal-2x.png"
+type = "image"
+title = "Horizontal Logo — 1200×240 PNG (@2x)"
+
+[[outputs]]
+id = "Ib9cCx1KT66ne3-D5_XZU"
+uri = "file://logo-exports/gozy-logo-dark-bg-2x.png"
+type = "image"
+title = "Dark Background Logo — 1200×240 PNG"
+
+[[outputs]]
+id = "Exg_iXajZfRl8FPay0BKO"
+uri = "file://logo-exports/gozy-logo-stacked-2x.png"
+type = "image"
+title = "Stacked Logo — 640×720 PNG"
+
+[[outputs]]
+id = "nexQmcvzYs9WKHRmD6ai6"
+uri = "file://logo-exports/gozy-social-card-og.png"
+type = "image"
+title = "OG Social Card — 1200×630 PNG"
+
+[[outputs]]
+id = "70c0Pf_7JlNHSeWY2sUDX"
+uri = "file://logo-exports/gozy-favicon-32.png"
+type = "image"
+title = "Favicon — 32×32 PNG"
+
+[[outputs]]
+id = "jBtfwk6G2KBnfN1WPKGm3"
+uri = "file://logo-exports/gozy-favicon-16.png"
+type = "image"
+title = "Favicon — 16×16 PNG"
