@@ -96,3 +96,57 @@ id = "jBtfwk6G2KBnfN1WPKGm3"
 uri = "file://logo-exports/gozy-favicon-16.png"
 type = "image"
 title = "Favicon — 16×16 PNG"
+
+[[outputs]]
+id = "3r76p_6vNgutMYLF6OJwn"
+uri = "file://gozy-travel-logo-current.tar.gz"
+type = "unspecified"
+title = "Gozy Travel Logo — Current (all formats)"
+
+[[outputs]]
+id = "aO6g43UPrcvJ-ew77OrKR"
+uri = "file://logo-exports/current/gozy-mark.svg"
+type = "image"
+title = "SVG Vector — exact current mark"
+
+[[outputs]]
+id = "1ZAMfn8y_jamp-OPRmdsq"
+uri = "file://logo-exports/current/gozy-mark-800x800-youtube.png"
+type = "image"
+title = "800×800 YouTube icon"
+
+[[outputs]]
+id = "xHPdUnd5Zc5LJ4h4KzI6h"
+uri = "file://logo-exports/current/gozy-mark-400x400-social.png"
+type = "image"
+title = "400×400 Social icon"
+
+[[outputs]]
+id = "kiKIujjpsMMCJCeGs0O4Q"
+uri = "file://logo-exports/current/gozy-mark-1024x1024-appicon.png"
+type = "image"
+title = "1024×1024 App icon"
+
+[[outputs]]
+id = "MMzC8FL_BJL2V3OFAxOZf"
+uri = "file://logo-exports/current/gozy-mark-transparent-800.png"
+type = "image"
+title = "800×800 Transparent PNG"
+
+[[outputs]]
+id = "0DP81q-_MkLA3ME5ggIDm"
+uri = "file://logo-exports/current/gozy-mark-transparent-400.png"
+type = "image"
+title = "400×400 Transparent PNG"
+
+[[outputs]]
+id = "KquYJN34GSE4vyhPimdsF"
+uri = "file://logo-exports/current/gozy-favicon-32.png"
+type = "image"
+title = "Favicon 32×32"
+
+[[outputs]]
+id = "IK0yfVAAWOSAWzGmWK0aZ"
+uri = "file://logo-exports/current/gozy-favicon-16.png"
+type = "image"
+title = "Favicon 16×16"
