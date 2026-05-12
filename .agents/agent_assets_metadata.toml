@@ -150,3 +150,51 @@ id = "IK0yfVAAWOSAWzGmWK0aZ"
 uri = "file://logo-exports/current/gozy-favicon-16.png"
 type = "image"
 title = "Favicon 16×16"
+
+[[outputs]]
+id = "vcLvbSTNSF2QyMIVBxQcW"
+uri = "file://gozy-social-logo-pack.tar.gz"
+type = "unspecified"
+title = "Gozy Travel — Social Logo Pack (all sizes)"
+
+[[outputs]]
+id = "ZSgfacaZLrpdTDl-ktIYe"
+uri = "file://logo-exports/social/gozy-social-1080.svg"
+type = "image"
+title = "SVG Vector — 1080×1080 social"
+
+[[outputs]]
+id = "zrgTl1yqmudnOx1B0aFCA"
+uri = "file://logo-exports/social/gozy-social-1080x1080.png"
+type = "image"
+title = "1080×1080 — Instagram / TikTok / Snapchat"
+
+[[outputs]]
+id = "uQgkYTX2A44JJg8AQpMKL"
+uri = "file://logo-exports/social/gozy-social-800x800-youtube.png"
+type = "image"
+title = "800×800 — YouTube"
+
+[[outputs]]
+id = "wieFlyFCCE7MKNgOIXJfC"
+uri = "file://logo-exports/social/gozy-social-400x400-avatar.png"
+type = "image"
+title = "400×400 — X / Twitter avatar"
+
+[[outputs]]
+id = "CMcuX23xMqmF4Chy0eChe"
+uri = "file://logo-exports/social/gozy-social-200x200.png"
+type = "image"
+title = "200×200 — compact avatar"
+
+[[outputs]]
+id = "R75m_L8V4oAv2A4wrcBQo"
+uri = "file://logo-exports/social/gozy-favicon-32.png"
+type = "image"
+title = "Favicon 32×32"
+
+[[outputs]]
+id = "PytFDc5yjw7TEuXVZ0eVj"
+uri = "file://logo-exports/social/gozy-favicon-16.png"
+type = "image"
+title = "Favicon 16×16"

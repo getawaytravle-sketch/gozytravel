@@ -1,0 +1,82 @@
+<svg width="1080" height="1080" viewBox="0 0 1080 1080" fill="none"
+  xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gozy Travel">
+  <title>Gozy Travel</title>
+
+  <!--
+    Transparent background.
+    Exact GozyMark paths from GozyLogo.tsx (viewBox 0 0 100 100).
+    Typography matches GozyWordmark:
+      "Gozy"   → font-extrabold (800), tracking-[-0.02em], text-primary #0057B8
+      "TRAVEL" → font-medium (500),    tracking-[0.14em],  text-foreground/40 (#1D2530 @ 0.4)
+  -->
+
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;800&amp;display=swap');
+    </style>
+
+    <!-- Exact radial gloss from GozyMark component -->
+    <radialGradient id="mark-gloss" cx="30%" cy="22%" r="55%">
+      <stop offset="0%" stop-color="white" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!--
+    Vertical layout, optically centred:
+      Mark    380×380   starts at y=252  (x centred: (1080-380)/2 = 350)
+      Gap                         48px
+      "Gozy"  baseline at         y=776  (116px cap-height ~84px + gap)
+      Gap                         18px
+      "TRAVEL" baseline at        y=840  (48px cap-height ~34px)
+      Bottom margin               240px  (optical, same as top)
+  -->
+
+  <!-- ── Mark (exact GozyMark, viewBox 0 0 100 100 → rendered 380×380) ── -->
+  <svg x="350" y="252" width="380" height="380" viewBox="0 0 100 100" overflow="visible">
+    <!-- Blue rounded square — rx=22 matches GozyMark rx="22" -->
+    <rect width="100" height="100" rx="22" fill="#0057B8"/>
+    <!-- Subtle top-left gloss — identical to component -->
+    <rect width="100" height="100" rx="22" fill="url(#mark-gloss)"/>
+    <!-- Plane body — exact path from GozyLogo.tsx -->
+    <path d="M 14 76 L 78 16 L 86 82 L 44 52 Z" fill="white"/>
+    <!-- Wing crease — strokeWidth=3.5, opacity=0.35, round cap -->
+    <path d="M 14 76 L 44 52"
+          stroke="white" stroke-width="3.5" stroke-opacity="0.35"
+          stroke-linecap="round" fill="none"/>
+    <!-- Tail fold highlight — fillOpacity=0.45 -->
+    <path d="M 44 52 L 65 68 L 86 82 Z" fill="white" fill-opacity="0.45"/>
+  </svg>
+
+  <!-- ── "Gozy" — font-extrabold 800, tracking -0.02em, primary #0057B8 ── -->
+  <!--
+    letter-spacing = -0.02 × 116 = -2.32
+    text-anchor=middle so x=540 centres it
+  -->
+  <text
+    x="540" y="776"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, Arial, sans-serif"
+    font-weight="800"
+    font-size="116"
+    letter-spacing="-2.32"
+    fill="#0057B8"
+    text-anchor="middle"
+  >Gozy</text>
+
+  <!-- ── "TRAVEL" — font-medium 500, tracking 0.14em, foreground/40 ── -->
+  <!--
+    letter-spacing = 0.14 × 48 = 6.72
+    x nudged +3.36 (half of one extra tracked char) to visually centre tracked text
+  -->
+  <text
+    x="543" y="840"
+    font-family="'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, Arial, sans-serif"
+    font-weight="500"
+    font-size="48"
+    letter-spacing="6.72"
+    fill="#1D2530"
+    fill-opacity="0.4"
+    text-anchor="middle"
+  >TRAVEL</text>
+
+</svg>
