@@ -1,0 +1,305 @@
+Transform the Gozy Travel admin panel into a complete enterprise-grade control center with FULL platform management capabilities.
+
+==================================================
+GOAL
+==================================================
+
+The admin dashboard must become the central operating system of Gozy Travel.
+
+Admins should be able to fully control:
+- users
+- destinations
+- hotels
+- homepage content
+- analytics
+- affiliate tracking
+- SEO
+- branding
+- localization
+- permissions
+- security
+
+The admin panel should feel like:
+- Stripe Dashboard
+- Shopify Admin
+- Vercel
+- Linear
+- modern SaaS enterprise software
+
+==================================================
+CREATE COMPLETE ADMIN SIDEBAR
+==================================================
+
+1. Dashboard
+2. Analytics
+3. Users
+4. Roles & Permissions
+5. Destinations
+6. Hotels
+7. Reviews
+8. Homepage Builder
+9. SEO Manager
+10. Blog / Articles
+11. Travel Deals
+12. Affiliate Tracking
+13. Revenue & Commissions
+14. Newsletter
+15. Contact Messages
+16. Notifications
+17. Media Library
+18. Localization
+19. Security Center
+20. System Settings
+21. API Integrations
+22. Activity Logs
+23. Backup & Recovery
+24. Appearance / Branding
+
+==================================================
+1. DASHBOARD OVERVIEW
+==================================================
+
+Show:
+- total users
+- active sessions
+- searches today
+- top destinations
+- estimated commissions
+- hotel clicks
+- flight clicks
+- conversion analytics
+- live visitors
+- recent activity
+
+Use:
+- animated charts
+- graphs
+- statistics cards
+- live widgets
+
+==================================================
+2. USER MANAGEMENT
+==================================================
+
+Allow admins to:
+- view all users
+- search/filter users
+- disable accounts
+- delete accounts
+- reset passwords
+- change roles
+- monitor activity
+- see login history
+
+==================================================
+3. ROLES & PERMISSIONS
+==================================================
+
+Roles:
+- customer
+- moderator
+- admin
+- super_admin
+
+Permission controls:
+- dashboard access
+- analytics access
+- content editing
+- security management
+- user management
+
+==================================================
+4. DESTINATIONS MANAGER
+==================================================
+
+Allow admins to:
+- add/edit/delete destinations
+- upload destination images
+- manage translations
+- manage trending destinations
+- set featured destinations
+- manage weather integration
+
+==================================================
+5. HOTELS MANAGER
+==================================================
+
+Allow admins to:
+- add/edit/delete hotels
+- manage hotel pricing
+- manage hotel images
+- edit amenities
+- manage hotel SEO
+- feature hotels
+
+==================================================
+6. HOMEPAGE BUILDER
+==================================================
+
+Create drag-and-drop homepage management.
+
+Allow:
+- reorder sections
+- edit hero banners
+- edit trending sections
+- edit featured deals
+- manage sliders
+- manage CTA buttons
+
+==================================================
+7. SEO MANAGER
+==================================================
+
+Allow admins to manage:
+- titles
+- descriptions
+- keywords
+- sitemap
+- robots.txt
+- Open Graph
+- structured data
+
+==================================================
+8. AFFILIATE & REVENUE TRACKING
+==================================================
+
+Track:
+- affiliate clicks
+- estimated earnings
+- conversion rates
+- top routes
+- top destinations
+- hotel click performance
+
+==================================================
+9. NEWSLETTER MANAGEMENT
+==================================================
+
+Allow:
+- manage subscribers
+- export CSV
+- send campaigns
+- segment users
+
+==================================================
+10. CONTACT MESSAGES
+==================================================
+
+Create inbox-style support center.
+
+Allow:
+- read messages
+- reply
+- mark resolved
+- assign moderators
+
+==================================================
+11. LOCALIZATION MANAGER
+==================================================
+
+Allow admins to:
+- edit Arabic translations
+- edit English translations
+- manage RTL/LTR
+- edit labels dynamically
+
+==================================================
+12. SECURITY CENTER
+==================================================
+
+Show:
+- failed login attempts
+- blocked IPs
+- suspicious activity
+- session logs
+- admin audit logs
+
+==================================================
+13. MEDIA LIBRARY
+==================================================
+
+Create centralized media system:
+- image uploads
+- logo management
+- banners
+- optimization
+- compression
+
+==================================================
+14. SYSTEM SETTINGS
+==================================================
+
+Allow editing:
+- support email
+- social media
+- branding
+- currencies
+- default language
+- maintenance mode
+- API keys via secure env management
+
+==================================================
+15. API INTEGRATIONS
+==================================================
+
+Manage:
+- Travelpayouts
+- OpenWeather
+- analytics providers
+- email providers
+- future payment systems
+
+==================================================
+16. ACTIVITY LOGS
+==================================================
+
+Track ALL admin actions:
+- who edited what
+- login history
+- content changes
+- security events
+
+==================================================
+17. APPEARANCE / BRANDING
+==================================================
+
+Allow admins to manage:
+- logo
+- favicon
+- colors
+- typography
+- themes
+- dark/light mode
+
+==================================================
+TECHNICAL REQUIREMENTS
+==================================================
+
+- modular architecture
+- scalable admin system
+- reusable components
+- protected routes
+- middleware auth
+- role-based access control
+- server-side validation
+- responsive UI
+
+==================================================
+DESIGN REQUIREMENTS
+==================================================
+
+Use:
+- enterprise SaaS UI
+- modern dark dashboard
+- glassmorphism
+- premium animations
+- responsive sidebar
+- mobile admin support
+
+==================================================
+IMPORTANT
+==================================================
+
+This should NOT look like a simple admin page.
+
+Build a real startup-grade enterprise control center suitable for scaling Gozy Travel internationally.
