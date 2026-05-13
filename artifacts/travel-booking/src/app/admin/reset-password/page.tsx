@@ -4,18 +4,22 @@ import { useState, useEffect, type FormEvent } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Lock, Eye, EyeOff, ShieldCheck, AlertCircle, CheckCircle } from 'lucide-react';
+import { useAuthLocale } from '@/hooks/useAuthLocale';
 
-function PasswordStrength({ password }: { password: string }) {
+function PasswordStrength({ password, t }: {
+  password: string;
+  t: { adminStrength12Chars: string; adminStrengthUppercase: string; adminStrengthLowercase: string; adminStrengthNumber: string; adminStrengthSpecial: string; adminStrengthVeryWeak: string; adminStrengthWeak: string; adminStrengthFair: string; adminStrengthStrong: string; adminStrengthVeryStrong: string };
+}) {
   const checks = [
-    { label: '12+ characters', ok: password.length >= 12 },
-    { label: 'Uppercase letter', ok: /[A-Z]/.test(password) },
-    { label: 'Lowercase letter', ok: /[a-z]/.test(password) },
-    { label: 'Number', ok: /[0-9]/.test(password) },
-    { label: 'Special character', ok: /[^A-Za-z0-9]/.test(password) },
+    { label: t.adminStrength12Chars, ok: password.length >= 12 },
+    { label: t.adminStrengthUppercase, ok: /[A-Z]/.test(password) },
+    { label: t.adminStrengthLowercase, ok: /[a-z]/.test(password) },
+    { label: t.adminStrengthNumber, ok: /[0-9]/.test(password) },
+    { label: t.adminStrengthSpecial, ok: /[^A-Za-z0-9]/.test(password) },
   ];
   const score = checks.filter(c => c.ok).length;
   const colors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#22c55e'];
-  const labels = ['Very weak', 'Weak', 'Fair', 'Strong', 'Very strong'];
+  const labels = [t.adminStrengthVeryWeak, t.adminStrengthWeak, t.adminStrengthFair, t.adminStrengthStrong, t.adminStrengthVeryStrong];
 
   if (!password) return null;
 
@@ -23,15 +27,12 @@ function PasswordStrength({ password }: { password: string }) {
     <div className="mt-2 space-y-1.5">
       <div className="flex gap-1">
         {checks.map((_, i) => (
-          <div
-            key={i}
-            className="h-0.5 flex-1 rounded-full transition-all duration-300"
-            style={{ background: i < score ? (colors[score - 1] ?? '#ef4444') : 'rgba(255,255,255,0.08)' }}
-          />
+          <div key={i} className="h-0.5 flex-1 rounded-full transition-all duration-300"
+            style={{ background: i < score ? (colors[score - 1] ?? '#ef4444') : 'rgba(255,255,255,0.08)' }} />
         ))}
       </div>
       <p className="text-[10px]" style={{ color: colors[score - 1] ?? '#94a3b8' }}>
-        {labels[score - 1] ?? 'Enter password'}
+        {labels[score - 1] ?? ''}
       </p>
       <div className="space-y-0.5">
         {checks.map(c => (
@@ -48,6 +49,7 @@ function PasswordStrength({ password }: { password: string }) {
 export default function AdminResetPasswordPage() {
   const searchParams  = useSearchParams();
   const router        = useRouter();
+  const { t, dir }    = useAuthLocale();
   const token         = searchParams.get('token') ?? '';
   const [password, setPassword]       = useState('');
   const [confirm, setConfirm]         = useState('');
@@ -68,7 +70,7 @@ export default function AdminResetPasswordPage() {
     /[0-9]/.test(password) &&
     /[^A-Za-z0-9]/.test(password);
 
-  const match  = password === confirm && confirm.length > 0;
+  const match     = password === confirm && confirm.length > 0;
   const canSubmit = strong && match && !submitting;
 
   async function handleSubmit(e: FormEvent) {
@@ -87,10 +89,10 @@ export default function AdminResetPasswordPage() {
         setSuccess(true);
         setTimeout(() => router.replace('/admin/login?reason=password_reset'), 2500);
       } else {
-        setError(data.error ?? 'Failed to reset password. The link may have expired.');
+        setError(data.error ?? t.adminConnectionError);
       }
     } catch {
-      setError('Connection error. Please try again.');
+      setError(t.adminConnectionError);
     } finally {
       setSubmitting(false);
     }
@@ -100,6 +102,7 @@ export default function AdminResetPasswordPage() {
     <div
       className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
       style={{ background: 'radial-gradient(ellipse at 50% -10%, #0d1a3a 0%, #060a14 60%)' }}
+      dir={dir}
     >
       <div
         className="absolute inset-0 pointer-events-none"
@@ -112,7 +115,6 @@ export default function AdminResetPasswordPage() {
         style={{ background: 'radial-gradient(circle, rgba(0,87,184,0.12) 0%, transparent 70%)' }} />
 
       <div className="w-full max-w-[390px] relative">
-        {/* Logo */}
         <div className="text-center mb-8">
           <div
             className="inline-flex items-center justify-center w-12 h-12 rounded-2xl mb-4"
@@ -127,7 +129,7 @@ export default function AdminResetPasswordPage() {
             </svg>
           </div>
           <h1 className="text-xl font-bold text-white tracking-tight">Gozy Travel</h1>
-          <p className="text-[11px] text-slate-500 mt-1 tracking-widest uppercase font-semibold">Admin Portal</p>
+          <p className="text-[11px] text-slate-500 mt-1 tracking-widest uppercase font-semibold">{t.adminPortal}</p>
         </div>
 
         <div
@@ -147,24 +149,19 @@ export default function AdminResetPasswordPage() {
                 style={{ background: 'rgba(52,211,153,0.1)', border: '1px solid rgba(52,211,153,0.2)' }}>
                 <CheckCircle className="h-6 w-6 text-emerald-400" />
               </div>
-              <h2 className="text-[0.95rem] font-bold text-white mb-2">Password updated</h2>
-              <p className="text-[12px] text-slate-400 leading-relaxed">
-                Your admin password has been reset successfully. Redirecting you to sign in…
-              </p>
+              <h2 className="text-[0.95rem] font-bold text-white mb-2">{t.adminPasswordUpdated}</h2>
+              <p className="text-[12px] text-slate-400 leading-relaxed">{t.adminPasswordUpdatedDesc}</p>
               <div className="mt-4 w-8 h-0.5 mx-auto rounded-full animate-pulse" style={{ background: 'linear-gradient(135deg,#0057B8,#0080ff)' }} />
             </div>
           ) : (
             <>
-              <h2 className="text-[0.95rem] font-bold text-white mb-1">Set new admin password</h2>
-              <p className="text-[11px] text-slate-500 mb-5 leading-relaxed">
-                Create a strong password for your admin account.
-              </p>
+              <h2 className="text-[0.95rem] font-bold text-white mb-1">{t.adminSetPasswordTitle}</h2>
+              <p className="text-[11px] text-slate-500 mb-5 leading-relaxed">{t.adminSetPasswordDesc}</p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
-                {/* New password */}
                 <div>
                   <label className="block text-[10px] font-semibold text-slate-500 mb-1.5 uppercase tracking-widest">
-                    New password
+                    {t.adminNewPassword}
                   </label>
                   <div className="relative">
                     <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
@@ -172,7 +169,7 @@ export default function AdminResetPasswordPage() {
                       type={showPw ? 'text' : 'password'}
                       value={password}
                       onChange={e => setPassword(e.target.value)}
-                      placeholder="Min. 12 characters"
+                      placeholder={t.adminMinChars}
                       required
                       autoFocus
                       autoComplete="new-password"
@@ -184,13 +181,12 @@ export default function AdminResetPasswordPage() {
                       {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                     </button>
                   </div>
-                  <PasswordStrength password={password} />
+                  <PasswordStrength password={password} t={t} />
                 </div>
 
-                {/* Confirm password */}
                 <div>
                   <label className="block text-[10px] font-semibold text-slate-500 mb-1.5 uppercase tracking-widest">
-                    Confirm password
+                    {t.adminConfirmPassword}
                   </label>
                   <div className="relative">
                     <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
@@ -198,7 +194,7 @@ export default function AdminResetPasswordPage() {
                       type={showConfirm ? 'text' : 'password'}
                       value={confirm}
                       onChange={e => setConfirm(e.target.value)}
-                      placeholder="Re-enter password"
+                      placeholder={t.adminReEnterPassword}
                       required
                       autoComplete="new-password"
                       className="w-full pl-10 pr-10 py-2.5 text-sm text-white rounded-xl transition-all placeholder:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
@@ -213,7 +209,7 @@ export default function AdminResetPasswordPage() {
                     </button>
                   </div>
                   {confirm && !match && (
-                    <p className="text-[10px] text-red-400 mt-1">Passwords do not match</p>
+                    <p className="text-[10px] text-red-400 mt-1">{t.adminPasswordsNoMatch}</p>
                   )}
                 </div>
 
@@ -237,16 +233,16 @@ export default function AdminResetPasswordPage() {
                   {submitting ? (
                     <span className="inline-flex items-center justify-center gap-2">
                       <span className="w-4 h-4 border-2 border-white/25 border-t-white rounded-full animate-spin" />
-                      Updating password…
+                      {t.adminUpdatingPassword}
                     </span>
-                  ) : 'Update Password'}
+                  ) : t.adminUpdatePassword}
                 </button>
               </form>
 
               <div className="mt-5 pt-4 border-t border-white/5 text-center">
                 <Link href="/admin/login"
                   className="text-[11px] text-slate-500 hover:text-slate-400 transition-colors">
-                  Cancel — back to sign in
+                  {t.adminCancelSignIn}
                 </Link>
               </div>
             </>
@@ -255,7 +251,7 @@ export default function AdminResetPasswordPage() {
 
         <div className="flex items-center justify-center gap-1.5 mt-5 text-[10px] text-slate-700">
           <ShieldCheck className="h-3 w-3" />
-          <span>Secured · All sessions are monitored and logged</span>
+          <span>{t.adminSecured}</span>
         </div>
       </div>
     </div>

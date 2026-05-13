@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  LayoutDashboard, Mail, MapPin, Hotel, LogOut,
+  LayoutDashboard, Mail, MapPin, Hotel, LogOut, Lock,
   Plane, RefreshCw, ChevronDown, ChevronUp, TrendingUp,
   MessageSquare, Bell, BarChart2, Settings, Globe, ExternalLink,
   Monitor, Smartphone, Tablet, Menu, X, Star, CheckCircle, XCircle,
@@ -160,6 +160,19 @@ export default function DashboardPage() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const inactivityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // ── Settings / security forms ──────────────────────────────────────────────
+  const [pwCurrent, setPwCurrent]   = useState('');
+  const [pwNew, setPwNew]           = useState('');
+  const [pwConfirm, setPwConfirm]   = useState('');
+  const [pwLoading, setPwLoading]   = useState(false);
+  const [pwMsg, setPwMsg]           = useState<{ ok: boolean; text: string } | null>(null);
+  const [emPassword, setEmPassword] = useState('');
+  const [emNew, setEmNew]           = useState('');
+  const [emLoading, setEmLoading]   = useState(false);
+  const [emMsg, setEmMsg]           = useState<{ ok: boolean; text: string } | null>(null);
+  const [loginHistory, setLoginHistory] = useState<{ email: string; action: string; ip: string; ts: string }[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+
   // ── Auth helpers ──────────────────────────────────────────────────────────────
   const logout = useCallback(async (reason?: string) => {
     try { await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' }); } catch { /* ignore */ }
@@ -236,6 +249,73 @@ export default function DashboardPage() {
         pendingReviews: Math.max(0, prev.pendingReviews - 1),
       } : prev);
     } catch { /* ignore */ }
+  }
+
+  // ── Load login history when settings tab activates ───────────────────────────
+  useEffect(() => {
+    if (tab !== 'settings') return;
+    setHistoryLoading(true);
+    fetch('/api/admin/me/login-history', { credentials: 'include' })
+      .then(r => r.ok ? r.json() : { history: [] })
+      .then((data: { history?: { email: string; action: string; ip: string; ts: string }[] }) => {
+        setLoginHistory(data.history ?? []);
+      })
+      .catch(() => {})
+      .finally(() => setHistoryLoading(false));
+  }, [tab]);
+
+  // ── Change password ───────────────────────────────────────────────────────────
+  async function handleChangePassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (pwNew !== pwConfirm) { setPwMsg({ ok: false, text: 'New passwords do not match.' }); return; }
+    setPwLoading(true);
+    setPwMsg(null);
+    try {
+      const res  = await fetch('/api/admin/me/password', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ currentPassword: pwCurrent, newPassword: pwNew }),
+      });
+      const data = await res.json() as { ok?: boolean; error?: string };
+      if (res.ok) {
+        setPwMsg({ ok: true, text: 'Password updated successfully.' });
+        setPwCurrent(''); setPwNew(''); setPwConfirm('');
+      } else {
+        setPwMsg({ ok: false, text: data.error ?? 'Failed to update password.' });
+      }
+    } catch {
+      setPwMsg({ ok: false, text: 'Network error. Please try again.' });
+    } finally {
+      setPwLoading(false);
+    }
+  }
+
+  // ── Change email ──────────────────────────────────────────────────────────────
+  async function handleChangeEmail(e: React.FormEvent) {
+    e.preventDefault();
+    setEmLoading(true);
+    setEmMsg(null);
+    try {
+      const res  = await fetch('/api/admin/me/email', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ password: emPassword, newEmail: emNew }),
+      });
+      const data = await res.json() as { ok?: boolean; email?: string; error?: string };
+      if (res.ok) {
+        setAdminEmail(data.email ?? emNew);
+        setEmMsg({ ok: true, text: `Email updated to ${data.email ?? emNew}.` });
+        setEmPassword(''); setEmNew('');
+      } else {
+        setEmMsg({ ok: false, text: data.error ?? 'Failed to update email.' });
+      }
+    } catch {
+      setEmMsg({ ok: false, text: 'Network error. Please try again.' });
+    } finally {
+      setEmLoading(false);
+    }
   }
 
   // ── CSV export (server-side) ──────────────────────────────────────────────────
@@ -1307,10 +1387,11 @@ export default function DashboardPage() {
           {/* ── SETTINGS ── */}
           {tab === 'settings' && (
             <div className="space-y-5 max-w-2xl">
-              {/* Auth info */}
+
+              {/* ── Current session ── */}
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                 <h3 className="font-semibold text-slate-900 text-sm mb-4 flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-500" />Authentication
+                  <ShieldCheck className="w-4 h-4 text-emerald-500" />Session
                 </h3>
                 <div className="space-y-3">
                   <div className="flex items-center justify-between py-3 border-b border-slate-50">
@@ -1318,25 +1399,18 @@ export default function DashboardPage() {
                       <p className="text-sm font-medium text-slate-900">Signed in as</p>
                       <p className="text-xs text-slate-500 mt-0.5">{adminEmail || '—'}</p>
                     </div>
-                    <span className="text-xs font-semibold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">Active session</span>
+                    <span className="text-xs font-semibold bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full">Active</span>
                   </div>
                   <div className="flex items-center justify-between py-3 border-b border-slate-50">
                     <div>
-                      <p className="text-sm font-medium text-slate-900">Authentication method</p>
-                      <p className="text-xs text-slate-500 mt-0.5">Email + bcrypt password hash</p>
-                    </div>
-                    <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                  </div>
-                  <div className="flex items-center justify-between py-3 border-b border-slate-50">
-                    <div>
-                      <p className="text-sm font-medium text-slate-900">Session type</p>
-                      <p className="text-xs text-slate-500 mt-0.5">Server-side session · httpOnly · SameSite=Strict</p>
+                      <p className="text-sm font-medium text-slate-900">Authentication</p>
+                      <p className="text-xs text-slate-500 mt-0.5">Email + bcrypt (cost 12) · httpOnly · SameSite=Strict</p>
                     </div>
                     <ShieldCheck className="w-4 h-4 text-emerald-500" />
                   </div>
                   <div className="flex items-center justify-between py-3">
                     <div>
-                      <p className="text-sm font-medium text-slate-900">Auto-logout inactivity</p>
+                      <p className="text-sm font-medium text-slate-900">Auto-logout</p>
                       <p className="text-xs text-slate-500 mt-0.5">30 minutes of inactivity</p>
                     </div>
                     <Clock className="w-4 h-4 text-slate-400" />
@@ -1350,7 +1424,164 @@ export default function DashboardPage() {
                 </button>
               </div>
 
-              {/* Platform info */}
+              {/* ── Change password ── */}
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                <h3 className="font-semibold text-slate-900 text-sm mb-1 flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-blue-500" />Change Password
+                </h3>
+                <p className="text-xs text-slate-400 mb-4">Must be 12+ chars with uppercase, lowercase, number, and special character.</p>
+                <form onSubmit={e => void handleChangePassword(e)} className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wider">Current Password</label>
+                    <input
+                      type="password"
+                      value={pwCurrent}
+                      onChange={e => setPwCurrent(e.target.value)}
+                      required
+                      autoComplete="current-password"
+                      placeholder="Enter current password"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all"
+                    />
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wider">New Password</label>
+                      <input
+                        type="password"
+                        value={pwNew}
+                        onChange={e => setPwNew(e.target.value)}
+                        required
+                        minLength={12}
+                        autoComplete="new-password"
+                        placeholder="Min. 12 characters"
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wider">Confirm New</label>
+                      <input
+                        type="password"
+                        value={pwConfirm}
+                        onChange={e => setPwConfirm(e.target.value)}
+                        required
+                        autoComplete="new-password"
+                        placeholder="Repeat new password"
+                        className={`w-full rounded-xl border px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-all ${
+                          pwConfirm && pwNew !== pwConfirm ? 'border-red-300 bg-red-50' : 'border-slate-200 bg-slate-50 focus:border-blue-400'
+                        }`}
+                      />
+                    </div>
+                  </div>
+                  {pwMsg && (
+                    <div className={`flex items-center gap-2 text-xs px-3 py-2 rounded-xl ${pwMsg.ok ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-200'}`}>
+                      {pwMsg.ok ? <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> : <AlertTriangle className="w-3.5 h-3.5 shrink-0" />}
+                      {pwMsg.text}
+                    </div>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={pwLoading || !pwCurrent || !pwNew || !pwConfirm}
+                    className="flex items-center gap-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed px-5 py-2.5 rounded-xl transition-colors shadow-sm shadow-blue-600/25"
+                  >
+                    {pwLoading ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
+                    {pwLoading ? 'Updating…' : 'Update Password'}
+                  </button>
+                </form>
+              </div>
+
+              {/* ── Change email ── */}
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                <h3 className="font-semibold text-slate-900 text-sm mb-1 flex items-center gap-2">
+                  <Mail className="w-4 h-4 text-blue-500" />Change Email Address
+                </h3>
+                <p className="text-xs text-slate-400 mb-4">Confirm your password to change the admin email. This affects your login credentials.</p>
+                <form onSubmit={e => void handleChangeEmail(e)} className="space-y-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wider">Confirm Password</label>
+                    <input
+                      type="password"
+                      value={emPassword}
+                      onChange={e => setEmPassword(e.target.value)}
+                      required
+                      autoComplete="current-password"
+                      placeholder="Enter your current password"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-500 mb-1 uppercase tracking-wider">New Email Address</label>
+                    <input
+                      type="email"
+                      value={emNew}
+                      onChange={e => setEmNew(e.target.value)}
+                      required
+                      autoComplete="email"
+                      placeholder="new@example.com"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-400 transition-all"
+                    />
+                  </div>
+                  {emMsg && (
+                    <div className={`flex items-center gap-2 text-xs px-3 py-2 rounded-xl ${emMsg.ok ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-200'}`}>
+                      {emMsg.ok ? <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> : <AlertTriangle className="w-3.5 h-3.5 shrink-0" />}
+                      {emMsg.text}
+                    </div>
+                  )}
+                  <button
+                    type="submit"
+                    disabled={emLoading || !emPassword || !emNew}
+                    className="flex items-center gap-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed px-5 py-2.5 rounded-xl transition-colors shadow-sm shadow-blue-600/25"
+                  >
+                    {emLoading ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Mail className="w-4 h-4" />}
+                    {emLoading ? 'Updating…' : 'Update Email'}
+                  </button>
+                </form>
+              </div>
+
+              {/* ── Login history ── */}
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-slate-500" />Login History
+                  </h3>
+                  <span className="text-xs text-slate-400">Last {loginHistory.length} events</span>
+                </div>
+                {historyLoading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                  </div>
+                ) : loginHistory.length === 0 ? (
+                  <p className="text-sm text-slate-400 text-center py-6">No login events recorded yet.</p>
+                ) : (
+                  <div className="space-y-1">
+                    {loginHistory.slice(0, 30).map((entry, i) => {
+                      const isOk  = entry.action === 'login_success' || entry.action === 'password_changed' || entry.action.startsWith('email_changed') || entry.action === 'logout' || entry.action === 'password_reset_success';
+                      const isBad = entry.action === 'login_failed';
+                      const actionLabel: Record<string, string> = {
+                        login_success: '✓ Login success',
+                        login_failed:  '✗ Login failed',
+                        logout:        '↩ Logout',
+                        password_changed: '🔑 Password changed',
+                        password_reset_requested: '📧 Reset requested',
+                        password_reset_success:   '✓ Password reset',
+                      };
+                      const label = actionLabel[entry.action] ?? entry.action;
+                      return (
+                        <div key={i} className="flex items-center justify-between py-2 px-3 rounded-xl text-xs hover:bg-slate-50 transition-colors">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className={`font-medium ${isBad ? 'text-red-600' : isOk ? 'text-slate-700' : 'text-slate-500'}`}>{label}</span>
+                            <span className="text-slate-400 font-mono truncate">{entry.ip}</span>
+                          </div>
+                          <span className="text-slate-400 shrink-0 ml-2">
+                            {new Date(entry.ts).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* ── Platform info ── */}
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                 <h3 className="font-semibold text-slate-900 text-sm mb-4">Platform Information</h3>
                 <div className="grid sm:grid-cols-2 gap-4 text-sm">
@@ -1367,7 +1598,7 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              {/* Data storage */}
+              {/* ── Data storage ── */}
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold text-slate-900 text-sm">Data Storage</h3>

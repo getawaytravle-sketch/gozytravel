@@ -668,5 +668,80 @@ router.post("/admin/reset-password", adminLoginLimiter, async (req: Request, res
   }
 });
 
+// ── PATCH /api/admin/me/password — change own password ────────────────────────
+router.patch("/admin/me/password", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const { currentPassword, newPassword } = req.body as {
+    currentPassword?: string;
+    newPassword?: string;
+  };
+
+  if (!currentPassword || !newPassword) {
+    res.status(400).json({ error: "Both current and new password are required." });
+    return;
+  }
+
+  if (
+    newPassword.length < 12 ||
+    !/[A-Z]/.test(newPassword) ||
+    !/[a-z]/.test(newPassword) ||
+    !/[0-9]/.test(newPassword) ||
+    !/[^A-Za-z0-9]/.test(newPassword)
+  ) {
+    res.status(400).json({ error: "Password must be 12+ chars with uppercase, lowercase, number, and special character." });
+    return;
+  }
+
+  const users = readJSON<AdminUser>(ADMIN_USERS_FILE);
+  const idx   = users.findIndex(u => u.id === req.session.adminId);
+  if (idx === -1) { res.status(404).json({ error: "Admin account not found." }); return; }
+
+  const valid = await bcrypt.compare(currentPassword, users[idx]!.passwordHash);
+  if (!valid) { res.status(401).json({ error: "Current password is incorrect." }); return; }
+
+  users[idx]!.passwordHash = await bcrypt.hash(newPassword, 12);
+  writeJSON(ADMIN_USERS_FILE, users);
+  audit(users[idx]!.email, "password_changed", req);
+  res.json({ ok: true });
+});
+
+// ── PATCH /api/admin/me/email — change own email ───────────────────────────────
+router.patch("/admin/me/email", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const { password, newEmail } = req.body as { password?: string; newEmail?: string };
+
+  if (!password || !newEmail) {
+    res.status(400).json({ error: "Password and new email are required." });
+    return;
+  }
+
+  if (!newEmail.includes("@") || newEmail.length < 5) {
+    res.status(400).json({ error: "Invalid email address." });
+    return;
+  }
+
+  const users = readJSON<AdminUser>(ADMIN_USERS_FILE);
+  const idx   = users.findIndex(u => u.id === req.session.adminId);
+  if (idx === -1) { res.status(404).json({ error: "Admin account not found." }); return; }
+
+  const valid = await bcrypt.compare(password, users[idx]!.passwordHash);
+  if (!valid) { res.status(401).json({ error: "Password is incorrect." }); return; }
+
+  const oldEmail = users[idx]!.email;
+  users[idx]!.email  = newEmail;
+  req.session.email  = newEmail;
+  writeJSON(ADMIN_USERS_FILE, users);
+  audit(oldEmail, `email_changed → ${newEmail}`, req);
+  res.json({ ok: true, email: newEmail });
+});
+
+// ── GET /api/admin/me/login-history ───────────────────────────────────────────
+router.get("/admin/me/login-history", requireAdmin, (_req: Request, res: Response): void => {
+  const entries = readJSON<AuditEntry>(AUDIT_LOG_FILE);
+  const history = entries
+    .filter(e => e.action === "login_success" || e.action === "login_failed" || e.action === "password_changed" || e.action === "email_changed" || e.action.startsWith("email_changed") || e.action === "logout" || e.action === "password_reset_requested" || e.action === "password_reset_success")
+    .slice(-100)
+    .reverse();
+  res.json({ history });
+});
+
 export default router;
 

@@ -1,0 +1,147 @@
+Upgrade the Gozy Travel authentication system with multilingual support and create a secure production-ready admin account system.
+
+==================================================
+MULTILINGUAL AUTHENTICATION
+==================================================
+
+Make ALL authentication-related pages fully localized based on the currently selected language.
+
+Support:
+- Arabic (RTL)
+- English (LTR)
+
+Translate dynamically:
+- Sign In
+- Sign Up
+- Forgot Password
+- Reset Password
+- Admin Login
+- Error messages
+- Validation messages
+- Buttons
+- Notifications
+- Success states
+
+==================================================
+EXAMPLES
+==================================================
+
+Arabic:
+- تسجيل الدخول
+- إنشاء حساب
+- نسيت كلمة المرور؟
+- البريد الإلكتروني
+- كلمة المرور
+
+English:
+- Sign In
+- Create Account
+- Forgot Password?
+- Email Address
+- Password
+
+==================================================
+AUTH UI REQUIREMENTS
+==================================================
+
+- automatically switch based on selected locale
+- preserve RTL/LTR layouts correctly
+- localized placeholders
+- localized validation
+- locale-aware routing
+
+Examples:
+- /ar/sign-in
+- /en/sign-in
+- /ar/admin/login
+- /en/admin/login
+
+==================================================
+CREATE ADMIN ACCOUNT
+==================================================
+
+Create a secure admin account:
+
+Email:
+support@gozytravel.com
+
+IMPORTANT:
+- NEVER hardcode passwords in source code
+- NEVER expose credentials in frontend
+- NEVER commit secrets to git
+
+==================================================
+SECURE PASSWORD SETUP
+==================================================
+
+Instead of hardcoding:
+- generate password securely
+OR
+- allow setup through environment variables
+
+Use:
+ADMIN_EMAIL
+ADMIN_PASSWORD
+
+Store only hashed password.
+
+==================================================
+ADMIN MANAGEMENT
+==================================================
+
+Inside admin dashboard create:
+- change password
+- change email
+- security settings
+- active sessions
+- login history
+
+==================================================
+SECURITY REQUIREMENTS
+==================================================
+
+Implement:
+- bcrypt/argon2 hashing
+- secure cookies
+- httpOnly
+- SameSite strict
+- CSRF protection
+- brute-force protection
+- rate limiting
+
+==================================================
+AUTHORIZATION
+==================================================
+
+ONLY:
+- admin
+- super_admin
+- authorized moderators
+
+can access:
+/admin
+
+==================================================
+FIRST LOGIN FLOW
+==================================================
+
+If no admin exists:
+- automatically redirect to secure admin setup page
+- allow creating first admin securely
+- disable setup route after completion
+
+==================================================
+UI / UX
+==================================================
+
+Use:
+- premium SaaS authentication design
+- localized UI
+- responsive mobile layout
+- modern enterprise feel
+
+==================================================
+IMPORTANT
+==================================================
+
+The authentication system must feel like a real production startup platform with enterprise-level security and multilingual support.

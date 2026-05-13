@@ -4,9 +4,11 @@ import { useState, useEffect, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, AlertCircle, Plane, UserPlus, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
+import { useAuthLocale } from '@/hooks/useAuthLocale';
 
 export default function SignupPage() {
   const router = useRouter();
+  const { t, dir } = useAuthLocale();
   const [name, setName]         = useState('');
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
@@ -25,7 +27,7 @@ export default function SignupPage() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (password.length < 8) { setError('Password must be at least 8 characters.'); return; }
+    if (password.length < 8) { setError(t.passwordTooShort); return; }
     setSubmitting(true);
     setError('');
     try {
@@ -36,11 +38,11 @@ export default function SignupPage() {
         body: JSON.stringify({ name, email, password }),
       });
       const data = await res.json() as { ok?: boolean; error?: string };
-      if (!res.ok) { setError(data.error ?? 'Signup failed.'); return; }
+      if (!res.ok) { setError(data.error ?? t.signupFailed); return; }
       setSuccess(true);
       setTimeout(() => router.push('/account'), 1500);
     } catch {
-      setError('Network error. Please try again.');
+      setError(t.networkError);
     } finally {
       setSubmitting(false);
     }
@@ -56,13 +58,13 @@ export default function SignupPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="min-h-screen flex items-center justify-center p-4" dir={dir}>
         <div className="text-center">
           <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto mb-4">
             <CheckCircle className="w-8 h-8 text-emerald-400" />
           </div>
-          <h2 className="text-xl font-bold text-white mb-2">Welcome aboard!</h2>
-          <p className="text-slate-400 text-sm">Taking you to your account…</p>
+          <h2 className="text-xl font-bold text-white mb-2">{t.welcomeAboard}</h2>
+          <p className="text-slate-400 text-sm">{t.takingYouToAccount}</p>
         </div>
       </div>
     );
@@ -70,12 +72,11 @@ export default function SignupPage() {
 
   const pwStrength = password.length >= 12 ? 3 : password.length >= 8 ? 2 : password.length > 0 ? 1 : 0;
   const pwColors   = ['', 'bg-red-500', 'bg-yellow-500', 'bg-emerald-500'];
-  const pwLabels   = ['', 'Weak', 'Fair', 'Strong'];
+  const pwLabels   = ['', t.weak, t.fair, t.strong];
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4" dir={dir}>
       <div className="w-full max-w-sm">
-        {/* Logo */}
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 mb-3">
             <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/30">
@@ -83,10 +84,9 @@ export default function SignupPage() {
             </div>
             <span className="text-2xl font-bold text-white tracking-tight">Gozy</span>
           </div>
-          <p className="text-slate-400 text-sm">Create your free travel account</p>
+          <p className="text-slate-400 text-sm">{t.signUpSubtitle}</p>
         </div>
 
-        {/* Card */}
         <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-xl p-8 shadow-2xl">
           {error && (
             <div className="mb-5 flex items-center gap-2 rounded-xl bg-red-500/10 border border-red-500/20 px-4 py-3 text-sm text-red-400">
@@ -97,31 +97,37 @@ export default function SignupPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">Full Name</label>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
+                {t.fullName}
+              </label>
               <input
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
                 required
                 autoComplete="name"
-                placeholder="Alex Johnson"
+                placeholder={t.namePlaceholder}
                 className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">Email</label>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
+                {t.emailAddress}
+              </label>
               <input
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 required
                 autoComplete="email"
-                placeholder="you@example.com"
+                placeholder={t.emailPlaceholder}
                 className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">Password</label>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
+                {t.password}
+              </label>
               <div className="relative">
                 <input
                   type={showPw ? 'text' : 'password'}
@@ -130,7 +136,7 @@ export default function SignupPage() {
                   required
                   minLength={8}
                   autoComplete="new-password"
-                  placeholder="Min. 8 characters"
+                  placeholder={t.minCharsUser}
                   className="w-full rounded-xl border border-white/10 bg-white/5 px-4 py-3 pr-11 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/50 transition-all"
                 />
                 <button type="button" onClick={() => setShowPw(p => !p)} tabIndex={-1}
@@ -141,7 +147,8 @@ export default function SignupPage() {
               {password.length > 0 && (
                 <div className="mt-2 flex items-center gap-2">
                   <div className="flex-1 h-1 rounded-full bg-white/10 overflow-hidden">
-                    <div className={`h-full rounded-full transition-all duration-300 ${pwColors[pwStrength]}`} style={{ width: `${(pwStrength / 3) * 100}%` }} />
+                    <div className={`h-full rounded-full transition-all duration-300 ${pwColors[pwStrength]}`}
+                      style={{ width: `${(pwStrength / 3) * 100}%` }} />
                   </div>
                   <span className="text-xs text-slate-400">{pwLabels[pwStrength]}</span>
                 </div>
@@ -151,19 +158,22 @@ export default function SignupPage() {
             <button type="submit" disabled={submitting}
               className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3 text-sm transition-all shadow-lg shadow-blue-600/25 mt-2">
               {submitting ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <UserPlus className="w-4 h-4" />}
-              {submitting ? 'Creating account…' : 'Create Account'}
+              {submitting ? t.creatingAccount : t.signUp}
             </button>
           </form>
 
           <p className="mt-6 text-center text-xs text-slate-500">
-            By creating an account you agree to our{' '}
-            <a href="#" className="text-slate-400 hover:text-slate-300">Terms</a> and{' '}
-            <a href="#" className="text-slate-400 hover:text-slate-300">Privacy Policy</a>.
+            {t.termsNote.split(t.terms)[0]}
+            <a href="#" className="text-slate-400 hover:text-slate-300">{t.terms}</a>
+            {t.termsNote.split(t.terms)[1]?.split(t.privacyPolicy)[0]}
+            <a href="#" className="text-slate-400 hover:text-slate-300">{t.privacyPolicy}</a>.
           </p>
 
           <p className="mt-4 text-center text-sm text-slate-400">
-            Already have an account?{' '}
-            <Link href="/auth/login" className="text-blue-400 hover:text-blue-300 font-medium transition-colors">Sign in</Link>
+            {t.haveAccount}{' '}
+            <Link href="/auth/login" className="text-blue-400 hover:text-blue-300 font-medium transition-colors">
+              {t.signInLink}
+            </Link>
           </p>
         </div>
       </div>

@@ -3,10 +3,12 @@
 import { useState, useEffect, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock, Eye, EyeOff, AlertCircle, Info, ShieldCheck, Mail } from 'lucide-react';
+import { useAuthLocale } from '@/hooks/useAuthLocale';
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { t, dir } = useAuthLocale();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
@@ -14,7 +16,7 @@ export default function AdminLoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [rateLimited, setRateLimited] = useState(false);
-  const timedOut = searchParams.get('reason') === 'timeout';
+  const timedOut  = searchParams.get('reason') === 'timeout';
   const loggedOut = searchParams.get('reason') === 'logout';
 
   useEffect(() => {
@@ -38,17 +40,17 @@ export default function AdminLoginPage() {
       });
       if (res.status === 429) {
         setRateLimited(true);
-        setError('Too many attempts. Access temporarily suspended for 15 minutes.');
+        setError(t.adminRateLimit);
         return;
       }
       const data = await res.json() as { ok?: boolean; error?: string };
       if (!res.ok || !data.ok) {
-        setError('Invalid credentials. Access denied.');
+        setError(t.adminInvalidCreds);
         return;
       }
       router.push('/admin/dashboard');
     } catch {
-      setError('Connection error. Please try again.');
+      setError(t.adminConnectionError);
     } finally {
       setSubmitting(false);
     }
@@ -66,6 +68,7 @@ export default function AdminLoginPage() {
     <div
       className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
       style={{ background: 'radial-gradient(ellipse at 50% -10%, #0d1a3a 0%, #060a14 60%)' }}
+      dir={dir}
     >
       <div
         className="absolute inset-0 pointer-events-none"
@@ -92,19 +95,19 @@ export default function AdminLoginPage() {
             </svg>
           </div>
           <h1 className="text-xl font-bold text-white tracking-tight">Gozy Travel</h1>
-          <p className="text-[11px] text-slate-500 mt-1 tracking-widest uppercase font-semibold">Admin Portal</p>
+          <p className="text-[11px] text-slate-500 mt-1 tracking-widest uppercase font-semibold">{t.adminPortal}</p>
         </div>
 
         {timedOut && (
           <div className="flex items-center gap-2 text-amber-400/90 text-xs bg-amber-400/8 border border-amber-400/15 rounded-xl px-3 py-2.5 mb-4">
             <Info className="h-3.5 w-3.5 shrink-0" />
-            <span>Session expired due to inactivity.</span>
+            <span>{t.adminSessionExpired}</span>
           </div>
         )}
         {loggedOut && (
           <div className="flex items-center gap-2 text-emerald-400/90 text-xs bg-emerald-400/8 border border-emerald-400/15 rounded-xl px-3 py-2.5 mb-4">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-            <span>Signed out successfully.</span>
+            <span>{t.adminSignedOut}</span>
           </div>
         )}
 
@@ -119,12 +122,14 @@ export default function AdminLoginPage() {
           }}
           className="p-7"
         >
-          <h2 className="text-[0.95rem] font-bold text-white mb-1">Sign in to continue</h2>
-          <p className="text-[11px] text-slate-500 mb-6">Authorized personnel only. All access is monitored and logged.</p>
+          <h2 className="text-[0.95rem] font-bold text-white mb-1">{t.adminSignInTitle}</h2>
+          <p className="text-[11px] text-slate-500 mb-6">{t.adminSignInDesc}</p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[10px] font-semibold text-slate-500 mb-1.5 uppercase tracking-widest">Email address</label>
+              <label className="block text-[10px] font-semibold text-slate-500 mb-1.5 uppercase tracking-widest">
+                {t.adminEmailLabel}
+              </label>
               <div className="relative">
                 <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
                 <input
@@ -136,20 +141,19 @@ export default function AdminLoginPage() {
                   autoFocus
                   autoComplete="email"
                   className="w-full pl-10 pr-3 py-2.5 text-sm text-white rounded-xl transition-all placeholder:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-                  style={{
-                    background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.08)',
-                  }}
+                  style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
                 />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Password</label>
+                <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-widest">
+                  {t.adminPasswordLabel}
+                </label>
                 <a href="/admin/forgot-password"
                   className="text-[10px] text-blue-500/70 hover:text-blue-400 transition-colors">
-                  Forgot password?
+                  {t.adminForgotLink}
                 </a>
               </div>
               <div className="relative">
@@ -162,10 +166,7 @@ export default function AdminLoginPage() {
                   required
                   autoComplete="current-password"
                   className="w-full pl-10 pr-10 py-2.5 text-sm text-white rounded-xl transition-all placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
-                  style={{
-                    background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.08)',
-                  }}
+                  style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
                 />
                 <button
                   type="button"
@@ -180,9 +181,7 @@ export default function AdminLoginPage() {
 
             {error && (
               <div className={`flex items-start gap-2 text-[11px] px-3 py-2.5 rounded-xl ${
-                rateLimited
-                  ? 'text-amber-400 border border-amber-400/15'
-                  : 'text-red-400 border border-red-400/15'
+                rateLimited ? 'text-amber-400 border border-amber-400/15' : 'text-red-400 border border-red-400/15'
               }`} style={{ background: rateLimited ? 'rgba(251,191,36,0.06)' : 'rgba(248,113,113,0.06)' }}>
                 <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
                 <span>{error}</span>
@@ -201,16 +200,16 @@ export default function AdminLoginPage() {
               {submitting ? (
                 <span className="inline-flex items-center justify-center gap-2">
                   <span className="w-4 h-4 border-2 border-white/25 border-t-white rounded-full animate-spin" />
-                  Authenticating…
+                  {t.adminAuthenticating}
                 </span>
-              ) : 'Sign In'}
+              ) : t.adminSignInBtn}
             </button>
           </form>
         </div>
 
         <div className="flex items-center justify-center gap-1.5 mt-5 text-[10px] text-slate-700">
           <ShieldCheck className="h-3 w-3" />
-          <span>Secured · All sessions are monitored and logged</span>
+          <span>{t.adminSecured}</span>
         </div>
       </div>
     </div>

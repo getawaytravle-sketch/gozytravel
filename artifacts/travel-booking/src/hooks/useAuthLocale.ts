@@ -1,0 +1,34 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { authMessages, type AuthMessages } from '@/lib/authMessages';
+
+type Locale = 'ar' | 'en' | 'tr' | 'fr' | 'de' | 'es' | 'ru' | 'zh';
+const SUPPORTED: Locale[] = ['ar', 'en', 'tr', 'fr', 'de', 'es', 'ru', 'zh'];
+const RTL_LOCALES: Locale[] = ['ar'];
+
+function getLocaleFromCookie(): Locale {
+  if (typeof document === 'undefined') return 'ar';
+  const match = document.cookie.match(/(?:^|;\s*)NEXT_LOCALE=([^;]+)/);
+  const raw = match?.[1] as Locale | undefined;
+  return raw && SUPPORTED.includes(raw) ? raw : 'ar';
+}
+
+export function useAuthLocale(): {
+  locale: Locale;
+  isRTL: boolean;
+  dir: 'rtl' | 'ltr';
+  t: AuthMessages;
+} {
+  const [locale, setLocale] = useState<Locale>('ar');
+
+  useEffect(() => {
+    setLocale(getLocaleFromCookie());
+  }, []);
+
+  const isRTL = RTL_LOCALES.includes(locale);
+  const dir = isRTL ? 'rtl' : 'ltr';
+  const t = authMessages[locale] ?? authMessages['en']!;
+
+  return { locale, isRTL, dir, t };
+}

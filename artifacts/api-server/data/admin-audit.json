@@ -194,5 +194,19 @@
     "action": "login_failed",
     "ip": "127.0.0.1",
     "userAgent": "curl/8.14.1"
+  },
+  {
+    "ts": "2026-05-13T16:37:15.628Z",
+    "email": "admin@gozytravel.com",
+    "action": "login_success",
+    "ip": "51.253.219.172",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-05-13T16:37:29.428Z",
+    "email": "admin@gozytravel.com",
+    "action": "login_success",
+    "ip": "51.253.219.172",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36"
   }
 ]
