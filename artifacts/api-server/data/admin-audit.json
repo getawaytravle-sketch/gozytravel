@@ -33,5 +33,26 @@
     "action": "login_success",
     "ip": "127.0.0.1",
     "userAgent": "curl/8.14.1"
+  },
+  {
+    "ts": "2026-05-13T10:12:55.194Z",
+    "email": "attacker@evil.com",
+    "action": "login_failed",
+    "ip": "127.0.0.1",
+    "userAgent": "curl/8.14.1"
+  },
+  {
+    "ts": "2026-05-13T10:12:55.248Z",
+    "email": "attacker@evil.com",
+    "action": "login_failed",
+    "ip": "127.0.0.1",
+    "userAgent": "curl/8.14.1"
+  },
+  {
+    "ts": "2026-05-13T10:12:55.300Z",
+    "email": "attacker@evil.com",
+    "action": "login_failed",
+    "ip": "127.0.0.1",
+    "userAgent": "curl/8.14.1"
   }
 ]

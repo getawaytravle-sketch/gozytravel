@@ -4,6 +4,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { logger } from "../lib/logger";
+import { adminLoginLimiter, resetLoginLimit } from "../lib/rateLimiter";
 
 const router: IRouter = Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -96,26 +97,6 @@ async function initAdminUsers(): Promise<void> {
 
 void initAdminUsers();
 
-// ── Rate limiting ─────────────────────────────────────────────────────────────
-const loginAttempts = new Map<string, { count: number; resetAt: number }>();
-const MAX_ATTEMPTS = 5;
-const WINDOW_MS = 15 * 60 * 1000;
-
-function checkRateLimit(ip: string): boolean {
-  const now = Date.now();
-  const entry = loginAttempts.get(ip);
-  if (!entry || now > entry.resetAt) {
-    loginAttempts.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return true;
-  }
-  entry.count++;
-  return entry.count <= MAX_ATTEMPTS;
-}
-
-function clearRateLimit(ip: string): void {
-  loginAttempts.delete(ip);
-}
-
 // ── Audit logging ─────────────────────────────────────────────────────────────
 function audit(email: string, action: string, req: Request): void {
   const entries = readJSON<AuditEntry>(AUDIT_LOG_FILE);
@@ -151,12 +132,9 @@ function getIP(req: Request): string {
 }
 
 // ── POST /api/admin/login ─────────────────────────────────────────────────────
-router.post("/admin/login", (req: Request, res: Response): void => {
+// adminLoginLimiter: 5 attempts per 15-min sliding window per IP, persistent.
+router.post("/admin/login", adminLoginLimiter, (req: Request, res: Response): void => {
   const ip = getIP(req);
-  if (!checkRateLimit(ip)) {
-    res.status(429).json({ error: "Too many login attempts. Try again in 15 minutes." });
-    return;
-  }
 
   const { email, password } = req.body as { email?: string; password?: string };
   if (!email || !password) {
@@ -202,7 +180,8 @@ router.post("/admin/login", (req: Request, res: Response): void => {
         writeJSON(ADMIN_USERS_FILE, users);
       }
 
-      clearRateLimit(ip);
+      // Clear brute-force state on successful login
+      void resetLoginLimit(ip);
       audit(user.email, "login_success", req);
       res.json({ ok: true, email: user.email });
     });

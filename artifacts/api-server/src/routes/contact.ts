@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { contactLimiter } from "../lib/rateLimiter";
 
 const router: IRouter = Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -30,38 +31,13 @@ function writeMessages(list: ContactMessage[]): void {
   fs.writeFileSync(MESSAGES_FILE, JSON.stringify(list, null, 2), "utf8");
 }
 
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-const RATE_LIMIT = 5;
-const RATE_WINDOW_MS = 15 * 60 * 1000;
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const entry = rateLimitMap.get(ip);
-  if (!entry || entry.resetAt < now) {
-    rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
-    return false;
-  }
-  if (entry.count >= RATE_LIMIT) return true;
-  entry.count++;
-  return false;
-}
-
 function sanitize(val: unknown): string {
   if (typeof val !== "string") return "";
   return val.replace(/<[^>]*>/g, "").trim();
 }
 
-router.post("/contact", async (req, res): Promise<void> => {
-  const ip =
-    (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ??
-    req.socket.remoteAddress ??
-    "unknown";
-
-  if (isRateLimited(ip)) {
-    res.status(429).json({ error: "Too many requests. Please try again later." });
-    return;
-  }
-
+// contactLimiter: 5 messages per 15-min sliding window per IP, persistent.
+router.post("/contact", contactLimiter, async (req, res): Promise<void> => {
   if (req.body._hp && req.body._hp !== "") {
     res.status(201).json({ ok: true });
     return;

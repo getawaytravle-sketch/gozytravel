@@ -4,6 +4,7 @@ import session from "express-session";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
+import { apiLimiter } from "./lib/rateLimiter";
 
 const SESSION_SECRET = process.env["SESSION_SECRET"] ?? "REDACTED";
 const IS_PROD = process.env["NODE_ENV"] === "production";
@@ -57,6 +58,11 @@ app.use(
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Global API rate limiter — 120 req/min per IP (persistent, sliding window).
+// Specific routes (admin login, contact, newsletter) have their own tighter
+// limiters applied directly on those routes.
+app.use("/api", apiLimiter);
 
 app.use("/api", router);
 
