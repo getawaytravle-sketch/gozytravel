@@ -6,14 +6,14 @@ import router from "./routes";
 import { logger } from "./lib/logger";
 import { apiLimiter } from "./lib/rateLimiter";
 
-const SESSION_SECRET = process.env["SESSION_SECRET"] ?? "REDACTED";
+const SESSION_SECRET = process.env["SESSION_SECRET"] ?? "dev-fallback-secret-change-in-production";
 const IS_PROD = process.env["NODE_ENV"] === "production";
 
 const app: Express = express();
 
-if (IS_PROD) {
-  app.set("trust proxy", 1);
-}
+// Always trust the Replit proxy (it always terminates TLS — even in dev).
+// Without this, express-session won't set Secure cookies because req.secure is false.
+app.set("trust proxy", 1);
 
 app.use(
   pinoHttp({
@@ -35,9 +35,16 @@ app.use(
   }),
 );
 
+// Allow same-origin requests and the production domain.
+// Replit dev: requests are same-origin through the proxy — CORS not invoked.
 app.use(
   cors({
-    origin: ["http://localhost:3000", "https://gozy.travel"],
+    origin: [
+      "https://gozytravel.com",
+      "https://www.gozytravel.com",
+      /\.replit\.dev$/,
+      /\.replit\.app$/,
+    ],
     credentials: true,
   }),
 );
@@ -47,11 +54,16 @@ app.use(
     secret: SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-    name: "gozy_admin_sid",
+    name: "gozy_sid",
     cookie: {
       httpOnly: true,
-      secure: IS_PROD,
-      sameSite: "strict",
+      // Replit always serves over HTTPS through the proxy; trust proxy:1 makes req.secure=true.
+      secure: true,
+      // "none" in dev so the cookie is sent in Replit's cross-site preview iframe.
+      // "strict" in production for maximum CSRF protection.
+      sameSite: IS_PROD ? "strict" : "none",
+      // 8-hour session lifetime
+      maxAge: 8 * 60 * 60 * 1000,
     },
   }),
 );

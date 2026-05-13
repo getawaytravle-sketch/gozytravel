@@ -9,22 +9,33 @@ const intlMiddleware = createMiddleware(routing);
 // express-session signs cookies with cookie-signature (HMAC-SHA256):
 //   "s:<sessionId>.<base64(HMAC-SHA256("s:<sessionId>", secret))>"
 //
-// We replicate that check in the Edge Runtime to guard /admin and /account routes.
-// A valid signature means the cookie was issued by our server.
-// The dashboard/account page always makes a live API call as a second layer.
+// We replicate that check in the Edge Runtime to guard /admin and /account.
+// A valid signature proves the cookie was issued by our server.
+// Every protected page also makes a live API call as a real second layer.
 
 async function hasValidSession(request: NextRequest): Promise<boolean> {
-  const secret = process.env.SESSION_SECRET;
+  const secret = process.env['SESSION_SECRET'];
   if (!secret) return false;
 
-  const raw = request.cookies.get('gozy_admin_sid')?.value;
-  if (!raw || !raw.startsWith('s:')) return false;
+  // Next.js decodes URI-encoded cookie values automatically, but add a fallback.
+  let raw = request.cookies.get('gozy_sid')?.value ?? '';
+  if (!raw && request.cookies.get('gozy_admin_sid')?.value) {
+    // Graceful degradation for old sessions during cookie-name migration
+    raw = request.cookies.get('gozy_admin_sid')?.value ?? '';
+  }
+  if (!raw) return false;
 
+  // URL-decode in case the browser preserved the encoding
+  try { raw = decodeURIComponent(raw); } catch { /* keep raw */ }
+
+  if (!raw.startsWith('s:')) return false;
+
+  // Split on the LAST dot to get payload + base64 signature
   const lastDot = raw.lastIndexOf('.');
   if (lastDot === -1) return false;
 
-  const payload   = raw.slice(0, lastDot);
-  const signature = raw.slice(lastDot + 1);
+  const payload   = raw.slice(0, lastDot);   // "s:<sessionId>"
+  const signature = raw.slice(lastDot + 1);  // base64 (trailing = stripped)
   if (!payload || !signature) return false;
 
   try {
@@ -34,24 +45,43 @@ async function hasValidSession(request: NextRequest): Promise<boolean> {
       enc.encode(secret),
       { name: 'HMAC', hash: 'SHA-256' },
       false,
-      ['sign'],
+      ['verify'],
     );
-    const rawHmac  = await crypto.subtle.sign('HMAC', key, enc.encode(payload));
-    const expected = btoa(String.fromCharCode(...new Uint8Array(rawHmac))).replace(/=+$/, '');
-    return expected === signature;
+
+    // Re-pad base64 (cookie-signature strips trailing =)
+    const padded = signature.padEnd(
+      signature.length + (4 - (signature.length % 4)) % 4,
+      '=',
+    );
+
+    let sigBytes: Uint8Array;
+    try {
+      sigBytes = Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+    } catch {
+      return false;
+    }
+
+    return await crypto.subtle.verify('HMAC', key, sigBytes.buffer as ArrayBuffer, enc.encode(payload));
   } catch {
     return false;
   }
 }
 
-// ── Middleware entry point ─────────────────────────────────────────────────────
+// Public admin routes — do NOT require a session
+const PUBLIC_ADMIN_ROUTES = new Set([
+  '/admin/login',
+  '/admin/forgot-password',
+  '/admin/reset-password',
+]);
+
+// ── Middleware entry point ────────────────────────────────────────────────────
 
 export default async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // ── Admin route guard ────────────────────────────────────────────────────────
+  // ── Admin route guard ─────────────────────────────────────────────────────
   if (pathname.startsWith('/admin')) {
-    if (pathname !== '/admin/login') {
+    if (!PUBLIC_ADMIN_ROUTES.has(pathname)) {
       const valid = await hasValidSession(request);
       if (!valid) {
         const loginUrl = new URL('/admin/login', request.url);
@@ -62,12 +92,12 @@ export default async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // ── Auth pages — always public, skip intl ────────────────────────────────────
+  // ── Auth pages — always public, skip intl ─────────────────────────────────
   if (pathname.startsWith('/auth')) {
     return NextResponse.next();
   }
 
-  // ── Account route guard ──────────────────────────────────────────────────────
+  // ── Account route guard ───────────────────────────────────────────────────
   if (pathname.startsWith('/account')) {
     const valid = await hasValidSession(request);
     if (!valid) {
@@ -78,7 +108,7 @@ export default async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // ── Intl middleware for all public routes ────────────────────────────────────
+  // ── Intl middleware for all public routes ─────────────────────────────────
   const response = intlMiddleware(request);
   if (!response) return response;
 

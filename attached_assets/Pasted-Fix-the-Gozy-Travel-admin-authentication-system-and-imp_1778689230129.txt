@@ -1,0 +1,144 @@
+Fix the Gozy Travel admin authentication system and implement a secure production-grade password recovery flow.
+
+==================================================
+CURRENT ISSUE
+==================================================
+
+The admin login is not properly authenticating users.
+
+Investigate and fix:
+- login API
+- session handling
+- auth middleware
+- password validation
+- cookie/session persistence
+- credential verification
+- environment variable loading
+
+==================================================
+LOGIN FIX REQUIREMENTS
+==================================================
+
+Ensure:
+- valid admin users can sign in
+- secure password comparison works
+- sessions are created correctly
+- middleware recognizes authenticated users
+- admin routes load after login
+- logout clears sessions correctly
+
+==================================================
+FORGOT PASSWORD SYSTEM
+==================================================
+
+Implement a fully secure "Forgot Password" flow.
+
+==================================================
+FEATURES
+==================================================
+
+1. Forgot Password Page
+Route:
+- /admin/forgot-password
+
+Fields:
+- email address
+
+==================================================
+2. Reset Token Generation
+==================================================
+
+Generate:
+- secure random reset token
+- expiration time
+- single-use token
+
+Store securely in database.
+
+==================================================
+3. Reset Password Email
+==================================================
+
+Send secure reset email containing:
+- reset link
+- expiration notice
+- security warning
+
+Example:
+https://gozytravel.com/admin/reset-password?token=xxxx
+
+==================================================
+4. Reset Password Page
+==================================================
+
+Allow admin to:
+- create new password
+- confirm password
+
+Validate:
+- minimum length
+- strong password policy
+
+==================================================
+5. Security Requirements
+==================================================
+
+Implement:
+- hashed reset tokens
+- expiration checks
+- brute-force protection
+- rate limiting
+- CSRF protection
+- audit logging
+
+==================================================
+6. User Experience
+==================================================
+
+Add:
+- success states
+- loading states
+- secure generic errors
+- responsive design
+- premium UI matching admin portal
+
+==================================================
+7. Admin Login UI Improvements
+==================================================
+
+Replace visible email:
+admin@gozytravel.com
+
+With placeholder:
+example@example.com
+
+Do NOT expose real emails anywhere.
+
+==================================================
+8. Admin Session Security
+==================================================
+
+Use:
+- secure cookies
+- httpOnly cookies
+- SameSite strict
+- short session duration
+- automatic logout after inactivity
+
+==================================================
+9. Optional Future Preparation
+==================================================
+
+Prepare architecture for:
+- 2FA authentication
+- OTP login
+- authenticator apps
+- email verification
+- device trust system
+
+==================================================
+IMPORTANT
+==================================================
+
+Build the auth system like a real enterprise SaaS platform.
+Security and reliability are the highest priority.

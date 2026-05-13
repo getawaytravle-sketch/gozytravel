@@ -1,10 +1,12 @@
 import { Router, type IRouter, type Request, type Response, type NextFunction } from "express";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { logger } from "../lib/logger";
 import { adminLoginLimiter, resetLoginLimit } from "../lib/rateLimiter";
+import { sendAdminPasswordResetEmail } from "../lib/email";
 import { db } from "@workspace/db";
 import {
   newsletterSubscribersTable,
@@ -37,6 +39,8 @@ interface AdminUser {
   role: "admin";
   lastLogin: string | null;
   createdAt: string;
+  passwordResetToken?: string;   // SHA-256 hash of the raw token
+  passwordResetExpiry?: string;  // ISO timestamp
 }
 
 interface AuditEntry {
@@ -170,7 +174,8 @@ router.post("/admin/logout", (req: Request, res: Response): void => {
   const email = req.session?.email ?? "unknown";
   audit(email, "logout", req);
   req.session.destroy(() => {
-    res.clearCookie("gozy_admin_sid");
+    res.clearCookie("gozy_sid");
+    res.clearCookie("gozy_admin_sid"); // clear legacy cookie name too
     res.json({ ok: true });
   });
 });
@@ -564,6 +569,102 @@ router.patch("/admin/users/:id/disable", requireAdmin, async (req: Request, res:
   } catch (err) {
     logger.error({ err }, "admin/users/:id/disable: failed");
     res.status(500).json({ error: "Failed to update user." });
+  }
+});
+
+// ── POST /api/admin/forgot-password ──────────────────────────────────────────
+// Rate-limited. Always returns a generic success to prevent email enumeration.
+router.post("/admin/forgot-password", adminLoginLimiter, async (req: Request, res: Response): Promise<void> => {
+  const GENERIC = { ok: true, message: "If that email is registered, a reset link has been sent." };
+  const { email } = req.body as { email?: string };
+  if (!email) { res.json(GENERIC); return; }
+
+  const users = readJSON<AdminUser>(ADMIN_USERS_FILE);
+  const idx   = users.findIndex(u => u.email.toLowerCase() === email.toLowerCase());
+
+  if (idx === -1) {
+    // Simulate bcrypt timing to prevent email enumeration via timing attacks
+    await bcrypt.hash("dummy", 10).catch(() => undefined);
+    res.json(GENERIC);
+    return;
+  }
+
+  try {
+    const rawToken  = crypto.randomBytes(32).toString("hex");
+    const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
+    const expiry    = new Date(Date.now() + 60 * 60 * 1000).toISOString(); // 1 hour
+
+    users[idx]!.passwordResetToken  = tokenHash;
+    users[idx]!.passwordResetExpiry = expiry;
+    writeJSON(ADMIN_USERS_FILE, users);
+
+    audit(users[idx]!.email, "password_reset_requested", req);
+
+    const BASE_URL   = process.env["NEXT_PUBLIC_APP_URL"] ?? "https://gozytravel.com";
+    const resetLink  = `${BASE_URL}/admin/reset-password?token=${rawToken}`;
+    await sendAdminPasswordResetEmail(users[idx]!.email, resetLink);
+
+    logger.info({ email: users[idx]!.email }, "admin/forgot-password: reset email sent");
+  } catch (err) {
+    logger.error({ err }, "admin/forgot-password: failed to send email");
+    // Still return GENERIC — do not leak whether the account exists
+  }
+
+  res.json(GENERIC);
+});
+
+// ── POST /api/admin/reset-password ────────────────────────────────────────────
+router.post("/admin/reset-password", adminLoginLimiter, async (req: Request, res: Response): Promise<void> => {
+  const { token, password } = req.body as { token?: string; password?: string };
+
+  if (!token || !password) {
+    res.status(400).json({ error: "Token and new password are required." });
+    return;
+  }
+
+  // Enforce strong password policy
+  if (password.length < 12) {
+    res.status(400).json({ error: "Password must be at least 12 characters." });
+    return;
+  }
+  if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+    res.status(400).json({ error: "Password must contain uppercase, lowercase, a number, and a special character." });
+    return;
+  }
+
+  try {
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const users     = readJSON<AdminUser>(ADMIN_USERS_FILE);
+    const idx       = users.findIndex(u =>
+      u.passwordResetToken  === tokenHash &&
+      u.passwordResetExpiry != null &&
+      new Date(u.passwordResetExpiry) > new Date(),
+    );
+
+    if (idx === -1) {
+      res.status(400).json({ error: "Invalid or expired reset token. Please request a new one." });
+      return;
+    }
+
+    const user     = users[idx]!;
+    const newHash  = await bcrypt.hash(password, 12);
+
+    // Update password + clear token (single-use)
+    users[idx] = {
+      ...user,
+      passwordHash:        newHash,
+      passwordResetToken:  undefined,
+      passwordResetExpiry: undefined,
+    };
+    writeJSON(ADMIN_USERS_FILE, users);
+
+    audit(user.email, "password_reset_success", req);
+    void resetLoginLimit(getIP(req));
+
+    res.json({ ok: true });
+  } catch (err) {
+    logger.error({ err }, "admin/reset-password: failed");
+    res.status(500).json({ error: "Failed to reset password. Please try again." });
   }
 });
 

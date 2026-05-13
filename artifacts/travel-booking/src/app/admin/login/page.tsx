@@ -145,7 +145,13 @@ export default function AdminLoginPage() {
             </div>
 
             <div>
-              <label className="block text-[10px] font-semibold text-slate-500 mb-1.5 uppercase tracking-widest">Password</label>
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="block text-[10px] font-semibold text-slate-500 uppercase tracking-widest">Password</label>
+                <a href="/admin/forgot-password"
+                  className="text-[10px] text-blue-500/70 hover:text-blue-400 transition-colors">
+                  Forgot password?
+                </a>
+              </div>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
                 <input
