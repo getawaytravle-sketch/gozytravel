@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
@@ -51,6 +52,17 @@ export function DestinationClient({ slug }: { slug: string }) {
       return destination?.name ?? slug;
     }
   })();
+
+  // Track destination view — fires once per slug, fire-and-forget (no UX impact)
+  useEffect(() => {
+    if (!destination?.slug) return;
+    void fetch('/api/analytics/destination', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug: destination.slug, locale }),
+      keepalive: true,
+    }).catch(() => undefined);
+  }, [destination?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (isLoading) {
     return (

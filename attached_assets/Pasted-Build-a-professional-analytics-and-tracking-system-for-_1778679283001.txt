@@ -1,0 +1,124 @@
+Build a professional analytics and tracking system for Gozy Travel.
+
+GOAL:
+Create a startup-grade analytics engine with real admin dashboard insights.
+
+==================================================
+TRACK THESE EVENTS
+==================================================
+
+1. PAGE VIEWS
+- route visited
+- locale
+- timestamp
+- referrer
+
+2. DESTINATION VIEWS
+- destination slug
+- user locale
+- visit count
+
+3. HOTEL VIEWS
+- hotel id
+- destination
+- locale
+
+4. SEARCH ACTIVITY
+Track:
+- origin
+- destination
+- travel dates
+- passenger counts
+- locale
+
+5. DEVICE ANALYTICS
+Track:
+- mobile
+- tablet
+- desktop
+
+6. LOCALE ANALYTICS
+Track:
+- Arabic users
+- English users
+
+==================================================
+ADMIN DASHBOARD FEATURES
+==================================================
+
+Create analytics dashboard widgets:
+
+- Total visitors
+- Daily visitors
+- Weekly visitors
+- Monthly visitors
+- Most viewed destinations
+- Most searched routes
+- Most popular hotels
+- Device breakdown
+- Locale breakdown
+- Traffic growth
+
+==================================================
+VISUALIZATION
+==================================================
+
+Add:
+- charts
+- graphs
+- analytics cards
+- activity feeds
+
+Use:
+- modern SaaS dashboard design
+- responsive layout
+- clean premium UI
+
+==================================================
+DATABASE
+==================================================
+
+Store analytics in scalable database architecture.
+
+Create:
+- analytics tables
+- tracking models
+- aggregation utilities
+
+==================================================
+PERFORMANCE
+==================================================
+
+Requirements:
+- lightweight tracking
+- efficient writes
+- caching support
+- minimal performance impact
+
+==================================================
+SECURITY & PRIVACY
+==================================================
+
+- hash IP addresses
+- avoid storing sensitive personal data
+- GDPR-friendly architecture
+- safe analytics collection
+
+==================================================
+FUTURE READINESS
+==================================================
+
+Prepare architecture for:
+- Google Analytics integration
+- custom reporting
+- conversion tracking
+- affiliate tracking
+- revenue analytics
+- marketing attribution
+
+==================================================
+IMPORTANT
+==================================================
+
+Do NOT create fake analytics.
+Build real tracking architecture ready for production.

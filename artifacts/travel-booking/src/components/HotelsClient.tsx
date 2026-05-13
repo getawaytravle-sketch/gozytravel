@@ -1,12 +1,13 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useSearchHotels, getSearchHotelsQueryKey } from '@workspace/api-client-react';
 import { FilterSidebar } from '@/components/FilterSidebar';
 import { HotelCard } from '@/components/HotelCard';
 import { LoadingSkeleton } from '@/components/LoadingSkeleton';
 import { motion } from 'framer-motion';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 
 export function HotelsClient() {
   const searchParams = useSearchParams();
@@ -26,6 +27,24 @@ export function HotelsClient() {
       queryKey: getSearchHotelsQueryKey(params),
     }
   });
+
+  const locale = useLocale();
+
+  // Track hotel search results view — fires once per destination search
+  useEffect(() => {
+    if (!hotels || hotels.length === 0 || !params.destination) return;
+    const firstHotel = hotels[0] as { id?: string | number };
+    void fetch('/api/analytics/hotel', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        hotelId: String(firstHotel?.id ?? 'search'),
+        destination: params.destination,
+        locale,
+      }),
+      keepalive: true,
+    }).catch(() => undefined);
+  }, [hotels?.length, params.destination, locale]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const title = params.destination
     ? t('inDest', { destination: params.destination })

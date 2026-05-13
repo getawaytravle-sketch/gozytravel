@@ -24,10 +24,14 @@ interface Subscriber { email: string; subscribedAt: string; locale: string; }
 interface ContactMessage { id: string; firstName: string; lastName: string; email: string; subject: string; message: string; createdAt: string; }
 interface Analytics {
   today: number; week: number; month: number; total: number;
+  growth: number;
   dailyVisitors: { date: string; count: number }[];
   topPages: { path: string; count: number }[];
   locales: { locale: string; count: number }[];
   devices: { device: string; count: number }[];
+  topDestinations: { slug: string; count: number }[];
+  topHotels: { hotelId: string; count: number }[];
+  topSearchRoutes: { route: string; count: number }[];
 }
 interface Destination { id: string; name: string; slug: string; country: string; flightPrice: number; currency: string; }
 interface HotelItem { id: string; name: string; city: string; country: string; stars: number; rating: number; price: number; }
@@ -434,7 +438,7 @@ export default function DashboardPage() {
               <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
                 <StatCard icon={TrendingUp} label="Today" value={analytics?.today ?? 0} color="bg-blue-600" sub="Page views" />
                 <StatCard icon={BarChart2} label="This Week" value={analytics?.week ?? 0} color="bg-indigo-600" sub="Last 7 days" />
-                <StatCard icon={TrendingUp} label="This Month" value={analytics?.month ?? 0} color="bg-purple-600" sub="Last 30 days" />
+                <StatCard icon={TrendingUp} label="This Month" value={analytics?.month ?? 0} color="bg-purple-600" sub={analytics?.growth !== undefined ? `${analytics.growth >= 0 ? '+' : ''}${analytics.growth}% vs prev month` : 'Last 30 days'} />
                 <StatCard icon={Globe} label="All Time" value={analytics?.total ?? 0} color="bg-slate-600" sub="Total page views" />
               </div>
 
@@ -529,6 +533,111 @@ export default function DashboardPage() {
                   )}
                 </div>
               </div>
+            {/* ── Top Destinations & Search Routes ── */}
+            <div className="grid lg:grid-cols-2 gap-5">
+              {/* Top Destinations */}
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-blue-500" />Top Destinations
+                  </h3>
+                  <span className="text-xs text-slate-400">Last 30 days</span>
+                </div>
+                {(analytics?.topDestinations?.length ?? 0) === 0 ? (
+                  <SectionEmpty icon={MapPin} text="No destination views yet — will fill as users browse" />
+                ) : (
+                  <div className="space-y-3">
+                    {analytics!.topDestinations.map((d, i) => {
+                      const max = analytics!.topDestinations[0]?.count ?? 1;
+                      const pct = Math.round((d.count / max) * 100);
+                      return (
+                        <div key={d.slug} className="flex items-center gap-3">
+                          <span className="w-5 text-xs font-bold text-slate-400 shrink-0 text-right">{i + 1}</span>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-sm font-medium text-slate-800 capitalize truncate">{d.slug.replace(/-/g, ' ')}</span>
+                              <span className="text-xs font-semibold text-slate-600 ml-2 shrink-0 tabular-nums">{d.count}</span>
+                            </div>
+                            <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                              <div className="h-full bg-blue-500 rounded-full" style={{ width: `${pct}%` }} />
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              {/* Top Search Routes */}
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-2">
+                    <Plane className="w-4 h-4 text-orange-500" />Top Search Routes
+                  </h3>
+                  <span className="text-xs text-slate-400">Last 30 days</span>
+                </div>
+                {(analytics?.topSearchRoutes?.length ?? 0) === 0 ? (
+                  <SectionEmpty icon={Plane} text="No searches tracked yet — will fill as users search" />
+                ) : (
+                  <div className="space-y-3">
+                    {analytics!.topSearchRoutes.map((r, i) => {
+                      const max = analytics!.topSearchRoutes[0]?.count ?? 1;
+                      const pct = Math.round((r.count / max) * 100);
+                      return (
+                        <div key={r.route} className="flex items-center gap-3">
+                          <span className="w-5 text-xs font-bold text-slate-400 shrink-0 text-right">{i + 1}</span>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-sm font-medium text-slate-800 truncate font-mono text-xs">{r.route}</span>
+                              <span className="text-xs font-semibold text-slate-600 ml-2 shrink-0 tabular-nums">{r.count}</span>
+                            </div>
+                            <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                              <div className="h-full bg-orange-400 rounded-full" style={{ width: `${pct}%` }} />
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* ── Hotel Search Activity ── */}
+            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-2">
+                  <Hotel className="w-4 h-4 text-emerald-500" />Hotel Search Activity
+                </h3>
+                <span className="text-xs text-slate-400">Last 30 days · by hotel ID</span>
+              </div>
+              {(analytics?.topHotels?.length ?? 0) === 0 ? (
+                <SectionEmpty icon={Hotel} text="No hotel searches tracked yet — will fill as users browse hotels" />
+              ) : (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  {analytics!.topHotels.slice(0, 8).map((h, i) => {
+                    const max = analytics!.topHotels[0]?.count ?? 1;
+                    const pct = Math.round((h.count / max) * 100);
+                    return (
+                      <div key={h.hotelId} className="flex items-center gap-3">
+                        <span className="w-5 text-xs font-bold text-slate-400 shrink-0 text-right">{i + 1}</span>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-xs font-medium text-slate-800 truncate">{h.hotelId}</span>
+                            <span className="text-xs font-semibold text-slate-600 ml-1 shrink-0 tabular-nums">{h.count}</span>
+                          </div>
+                          <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div className="h-full bg-emerald-400 rounded-full" style={{ width: `${pct}%` }} />
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
             </>
           )}
 
@@ -841,21 +950,31 @@ export default function DashboardPage() {
 
               {/* Data storage */}
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-                <h3 className="font-semibold text-slate-900 text-sm mb-4">Data Storage</h3>
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold text-slate-900 text-sm">Data Storage</h3>
+                  <span className="text-xs font-semibold bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />PostgreSQL
+                  </span>
+                </div>
                 <div className="space-y-2 text-sm">
                   {[
-                    { label: 'Newsletter subscribers', value: stats?.subscribers ?? 0, file: 'subscribers.json' },
-                    { label: 'Contact messages', value: stats?.messages ?? 0, file: 'messages.json' },
-                    { label: 'Analytics events', value: stats?.visitorsTotal ?? 0, file: 'analytics.json' },
-                    { label: 'Approved reviews', value: stats?.reviews ?? 0, file: 'reviews.json' },
-                    { label: 'Pending reviews', value: stats?.pendingReviews ?? 0, file: 'reviews.json' },
-                  ].map(({ label, value, file }) => (
+                    { label: 'Newsletter subscribers', value: stats?.subscribers ?? 0, table: 'newsletter_subscribers' },
+                    { label: 'Contact messages', value: stats?.messages ?? 0, table: 'contact_messages' },
+                    { label: 'Page view events', value: stats?.visitorsTotal ?? 0, table: 'analytics_events' },
+                    { label: 'Destination views', value: analytics?.topDestinations?.reduce((s, d) => s + d.count, 0) ?? '—', table: 'destination_views' },
+                    { label: 'Hotel search views', value: analytics?.topHotels?.reduce((s, h) => s + h.count, 0) ?? '—', table: 'hotel_views' },
+                    { label: 'Search events', value: analytics?.topSearchRoutes?.reduce((s, r) => s + r.count, 0) ?? '—', table: 'searches' },
+                    { label: 'Approved reviews', value: stats?.reviews ?? 0, table: 'reviews' },
+                    { label: 'Pending reviews', value: stats?.pendingReviews ?? 0, table: 'reviews' },
+                  ].map(({ label, value, table }) => (
                     <div key={label} className="flex items-center justify-between py-2.5 border-b border-slate-50 last:border-0">
                       <div>
                         <p className="font-medium text-slate-900">{label}</p>
-                        <p className="text-xs text-slate-400 font-mono mt-0.5">{file}</p>
+                        <p className="text-xs text-slate-400 font-mono mt-0.5">{table}</p>
                       </div>
-                      <span className="text-xs font-semibold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full">{value.toLocaleString()} records</span>
+                      <span className="text-xs font-semibold bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full tabular-nums">
+                        {typeof value === 'number' ? value.toLocaleString() : value} records
+                      </span>
                     </div>
                   ))}
                 </div>

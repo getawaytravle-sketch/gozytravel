@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Plane, Building2, CalendarIcon, Users, MapPin, Search, ChevronDown, X, Plus } from 'lucide-react';
 import { SearchFlightsCabin } from '@workspace/api-client-react';
-import { useTranslations } from 'next-intl';
+import { useTranslations, useLocale } from 'next-intl';
 import { AnimatePresence, motion } from 'framer-motion';
 
 type TripType = 'one_way' | 'round_trip' | 'multi_city';
@@ -128,10 +128,13 @@ export function SearchBox() {
   };
   const addLeg = () => setLegs(prev => prev.length < 6 ? [...prev, { from: '', to: '', date: '' }] : prev);
   const removeLeg = (i: number) => setLegs(prev => prev.length > 2 ? prev.filter((_, idx) => idx !== i) : prev);
+  const locale = useLocale();
 
   const handleFlightSearch = (e: React.FormEvent) => {
     e.preventDefault();
     const params = new URLSearchParams();
+    const searchOrigin      = tripType === 'multi_city' ? (legs[0]?.from ?? '') : fOrigin;
+    const searchDestination = tripType === 'multi_city' ? (legs[legs.length - 1]?.to ?? '') : fDestination;
     if (tripType === 'multi_city') {
       if (legs[0].from) params.append('origin', legs[0].from);
       if (legs[legs.length - 1].to) params.append('destination', legs[legs.length - 1].to);
@@ -145,6 +148,20 @@ export function SearchBox() {
     params.append('passengers', String(fAdults + fChildren + fInfants));
     params.append('cabin', fCabin);
     params.append('tripType', tripType);
+    void fetch('/api/analytics/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'flight',
+        origin: searchOrigin || undefined,
+        destination: searchDestination || undefined,
+        departureDate: fDepart || undefined,
+        returnDate: tripType === 'round_trip' ? fReturn || undefined : undefined,
+        passengers: fAdults + fChildren + fInfants,
+        locale,
+      }),
+      keepalive: true,
+    }).catch(() => undefined);
     router.push(`/flights?${params.toString()}`);
   };
 
@@ -155,6 +172,16 @@ export function SearchBox() {
     if (hCheckin) params.append('checkin', hCheckin);
     if (hCheckout) params.append('checkout', hCheckout);
     params.append('guests', hGuests);
+    void fetch('/api/analytics/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'hotel',
+        destination: hDestination || undefined,
+        locale,
+      }),
+      keepalive: true,
+    }).catch(() => undefined);
     router.push(`/hotels?${params.toString()}`);
   };
 

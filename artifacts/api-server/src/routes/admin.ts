@@ -11,8 +11,11 @@ import {
   contactMessagesTable,
   analyticsEventsTable,
   reviewsTable,
+  destinationViewsTable,
+  hotelViewsTable,
+  searchesTable,
 } from "@workspace/db";
-import { count, eq, desc, gte, sql, and } from "drizzle-orm";
+import { count, eq, desc, gte, lt, sql, and, isNotNull } from "drizzle-orm";
 
 const router: IRouter = Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -223,19 +226,29 @@ router.get("/admin/stats", requireAdmin, async (_req: Request, res: Response): P
 // ── GET /api/admin/analytics ──────────────────────────────────────────────────
 router.get("/admin/analytics", requireAdmin, async (_req: Request, res: Response): Promise<void> => {
   try {
-    const now        = new Date();
-    const todayStart = new Date(now); todayStart.setHours(0, 0, 0, 0);
-    const weekAgo    = new Date(now.getTime() - 7  * 86_400_000);
-    const monthAgo   = new Date(now.getTime() - 30 * 86_400_000);
+    const now          = new Date();
+    const todayStart   = new Date(now); todayStart.setHours(0, 0, 0, 0);
+    const weekAgo      = new Date(now.getTime() - 7  * 86_400_000);
+    const monthAgo     = new Date(now.getTime() - 30 * 86_400_000);
+    const sixtyDaysAgo = new Date(now.getTime() - 60 * 86_400_000);
 
     const [
-      [totalResult], [todayResult], [weekResult], [monthResult],
+      [totalResult], [todayResult], [weekResult], [monthResult], [prevMonthResult],
       dailyRows, topPages, locales, devices,
+      topDestinations, topHotels, topSearchRoutes,
     ] = await Promise.all([
       db.select({ count: count() }).from(analyticsEventsTable),
       db.select({ count: count() }).from(analyticsEventsTable).where(gte(analyticsEventsTable.occurredAt, todayStart)),
       db.select({ count: count() }).from(analyticsEventsTable).where(gte(analyticsEventsTable.occurredAt, weekAgo)),
       db.select({ count: count() }).from(analyticsEventsTable).where(gte(analyticsEventsTable.occurredAt, monthAgo)),
+
+      // Previous 30-day window — used to compute growth %
+      db.select({ count: count() })
+        .from(analyticsEventsTable)
+        .where(and(
+          gte(analyticsEventsTable.occurredAt, sixtyDaysAgo),
+          lt(analyticsEventsTable.occurredAt, monthAgo),
+        )),
 
       // Daily visitors — last 30 days
       db.select({
@@ -274,17 +287,65 @@ router.get("/admin/analytics", requireAdmin, async (_req: Request, res: Response
         .from(analyticsEventsTable)
         .groupBy(analyticsEventsTable.device)
         .orderBy(desc(sql`COUNT(*)`)),
+
+      // Top destination views — last 30 days
+      db.select({
+        slug:  destinationViewsTable.slug,
+        count: sql<number>`COUNT(*)::int`,
+      })
+        .from(destinationViewsTable)
+        .where(gte(destinationViewsTable.occurredAt, monthAgo))
+        .groupBy(destinationViewsTable.slug)
+        .orderBy(desc(sql`COUNT(*)`))
+        .limit(8),
+
+      // Top hotel searches — last 30 days
+      db.select({
+        hotelId: hotelViewsTable.hotelId,
+        count:   sql<number>`COUNT(*)::int`,
+      })
+        .from(hotelViewsTable)
+        .where(gte(hotelViewsTable.occurredAt, monthAgo))
+        .groupBy(hotelViewsTable.hotelId)
+        .orderBy(desc(sql`COUNT(*)`))
+        .limit(8),
+
+      // Top flight search routes — last 30 days
+      db.select({
+        route: sql<string>`${searchesTable.origin} || ' → ' || ${searchesTable.destination}`,
+        count: sql<number>`COUNT(*)::int`,
+      })
+        .from(searchesTable)
+        .where(and(
+          gte(searchesTable.createdAt, monthAgo),
+          eq(searchesTable.type, 'flight'),
+          isNotNull(searchesTable.origin),
+        ))
+        .groupBy(searchesTable.origin, searchesTable.destination)
+        .orderBy(desc(sql`COUNT(*)`))
+        .limit(8),
     ]);
 
+    // Growth: % change vs previous 30-day window
+    const currMonth  = monthResult?.count     ?? 0;
+    const prevMonth  = prevMonthResult?.count ?? 0;
+    const growth     = prevMonth === 0
+      ? (currMonth > 0 ? 100 : 0)
+      : Math.round(((currMonth - prevMonth) / prevMonth) * 100);
+
     res.json({
-      today:         todayResult?.count  ?? 0,
-      week:          weekResult?.count   ?? 0,
-      month:         monthResult?.count  ?? 0,
-      total:         totalResult?.count  ?? 0,
-      dailyVisitors: dailyRows,
+      today:            todayResult?.count  ?? 0,
+      week:             weekResult?.count   ?? 0,
+      month:            currMonth,
+      total:            totalResult?.count  ?? 0,
+      growth,
+      dailyVisitors:    dailyRows,
       topPages,
       locales,
       devices,
+      topDestinations,
+      topHotels,
+      topSearchRoutes,
     });
   } catch (err) {
     logger.error({ err }, "admin/analytics: DB query failed");
