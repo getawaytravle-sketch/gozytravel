@@ -1,0 +1,108 @@
+Implement a production-grade persistent rate limiter for Gozy Travel.
+
+Current issue:
+The existing rate limiter uses in-memory storage and resets on server restart.
+
+GOAL:
+Create a secure persistent rate limiting system suitable for a real production travel platform.
+
+==================================================
+PROTECT THESE ROUTES
+==================================================
+
+- /admin/login
+- /api/*
+- contact form
+- newsletter form
+- authentication routes
+- search APIs
+
+==================================================
+REQUIREMENTS
+==================================================
+
+- Persist rate limiting state
+- Survive server restarts
+- Prevent brute-force attacks
+- Prevent spam
+- Prevent API abuse
+- Prevent automated attacks
+
+==================================================
+ARCHITECTURE
+==================================================
+
+Use Redis-compatible architecture.
+
+Recommended stack:
+- express-rate-limit
+- rate-limit-redis
+- ioredis
+
+IMPORTANT:
+Even if Redis is not fully configured yet, prepare the architecture properly for future production deployment.
+
+==================================================
+RATE LIMIT RULES
+==================================================
+
+Admin login:
+- max 5 attempts
+- 15 minute window
+
+API routes:
+- reasonable request throttling
+
+Forms:
+- spam protection
+- IP-based limits
+
+==================================================
+SECURITY FEATURES
+==================================================
+
+- IP-based tracking
+- session-aware protection
+- secure retry headers
+- proper HTTP 429 responses
+- suspicious activity logging
+
+==================================================
+NEXT.JS + EXPRESS
+==================================================
+
+Ensure compatibility with:
+- Next.js App Router
+- Express backend
+- Replit deployment
+- future Vercel deployment
+
+==================================================
+ERROR HANDLING
+==================================================
+
+Create professional JSON responses for blocked requests.
+
+Example:
+{
+  "success": false,
+  "message": "Too many requests. Please try again later."
+}
+
+==================================================
+BONUS
+==================================================
+
+Add:
+- environment-based configuration
+- reusable limiter utilities
+- middleware abstraction
+- production-ready architecture
+- future scalability support
+
+==================================================
+IMPORTANT
+==================================================
+
+Do NOT use in-memory rate limiting anymore.
+Refactor the project into a persistent scalable solution.
