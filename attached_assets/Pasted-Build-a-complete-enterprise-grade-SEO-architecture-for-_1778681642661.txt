@@ -1,0 +1,102 @@
+Build a complete enterprise-grade SEO architecture for Gozy Travel.
+
+GOAL:
+Transform the platform into a fully SEO-optimized multilingual travel website.
+
+==================================================
+CREATE DYNAMIC SEO SYSTEM
+==================================================
+
+Support:
+- Arabic SEO
+- English SEO
+- localized metadata
+- dynamic SEO pages
+
+==================================================
+IMPLEMENT
+==================================================
+
+1. Dynamic Metadata
+- titles
+- descriptions
+- keywords
+- Open Graph
+- Twitter cards
+
+2. Dynamic Destination SEO Pages
+Examples:
+- /ar/destinations/dubai
+- /en/destinations/london
+
+3. Dynamic Hotel SEO Pages
+Examples:
+- /ar/hotels/burj-al-arab
+- /en/hotels/ritz-london
+
+4. Canonical URLs
+
+5. hreflang support
+
+6. Dynamic sitemap generation
+
+7. robots.txt
+
+8. Structured data (JSON-LD)
+
+==================================================
+SEO CONTENT
+==================================================
+
+Generate scalable SEO-ready content structure for:
+- destinations
+- hotels
+- seasonal travel
+- trending destinations
+
+==================================================
+MULTILINGUAL SEO
+==================================================
+
+Requirements:
+- proper RTL support
+- Arabic metadata
+- English metadata
+- locale-aware SEO
+
+==================================================
+PERFORMANCE SEO
+==================================================
+
+Optimize:
+- Core Web Vitals
+- image optimization
+- lazy loading
+- route performance
+- metadata generation
+
+==================================================
+GOOGLE INDEXING READINESS
+==================================================
+
+Prepare:
+- crawlable routes
+- SEO-friendly slugs
+- static optimization where possible
+- ISR support
+
+==================================================
+FUTURE READY
+==================================================
+
+Prepare architecture for:
+- travel blogs
+- AI-generated travel guides
+- affiliate landing pages
+- content scaling
+
+==================================================
+IMPORTANT
+==================================================
+
+Build the SEO system like a real modern travel startup platform.
