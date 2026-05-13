@@ -1,0 +1,118 @@
+Create fully professional legal and compliance pages for Gozy Travel according to Saudi Arabia regulations and modern travel platform best practices.
+
+IMPORTANT:
+Gozy Travel is ONLY an intermediary travel platform and NOT the direct seller/provider of flights, hotels, or travel services.
+
+The legal pages must clearly state:
+- Gozy Travel acts only as an intermediary platform
+- bookings/services are fulfilled by third-party providers
+- prices and availability may change
+- users are responsible for reviewing provider policies
+
+==================================================
+CREATE THESE PAGES
+==================================================
+
+1. Help Center
+2. Privacy Policy
+3. Terms & Conditions
+4. Disclaimer / Legal Notice
+
+==================================================
+COMPLIANCE REQUIREMENTS
+==================================================
+
+Ensure compatibility with:
+- Saudi E-Commerce Law
+- Saudi PDPL privacy principles
+- international travel platform standards
+
+==================================================
+PRIVACY POLICY
+==================================================
+
+Include:
+- data collection explanation
+- cookies usage
+- analytics usage
+- affiliate tracking disclosure
+- user rights
+- contact method for privacy requests
+- data protection statement
+
+IMPORTANT:
+State that analytics and affiliate systems may collect non-sensitive usage data.
+
+==================================================
+TERMS & CONDITIONS
+==================================================
+
+Include:
+- intermediary platform disclaimer
+- third-party booking disclaimer
+- limitation of liability
+- user responsibilities
+- prohibited activities
+- intellectual property
+- governing law:
+  Kingdom of Saudi Arabia
+
+Add:
+- Arabic version
+- English version
+
+==================================================
+DISCLAIMER PAGE
+==================================================
+
+Clearly state:
+- Gozy Travel does not own airlines or hotels
+- pricing and availability are managed by third parties
+- Gozy Travel is not responsible for provider operational changes
+- users must review provider policies before booking
+
+==================================================
+HELP CENTER
+==================================================
+
+Create sections:
+- booking help
+- cancellations
+- refunds
+- affiliate booking support
+- contact support
+- FAQ
+
+==================================================
+MULTILINGUAL
+==================================================
+
+All pages must support:
+- Arabic RTL
+- English LTR
+
+==================================================
+UI REQUIREMENTS
+==================================================
+
+Use:
+- premium modern design
+- responsive layouts
+- readable typography
+- clean spacing
+- startup-grade UI
+
+==================================================
+SEO
+==================================================
+
+Add:
+- localized metadata
+- SEO-friendly structure
+- crawlable legal pages
+
+==================================================
+IMPORTANT
+==================================================
+
+Make the legal pages look like a real international travel startup platform operating professionally in Saudi Arabia.
