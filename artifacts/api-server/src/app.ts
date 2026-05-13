@@ -36,7 +36,7 @@ app.use(
 
 app.use(
   cors({
-    origin: true,
+    origin: ["http://localhost:3000", "https://gozy.travel"],
     credentials: true,
   }),
 );
