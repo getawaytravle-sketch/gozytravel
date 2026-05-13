@@ -8,6 +8,7 @@ import {
   MessageSquare, Bell, BarChart2, Settings, Globe, ExternalLink,
   Monitor, Smartphone, Tablet, Menu, X, Star, CheckCircle, XCircle,
   ShieldCheck, Clock, Download, ShieldAlert, AlertTriangle, Activity,
+  Users, DollarSign, UserX, UserCheck, Link2, Search,
 } from 'lucide-react';
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
@@ -47,7 +48,21 @@ interface SecurityData {
   suspiciousIps: { ip: string; count: number; lastTs: string }[];
 }
 
-type Tab = 'overview' | 'analytics' | 'subscribers' | 'messages' | 'reviews' | 'destinations' | 'hotels' | 'security' | 'settings';
+type Tab = 'overview' | 'analytics' | 'subscribers' | 'messages' | 'reviews' | 'destinations' | 'hotels' | 'security' | 'users' | 'affiliate' | 'settings';
+
+interface AdminUser {
+  id: number; name: string; email: string; role: string;
+  locale: string; emailVerified: boolean; disabled: boolean;
+  lastLogin: string | null; createdAt: string;
+}
+interface AffiliateAnalytics {
+  stats: {
+    totalClicks: number; clicksToday: number; clicksThisMonth: number;
+    estimatedRevenue: number; monthlyRevenue: number; conversionRate: string;
+  };
+  byType: { type: string; count: number }[];
+  topEntities: { entityId: string | null; type: string; count: number }[];
+}
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 function fmt(iso: string) {
@@ -130,7 +145,13 @@ export default function DashboardPage() {
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [hotels, setHotels] = useState<HotelItem[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [security, setSecurity] = useState<SecurityData | null>(null);
+  const [security, setSecurity]         = useState<SecurityData | null>(null);
+  const [adminUsers, setAdminUsers]     = useState<AdminUser[]>([]);
+  const [usersTotal, setUsersTotal]     = useState(0);
+  const [affiliate, setAffiliate]       = useState<AffiliateAnalytics | null>(null);
+  const [userSearch, setUserSearch]     = useState('');
+  const [userRoleFilter, setUserRoleFilter] = useState('');
+  const [updatingUser, setUpdatingUser] = useState<number | null>(null);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>('overview');
@@ -164,7 +185,7 @@ export default function DashboardPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [s, subs, msgs, ana, dests, htls, revs, sec] = await Promise.all([
+      const [s, subs, msgs, ana, dests, htls, revs, sec, usersResp, aff] = await Promise.all([
         apiFetch<Stats>('/api/admin/stats'),
         apiFetch<Subscriber[]>('/api/admin/subscribers'),
         apiFetch<ContactMessage[]>('/api/admin/messages'),
@@ -173,10 +194,14 @@ export default function DashboardPage() {
         fetch('/api/hotels/trending', { credentials: 'include' }).then(r => r.json()) as Promise<HotelItem[]>,
         apiFetch<Review[]>('/api/admin/reviews'),
         apiFetch<SecurityData>('/api/admin/security'),
+        apiFetch<{ users: AdminUser[]; total: number }>('/api/admin/users?limit=200'),
+        apiFetch<AffiliateAnalytics>('/api/admin/affiliate'),
       ]);
       setStats(s); setSubscribers(subs); setMessages(msgs);
       setAnalytics(ana); setDestinations(dests); setHotels(htls);
       setReviews(revs); setSecurity(sec);
+      setAdminUsers(usersResp.users); setUsersTotal(usersResp.total);
+      setAffiliate(aff);
     } catch (err) {
       if ((err as { status?: number }).status === 401) {
         void logout();
@@ -239,7 +264,9 @@ export default function DashboardPage() {
     { id: 'destinations',  label: 'Destinations',  icon: MapPin,        badge: stats?.destinations },
     { id: 'hotels',        label: 'Hotels',        icon: Hotel,         badge: stats?.hotels },
     { id: 'security',      label: 'Security',      icon: ShieldAlert,   badge: security?.stats.suspiciousIps },
-    { id: 'settings',      label: 'Settings',      icon: Settings },
+    { id: 'users',         label: 'Users',          icon: Users,         badge: usersTotal },
+    { id: 'affiliate',     label: 'Affiliate',      icon: DollarSign },
+    { id: 'settings',      label: 'Settings',       icon: Settings },
   ];
 
   function NavList() {
@@ -272,8 +299,36 @@ export default function DashboardPage() {
     overview: 'Dashboard Overview', analytics: 'Visitor Analytics',
     subscribers: 'Newsletter Subscribers', messages: 'Contact Messages',
     reviews: 'User Reviews', destinations: 'Destinations', hotels: 'Hotels',
-    security: 'Security Center', settings: 'Settings',
+    security: 'Security Center', users: 'User Management', affiliate: 'Affiliate Analytics',
+    settings: 'Settings',
   };
+
+  async function changeUserRole(id: number, role: string) {
+    setUpdatingUser(id);
+    try {
+      await apiFetch(`/api/admin/users/${id}/role`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ role }),
+      });
+      setAdminUsers(prev => prev.map(u => u.id === id ? { ...u, role } : u));
+    } catch { /* ignore */ } finally { setUpdatingUser(null); }
+  }
+
+  async function toggleDisableUser(id: number, disabled: boolean) {
+    setUpdatingUser(id);
+    try {
+      await apiFetch(`/api/admin/users/${id}/disable`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ disabled }),
+      });
+      setAdminUsers(prev => prev.map(u => u.id === id ? { ...u, disabled } : u));
+    } catch { /* ignore */ } finally { setUpdatingUser(null); }
+  }
+
+  const filteredUsers = adminUsers.filter(u =>
+    (!userRoleFilter || u.role === userRoleFilter) &&
+    (!userSearch || u.name.toLowerCase().includes(userSearch.toLowerCase()) || u.email.toLowerCase().includes(userSearch.toLowerCase()))
+  );
 
   const filteredReviews = reviewFilter === 'all' ? reviews : reviews.filter(r => r.status === reviewFilter);
 
@@ -1066,6 +1121,184 @@ export default function DashboardPage() {
                       <p className="text-[11px] text-emerald-600 font-medium mt-1">{store} · sliding window</p>
                     </div>
                   ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ── USERS ── */}
+          {tab === 'users' && (
+            <div className="space-y-5">
+              {/* Stat row */}
+              <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+                <StatCard icon={Users}     label="Total Users"    value={usersTotal}                                                            color="bg-blue-600"   sub="Registered accounts" />
+                <StatCard icon={CheckCircle} label="Verified"    value={adminUsers.filter(u => u.emailVerified).length}                         color="bg-emerald-600" sub="Email confirmed" />
+                <StatCard icon={UserX}     label="Disabled"       value={adminUsers.filter(u => u.disabled).length}                             color="bg-red-600"    sub="Locked accounts" />
+                <StatCard icon={UserCheck} label="Admins"         value={adminUsers.filter(u => ['admin','super_admin','moderator'].includes(u.role)).length} color="bg-purple-600" sub="Staff accounts" />
+              </div>
+
+              {/* Filters */}
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center gap-3">
+                  <h3 className="font-semibold text-slate-900 text-sm flex-1">All Users</h3>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
+                    <input
+                      value={userSearch}
+                      onChange={e => setUserSearch(e.target.value)}
+                      placeholder="Search name or email…"
+                      className="pl-8 pr-3 py-2 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/30 w-48"
+                    />
+                  </div>
+                  <select
+                    value={userRoleFilter}
+                    onChange={e => setUserRoleFilter(e.target.value)}
+                    className="text-xs border border-slate-200 rounded-lg px-3 py-2 focus:outline-none bg-white">
+                    <option value="">All roles</option>
+                    {['customer','moderator','admin','super_admin'].map(r => (
+                      <option key={r} value={r}>{r.replace('_', ' ')}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="bg-slate-50 border-b border-slate-100">
+                        {['User', 'Role', 'Status', 'Joined', 'Last Login', 'Actions'].map(h => (
+                          <th key={h} className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">{h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-50">
+                      {filteredUsers.length === 0 ? (
+                        <tr><td colSpan={6} className="px-5 py-10 text-center text-sm text-slate-400">No users found</td></tr>
+                      ) : filteredUsers.map(u => (
+                        <tr key={u.id} className={`hover:bg-slate-50 transition-colors ${u.disabled ? 'opacity-60' : ''}`}>
+                          <td className="px-5 py-3.5">
+                            <div className="flex items-center gap-2.5">
+                              <div className="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center text-xs font-bold shrink-0">
+                                {(u.name || u.email)[0]!.toUpperCase()}
+                              </div>
+                              <div className="min-w-0">
+                                <p className="font-semibold text-slate-900 text-xs truncate max-w-[140px]">{u.name || '(no name)'}</p>
+                                <p className="text-[11px] text-slate-400 truncate max-w-[140px]">{u.email}</p>
+                              </div>
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <select
+                              value={u.role}
+                              onChange={e => void changeUserRole(u.id, e.target.value)}
+                              disabled={updatingUser === u.id}
+                              className="text-xs border border-slate-200 rounded-lg px-2 py-1 bg-white focus:outline-none disabled:opacity-50">
+                              {['customer','moderator','admin','super_admin'].map(r => (
+                                <option key={r} value={r}>{r.replace('_', ' ')}</option>
+                              ))}
+                            </select>
+                          </td>
+                          <td className="px-5 py-3.5">
+                            <div className="flex flex-col gap-1">
+                              <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full ${u.emailVerified ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
+                                {u.emailVerified ? <CheckCircle className="w-2.5 h-2.5" /> : null}{u.emailVerified ? 'Verified' : 'Unverified'}
+                              </span>
+                              {u.disabled && <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600">Disabled</span>}
+                            </div>
+                          </td>
+                          <td className="px-5 py-3.5 text-xs text-slate-400">{fmtShort(u.createdAt)}</td>
+                          <td className="px-5 py-3.5 text-xs text-slate-400">{u.lastLogin ? fmtShort(u.lastLogin) : '—'}</td>
+                          <td className="px-5 py-3.5">
+                            <button
+                              onClick={() => void toggleDisableUser(u.id, !u.disabled)}
+                              disabled={updatingUser === u.id}
+                              className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors disabled:opacity-50 ${
+                                u.disabled
+                                  ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
+                                  : 'bg-red-50 text-red-600 hover:bg-red-100'
+                              }`}>
+                              {updatingUser === u.id ? '…' : u.disabled ? 'Enable' : 'Disable'}
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ── AFFILIATE ── */}
+          {tab === 'affiliate' && affiliate && (
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 xl:grid-cols-3 gap-4">
+                <StatCard icon={Link2}      label="Total Clicks"       value={affiliate.stats.totalClicks}                      color="bg-blue-600"   sub="All time" />
+                <StatCard icon={TrendingUp} label="Clicks Today"       value={affiliate.stats.clicksToday}                      color="bg-emerald-600" sub="Last 24 hours" />
+                <StatCard icon={Activity}   label="This Month"         value={affiliate.stats.clicksThisMonth}                  color="bg-purple-600" sub="Current period" />
+                <StatCard icon={DollarSign} label="Est. Revenue"       value={`$${affiliate.stats.estimatedRevenue}`}           color="bg-amber-600"  sub="Estimated commissions" />
+                <StatCard icon={DollarSign} label="Monthly Revenue"    value={`$${affiliate.stats.monthlyRevenue}`}             color="bg-orange-600" sub="This month estimate" />
+                <StatCard icon={CheckCircle} label="Conversion Rate"   value={affiliate.stats.conversionRate}                   color="bg-teal-600"   sub="Click-to-booking est." />
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                {/* Clicks by type */}
+                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                  <h3 className="font-semibold text-slate-900 text-sm mb-4">Clicks by Type</h3>
+                  <div className="space-y-3">
+                    {affiliate.byType.map(({ type, count }) => {
+                      const max = Math.max(...affiliate.byType.map(t => t.count), 1);
+                      return (
+                        <div key={type}>
+                          <div className="flex items-center justify-between mb-1">
+                            <span className="text-xs font-medium text-slate-600 capitalize">{type}</span>
+                            <span className="text-xs font-bold text-slate-900 tabular-nums">{count.toLocaleString()}</span>
+                          </div>
+                          <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                            <div className="h-full rounded-full bg-blue-500 transition-all duration-700"
+                              style={{ width: `${(count / max) * 100}%` }} />
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {affiliate.byType.length === 0 && (
+                      <p className="text-sm text-slate-400 text-center py-4">No clicks recorded yet</p>
+                    )}
+                  </div>
+                </div>
+
+                {/* Top entities */}
+                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                  <div className="px-5 py-4 border-b border-slate-100">
+                    <h3 className="font-semibold text-slate-900 text-sm">Top Performing Entities</h3>
+                  </div>
+                  <ul className="divide-y divide-slate-50">
+                    {affiliate.topEntities.length === 0 ? (
+                      <li className="px-5 py-10 text-center text-sm text-slate-400">No data yet</li>
+                    ) : affiliate.topEntities.slice(0, 8).map((e, i) => (
+                      <li key={i} className="flex items-center gap-3 px-5 py-3 hover:bg-slate-50 transition-colors">
+                        <span className="text-xs font-bold text-slate-400 tabular-nums w-4">{i + 1}</span>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-semibold text-slate-800 truncate">{e.entityId ?? '(unknown)'}</p>
+                          <p className="text-[10px] text-slate-400 capitalize">{e.type}</p>
+                        </div>
+                        <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full tabular-nums shrink-0">
+                          {e.count} clicks
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5">
+                <div className="flex items-start gap-3">
+                  <DollarSign className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <h4 className="text-sm font-bold text-amber-900 mb-1">Affiliate Integration</h4>
+                    <p className="text-xs text-amber-700 leading-relaxed">
+                      Ready for Travelpayouts integration. Each "Book Now" click is tracked via <code className="bg-amber-100 px-1 rounded">POST /api/affiliate/click</code>.
+                      Connect your Travelpayouts account to replace estimated rates with real commission data.
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>

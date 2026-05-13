@@ -14,6 +14,7 @@ import {
   destinationViewsTable,
   hotelViewsTable,
   searchesTable,
+  usersTable,
 } from "@workspace/db";
 import { count, eq, desc, gte, lt, sql, and, isNotNull } from "drizzle-orm";
 
@@ -492,4 +493,79 @@ router.get("/admin/subscribers/export", requireAdmin, async (req: Request, res: 
   }
 });
 
+// ── GET /api/admin/users ──────────────────────────────────────────────────────
+router.get("/admin/users", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { role, search, limit: lim = "100", offset: off = "0" } = req.query as Record<string, string>;
+    const rows = await db
+      .select({
+        id:            usersTable.id,
+        name:          usersTable.name,
+        email:         usersTable.email,
+        role:          usersTable.role,
+        locale:        usersTable.locale,
+        emailVerified: usersTable.emailVerified,
+        disabled:      usersTable.disabled,
+        lastLogin:     usersTable.lastLogin,
+        createdAt:     usersTable.createdAt,
+      })
+      .from(usersTable)
+      .where(
+        and(
+          role ? eq(usersTable.role, role) : undefined,
+          search
+            ? sql`(${usersTable.name} ilike ${"%" + search + "%"} or ${usersTable.email} ilike ${"%" + search + "%"})`
+            : undefined,
+        )
+      )
+      .orderBy(desc(usersTable.createdAt))
+      .limit(Number(lim))
+      .offset(Number(off));
+
+    const [totRow] = await db.select({ total: count() }).from(usersTable);
+    res.json({ users: rows, total: totRow?.total ?? 0 });
+  } catch (err) {
+    logger.error({ err }, "admin/users: query failed");
+    res.status(500).json({ error: "Failed to load users." });
+  }
+});
+
+// ── PATCH /api/admin/users/:id/role ───────────────────────────────────────────
+router.patch("/admin/users/:id/role", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const id = Number(req.params["id"]);
+  const { role } = req.body as { role?: string };
+  const VALID = ["customer", "moderator", "admin", "super_admin"];
+  if (!id || !role || !VALID.includes(role)) {
+    res.status(400).json({ error: "Invalid user ID or role." }); return;
+  }
+  try {
+    const [updated] = await db.update(usersTable).set({ role, updatedAt: new Date() }).where(eq(usersTable.id, id)).returning({ id: usersTable.id, role: usersTable.role });
+    if (!updated) { res.status(404).json({ error: "User not found." }); return; }
+    audit(req.session.email ?? "admin", `user_role_change:${id}→${role}`, req);
+    res.json(updated);
+  } catch (err) {
+    logger.error({ err }, "admin/users/:id/role: failed");
+    res.status(500).json({ error: "Failed to update role." });
+  }
+});
+
+// ── PATCH /api/admin/users/:id/disable ────────────────────────────────────────
+router.patch("/admin/users/:id/disable", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const id = Number(req.params["id"]);
+  const { disabled } = req.body as { disabled?: boolean };
+  if (!id || disabled === undefined) {
+    res.status(400).json({ error: "Invalid request." }); return;
+  }
+  try {
+    const [updated] = await db.update(usersTable).set({ disabled, updatedAt: new Date() }).where(eq(usersTable.id, id)).returning({ id: usersTable.id, disabled: usersTable.disabled });
+    if (!updated) { res.status(404).json({ error: "User not found." }); return; }
+    audit(req.session.email ?? "admin", `user_${disabled ? "disable" : "enable"}:${id}`, req);
+    res.json(updated);
+  } catch (err) {
+    logger.error({ err }, "admin/users/:id/disable: failed");
+    res.status(500).json({ error: "Failed to update user." });
+  }
+});
+
 export default router;
+

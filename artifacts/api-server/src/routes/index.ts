@@ -9,6 +9,9 @@ import contactRouter from "./contact";
 import adminRouter from "./admin";
 import analyticsRouter from "./analytics";
 import reviewsRouter from "./reviews";
+import authRouter from "./auth";
+import userRouter from "./user";
+import affiliateRouter from "./affiliate";
 
 const router: IRouter = Router();
 
@@ -22,5 +25,8 @@ router.use(contactRouter);
 router.use(adminRouter);
 router.use(analyticsRouter);
 router.use(reviewsRouter);
+router.use(authRouter);
+router.use(userRouter);
+router.use(affiliateRouter);
 
 export default router;

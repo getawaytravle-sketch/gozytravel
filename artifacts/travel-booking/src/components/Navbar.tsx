@@ -5,10 +5,24 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { LocaleSwitcher } from './LocaleSwitcher';
 import { CurrencySwitcher } from './CurrencySwitcher';
 import { Button } from '@/components/ui/button';
-import { Moon, Sun, Menu } from 'lucide-react';
+import { Moon, Sun, Menu, User, LogIn } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { GozyLogoLink, GozyLogo } from './GozyLogo';
+
+interface AuthUser { id: number; name: string; email: string; role: string; }
+
+function useAuth() {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [checked, setChecked] = useState(false);
+  useEffect(() => {
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then(r => r.ok ? r.json() as Promise<AuthUser> : null)
+      .then(u => { setUser(u); setChecked(true); })
+      .catch(() => setChecked(true));
+  }, []);
+  return { user, checked };
+}
 
 const SOCIAL_LINKS = [
   {
@@ -46,6 +60,7 @@ export function Navbar() {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const { user, checked } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -104,6 +119,27 @@ export function Navbar() {
             </Button>
           </div>
 
+          {/* Auth button — desktop */}
+          {checked && (
+            <div className="hidden sm:flex items-center">
+              {user ? (
+                <a href="/account"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-foreground/80 hover:text-primary hover:bg-primary/5 transition-colors">
+                  <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-[10px] font-bold shrink-0">
+                    {(user.name || user.email)[0]!.toUpperCase()}
+                  </div>
+                  <span className="max-w-[90px] truncate">{user.name || 'Account'}</span>
+                </a>
+              ) : (
+                <a href="/auth/login"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-foreground/80 hover:text-primary hover:bg-primary/5 transition-colors">
+                  <LogIn className="h-4 w-4" />
+                  Sign In
+                </a>
+              )}
+            </div>
+          )}
+
           <Sheet>
             <SheetTrigger asChild className="md:hidden">
               <Button variant="ghost" size="icon"><Menu className="h-5 w-5" /></Button>
@@ -138,6 +174,26 @@ export function Navbar() {
                   </a>
                 ))}
               </div>
+              {/* Auth button — mobile sheet */}
+              {checked && (
+                <div className="pt-2 border-t">
+                  {user ? (
+                    <a href="/account"
+                      className="flex items-center gap-2.5 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors">
+                      <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold shrink-0">
+                        {(user.name || user.email)[0]!.toUpperCase()}
+                      </div>
+                      <span>{user.name || 'My Account'}</span>
+                    </a>
+                  ) : (
+                    <a href="/auth/login"
+                      className="flex items-center gap-2 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors">
+                      <LogIn className="w-4 h-4" />
+                      Sign In / Create Account
+                    </a>
+                  )}
+                </div>
+              )}
             </SheetContent>
           </Sheet>
         </div>
