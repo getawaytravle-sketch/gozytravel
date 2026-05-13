@@ -5,7 +5,9 @@
     "hotels": "Oteller",
     "destinations": "Destinasyonlar",
     "about": "Hakkımızda",
-    "contact": "İletişim"
+    "contact": "İletişim",
+    "signIn": "Giriş Yap",
+    "myAccount": "Hesabım"
   },
   "hero": {
     "title": "Mükemmel Yolculuğunuzu Keşfedin",

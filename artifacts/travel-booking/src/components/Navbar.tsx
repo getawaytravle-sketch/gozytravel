@@ -134,7 +134,7 @@ export function Navbar() {
                 <a href="/auth/login"
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-foreground/80 hover:text-primary hover:bg-primary/5 transition-colors">
                   <LogIn className="h-4 w-4" />
-                  Sign In
+                  {t('signIn')}
                 </a>
               )}
             </div>
@@ -183,13 +183,13 @@ export function Navbar() {
                       <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold shrink-0">
                         {(user.name || user.email)[0]!.toUpperCase()}
                       </div>
-                      <span>{user.name || 'My Account'}</span>
+                      <span>{user.name || t('myAccount')}</span>
                     </a>
                   ) : (
                     <a href="/auth/login"
                       className="flex items-center gap-2 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors">
                       <LogIn className="w-4 h-4" />
-                      Sign In / Create Account
+                      {t('signIn')}
                     </a>
                   )}
                 </div>

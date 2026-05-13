@@ -5,7 +5,9 @@
     "hotels": "الفنادق",
     "destinations": "الوجهات",
     "about": "من نحن",
-    "contact": "تواصل معنا"
+    "contact": "تواصل معنا",
+    "signIn": "تسجيل الدخول",
+    "myAccount": "حسابي"
   },
   "hero": {
     "title": "اكتشف رحلتك المثالية",

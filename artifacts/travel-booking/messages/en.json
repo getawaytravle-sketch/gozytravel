@@ -5,7 +5,9 @@
     "hotels": "Hotels",
     "destinations": "Destinations",
     "about": "About",
-    "contact": "Contact"
+    "contact": "Contact",
+    "signIn": "Sign In",
+    "myAccount": "My Account"
   },
   "hero": {
     "title": "Find Your Perfect Journey",

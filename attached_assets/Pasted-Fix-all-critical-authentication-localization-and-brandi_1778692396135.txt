@@ -1,0 +1,172 @@
+Fix all critical authentication, localization, and branding issues across Gozy Travel.
+
+==================================================
+CRITICAL ISSUE #1
+ADMIN LOGIN DOES NOT WORK
+==================================================
+
+CURRENT PROBLEM:
+- entering valid admin credentials does not redirect to dashboard
+- login button submits but stays on login page
+- password changes throw errors
+
+==================================================
+FULL AUTH DEBUG REQUIRED
+==================================================
+
+Investigate and fix completely:
+
+1. Admin login API
+2. Session creation
+3. Cookie handling
+4. JWT/session verification
+5. Middleware authentication
+6. Password hashing comparison
+7. Environment variable loading
+8. Redirect logic after login
+9. Auth state persistence
+10. Password update flow
+
+==================================================
+EXPECTED RESULT
+==================================================
+
+After successful login:
+- automatically redirect to /admin/dashboard
+- admin session persists securely
+- middleware recognizes authenticated admin
+- admin pages load correctly
+
+==================================================
+PASSWORD CHANGE FIX
+==================================================
+
+CURRENT ISSUE:
+Changing password causes error.
+
+Fix:
+- password validation
+- hashing
+- DB update
+- session refresh
+- error handling
+
+Add:
+- success notification
+- secure validation
+- current password verification
+
+==================================================
+ADMIN AUTH REQUIREMENTS
+==================================================
+
+Use:
+- secure httpOnly cookies
+- SameSite=strict
+- secure sessions
+- proper middleware auth checks
+- protected admin routes
+
+==================================================
+CRITICAL ISSUE #2
+MULTILINGUAL LOGIN BUTTON
+==================================================
+
+CURRENT ISSUE:
+Homepage Sign In button does NOT change with selected language.
+
+==================================================
+FIX LOCALIZATION GLOBALLY
+==================================================
+
+Make ALL navbar/auth elements fully localized.
+
+Arabic:
+- تسجيل الدخول
+- إنشاء حساب
+- لوحة الإدارة
+
+English:
+- Sign In
+- Sign Up
+- Dashboard
+
+==================================================
+LOCALE REQUIREMENTS
+==================================================
+
+- automatic locale switching
+- proper RTL/LTR support
+- no hardcoded English text
+- locale-aware routing
+
+==================================================
+CRITICAL ISSUE #3
+LOGO INCONSISTENCY
+==================================================
+
+CURRENT ISSUE:
+Different pages use different logo styles.
+
+==================================================
+UNIFY BRANDING ACROSS ENTIRE PLATFORM
+==================================================
+
+Create ONE centralized branding system.
+
+Requirements:
+- same logo everywhere
+- same sizing system
+- same spacing
+- same typography
+- same colors
+- same favicon
+- same header branding
+
+Apply to:
+- homepage
+- destinations
+- hotels
+- admin
+- auth pages
+- footer
+- mobile menu
+- dashboard
+
+==================================================
+CREATE CENTRALIZED BRAND COMPONENT
+==================================================
+
+Build reusable:
+- Logo component
+- Brand config
+- Theme constants
+
+==================================================
+BRANDING STYLE
+==================================================
+
+Use:
+- premium modern travel startup branding
+- consistent blue gradient palette
+- clean SaaS-style typography
+- polished spacing
+
+==================================================
+TECHNICAL REQUIREMENTS
+==================================================
+
+- no duplicated logo assets
+- reusable global components
+- centralized translations
+- centralized auth handling
+
+==================================================
+FINAL GOAL
+==================================================
+
+The platform should feel like a real polished international travel startup with:
+- fully working admin auth
+- professional multilingual UX
+- unified branding system
+- enterprise-quality consistency

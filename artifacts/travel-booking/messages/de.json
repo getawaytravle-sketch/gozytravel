@@ -5,7 +5,9 @@
     "hotels": "Hotels",
     "destinations": "Reiseziele",
     "about": "Über uns",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "signIn": "Anmelden",
+    "myAccount": "Mein Konto"
   },
   "hero": {
     "title": "Entdecke Deine Perfekte Reise",

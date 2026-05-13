@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { AlertCircle, Plane, Mail, ArrowLeft, CheckCircle } from 'lucide-react';
+import { AlertCircle, Mail, ArrowLeft, CheckCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useAuthLocale } from '@/hooks/useAuthLocale';
 
@@ -35,11 +35,17 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen flex items-center justify-center p-4" dir={dir}>
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 mb-3">
-            <div className="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/30">
-              <Plane className="w-5 h-5 text-white" />
+          <div className="inline-flex items-center gap-2.5 mb-3">
+            <svg width="40" height="40" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="100" height="100" rx="22" fill="#0057B8" />
+              <path d="M 14 76 L 78 16 L 86 82 L 44 52 Z" fill="white" />
+              <path d="M 14 76 L 44 52" stroke="white" strokeWidth="3.5" strokeOpacity="0.35" strokeLinecap="round" />
+              <path d="M 44 52 L 65 68 L 86 82 Z" fill="white" fillOpacity="0.45" />
+            </svg>
+            <div className="flex items-baseline gap-[3px]">
+              <span className="font-extrabold text-[1.3rem] tracking-[-0.02em] text-white leading-none">Gozy</span>
+              <span className="font-medium text-[0.68rem] tracking-[0.14em] uppercase text-white/40 leading-none">Travel</span>
             </div>
-            <span className="text-2xl font-bold text-white tracking-tight">Gozy</span>
           </div>
           <p className="text-slate-400 text-sm">{t.forgotPasswordSubtitle}</p>
         </div>

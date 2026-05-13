@@ -52,18 +52,12 @@ export default function AdminForgotPasswordPage() {
 
       <div className="w-full max-w-[380px] relative">
         <div className="text-center mb-8">
-          <div
-            className="inline-flex items-center justify-center w-12 h-12 rounded-2xl mb-4 relative"
-            style={{
-              background: 'linear-gradient(135deg, #0057B8 0%, #0080ff 100%)',
-              boxShadow: '0 0 32px rgba(0,87,184,0.45), 0 0 64px rgba(0,87,184,0.15)',
-            }}
-          >
-            <svg width="22" height="22" viewBox="0 0 36 36" fill="none">
-              <path d="M8 24 L28 8 L19 28 L15 19 Z" fill="white"/>
-              <path d="M15 19 L19 28 L21 23 Z" fill="white" fillOpacity="0.45"/>
-            </svg>
-          </div>
+          <svg width="48" height="48" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="mb-4" style={{ filter: 'drop-shadow(0 0 20px rgba(0,87,184,0.5))' }}>
+            <rect width="100" height="100" rx="22" fill="#0057B8" />
+            <path d="M 14 76 L 78 16 L 86 82 L 44 52 Z" fill="white" />
+            <path d="M 14 76 L 44 52" stroke="white" strokeWidth="3.5" strokeOpacity="0.35" strokeLinecap="round" />
+            <path d="M 44 52 L 65 68 L 86 82 Z" fill="white" fillOpacity="0.45" />
+          </svg>
           <h1 className="text-xl font-bold text-white tracking-tight">Gozy Travel</h1>
           <p className="text-[11px] text-slate-500 mt-1 tracking-widest uppercase font-semibold">{t.adminPortal}</p>
         </div>
