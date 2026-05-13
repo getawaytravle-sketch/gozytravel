@@ -1,0 +1,205 @@
+Upgrade Gozy Travel into a scalable multi-user platform with professional authentication, loyalty preparation, role management, and affiliate/admin commission tracking.
+
+==================================================
+GOAL
+==================================================
+
+Transform the platform from a simple travel website into a real startup-grade travel platform with:
+
+- customer accounts
+- admin roles
+- loyalty preparation
+- future booking history
+- affiliate commission analytics
+- permission management
+
+==================================================
+AUTHENTICATION SYSTEM
+==================================================
+
+Create a complete authentication system.
+
+FEATURES:
+- Sign up
+- Sign in
+- Forgot password
+- Reset password
+- Email verification
+- Session management
+- Secure logout
+
+==================================================
+USER ACCOUNT TYPES
+==================================================
+
+Create role-based accounts:
+
+1. CUSTOMER
+- normal platform user
+
+2. MODERATOR
+- limited admin access
+
+3. ADMIN
+- full dashboard access
+
+4. SUPER_ADMIN
+- full system control
+
+==================================================
+IMPORTANT
+==================================================
+
+ONLY:
+- ADMIN
+- SUPER_ADMIN
+- authorized MODERATOR
+
+can access:
+/admin
+
+Customers must NEVER access admin routes.
+
+==================================================
+CUSTOMER ACCOUNT FEATURES
+==================================================
+
+Create professional customer dashboard.
+
+SECTIONS:
+- profile
+- saved searches
+- favorite destinations
+- booking history placeholder
+- loyalty points placeholder
+- notifications
+- security settings
+
+==================================================
+LOYALTY SYSTEM PREPARATION
+==================================================
+
+Prepare scalable loyalty architecture.
+
+Track:
+- searches count
+- hotel clicks
+- flight clicks
+- booking count placeholder
+- activity score
+- future reward points
+
+Create:
+- loyalty_tier
+- points_balance
+- user_activity
+
+Prepare for future:
+- VIP tiers
+- discounts
+- referral rewards
+- cashback
+- travel rewards
+
+==================================================
+ADMIN USER MANAGEMENT
+==================================================
+
+Inside admin dashboard create:
+
+1. USERS TABLE
+Show:
+- name
+- email
+- role
+- created_at
+- last_login
+- activity
+
+2. ROLE MANAGEMENT
+Allow:
+- promote customer → moderator
+- promote moderator → admin
+- revoke permissions
+- disable accounts
+
+3. SECURITY MANAGEMENT
+- login logs
+- suspicious activity
+- session tracking
+
+==================================================
+COMMISSION & AFFILIATE ANALYTICS
+==================================================
+
+Create admin analytics section for affiliate revenue tracking.
+
+Track:
+- total affiliate clicks
+- estimated revenue
+- top converting destinations
+- top hotel clicks
+- flight click analytics
+- conversion placeholders
+
+Create dashboard cards:
+- Total Estimated Commission
+- Monthly Revenue
+- Daily Clicks
+- Conversion Rate
+- Top Performing Routes
+
+==================================================
+DATABASE REQUIREMENTS
+==================================================
+
+Create scalable database models for:
+- users
+- roles
+- permissions
+- loyalty
+- sessions
+- activity logs
+- affiliate analytics
+- revenue tracking
+
+==================================================
+SECURITY
+==================================================
+
+Implement:
+- RBAC (role based access control)
+- secure password hashing
+- protected admin middleware
+- audit logs
+- session expiration
+- rate limiting
+- brute-force protection
+
+==================================================
+UI / UX
+==================================================
+
+Use:
+- enterprise SaaS design
+- premium dashboard UI
+- responsive layouts
+- modern analytics cards
+- clean account pages
+
+Inspired by:
+- Stripe
+- Vercel
+- Clerk
+- Linear
+
+==================================================
+IMPORTANT
+==================================================
+
+Build the architecture as a real scalable startup platform ready for:
+- future bookings
+- loyalty systems
+- payments
+- affiliate revenue scaling
+- enterprise admin management

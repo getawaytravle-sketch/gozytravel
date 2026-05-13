@@ -3,11 +3,11 @@
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  LayoutDashboard, Users, Mail, MapPin, Hotel, LogOut,
+  LayoutDashboard, Mail, MapPin, Hotel, LogOut,
   Plane, RefreshCw, ChevronDown, ChevronUp, TrendingUp,
   MessageSquare, Bell, BarChart2, Settings, Globe, ExternalLink,
   Monitor, Smartphone, Tablet, Menu, X, Star, CheckCircle, XCircle,
-  ShieldCheck, Clock,
+  ShieldCheck, Clock, Download, ShieldAlert, AlertTriangle, Activity,
 } from 'lucide-react';
 import {
   LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid,
@@ -40,8 +40,14 @@ interface Review {
   userName: string; rating: number; title: string; text: string;
   locale: string; helpful: number; status: 'approved' | 'pending' | 'rejected'; createdAt: string;
 }
+interface AuditEntry { ts: string; email: string; action: string; ip: string; userAgent: string; }
+interface SecurityData {
+  auditLog: AuditEntry[];
+  stats: { todayLogins: number; todayFailed: number; totalEvents: number; suspiciousIps: number; };
+  suspiciousIps: { ip: string; count: number; lastTs: string }[];
+}
 
-type Tab = 'overview' | 'analytics' | 'subscribers' | 'messages' | 'reviews' | 'destinations' | 'hotels' | 'settings';
+type Tab = 'overview' | 'analytics' | 'subscribers' | 'messages' | 'reviews' | 'destinations' | 'hotels' | 'security' | 'settings';
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
 function fmt(iso: string) {
@@ -65,6 +71,15 @@ function apiFetch<T>(url: string, opts?: RequestInit): Promise<T> {
   });
 }
 
+function auditActionLabel(action: string): { label: string; color: string } {
+  if (action === 'login_success') return { label: 'Login success', color: 'text-emerald-600 bg-emerald-50' };
+  if (action === 'login_failed')  return { label: 'Login failed',  color: 'text-red-600 bg-red-50' };
+  if (action === 'logout')        return { label: 'Logout',        color: 'text-slate-500 bg-slate-100' };
+  if (action.startsWith('review_')) return { label: `Review ${action.split('_')[1]}`, color: 'text-blue-600 bg-blue-50' };
+  if (action === 'subscribers_export') return { label: 'CSV export', color: 'text-purple-600 bg-purple-50' };
+  return { label: action.replace(/_/g, ' '), color: 'text-slate-500 bg-slate-100' };
+}
+
 // ── Sub-components ─────────────────────────────────────────────────────────────
 function StatCard({ icon: Icon, label, value, sub, color }: {
   icon: React.ElementType; label: string; value: number | string; sub?: string; color: string;
@@ -74,7 +89,7 @@ function StatCard({ icon: Icon, label, value, sub, color }: {
       <div className="flex items-start justify-between">
         <div>
           <p className="text-xs font-medium text-slate-500 mb-1 uppercase tracking-wide">{label}</p>
-          <p className="text-2xl font-bold text-slate-900">{value}</p>
+          <p className="text-2xl font-bold text-slate-900">{typeof value === 'number' ? value.toLocaleString() : value}</p>
           {sub && <p className="text-xs text-slate-400 mt-0.5">{sub}</p>}
         </div>
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${color}`}>
@@ -115,10 +130,12 @@ export default function DashboardPage() {
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [hotels, setHotels] = useState<HotelItem[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
+  const [security, setSecurity] = useState<SecurityData | null>(null);
   const [reviewFilter, setReviewFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>('overview');
   const [expandedMsg, setExpandedMsg] = useState<string | null>(null);
+  const [readMsgIds, setReadMsgIds] = useState<Set<string>>(new Set());
   const [mobileMenu, setMobileMenu] = useState(false);
   const inactivityTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -147,7 +164,7 @@ export default function DashboardPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [s, subs, msgs, ana, dests, htls, revs] = await Promise.all([
+      const [s, subs, msgs, ana, dests, htls, revs, sec] = await Promise.all([
         apiFetch<Stats>('/api/admin/stats'),
         apiFetch<Subscriber[]>('/api/admin/subscribers'),
         apiFetch<ContactMessage[]>('/api/admin/messages'),
@@ -155,10 +172,11 @@ export default function DashboardPage() {
         fetch('/api/destinations/popular', { credentials: 'include' }).then(r => r.json()) as Promise<Destination[]>,
         fetch('/api/hotels/trending', { credentials: 'include' }).then(r => r.json()) as Promise<HotelItem[]>,
         apiFetch<Review[]>('/api/admin/reviews'),
+        apiFetch<SecurityData>('/api/admin/security'),
       ]);
       setStats(s); setSubscribers(subs); setMessages(msgs);
       setAnalytics(ana); setDestinations(dests); setHotels(htls);
-      setReviews(revs);
+      setReviews(revs); setSecurity(sec);
     } catch (err) {
       if ((err as { status?: number }).status === 401) {
         void logout();
@@ -195,15 +213,32 @@ export default function DashboardPage() {
     } catch { /* ignore */ }
   }
 
+  // ── CSV export (server-side) ──────────────────────────────────────────────────
+  function exportSubscribersCSV() {
+    const a = document.createElement('a');
+    a.href = '/api/admin/subscribers/export';
+    a.download = '';
+    a.click();
+  }
+
+  // ── Message read tracking ─────────────────────────────────────────────────────
+  function toggleMsg(id: string) {
+    setExpandedMsg(prev => prev === id ? null : id);
+    setReadMsgIds(prev => new Set([...prev, id]));
+  }
+
+  const unreadCount = messages.filter(m => !readMsgIds.has(m.id)).length;
+
   // ── Sidebar nav config ────────────────────────────────────────────────────────
   const navItems: { id: Tab; label: string; icon: React.ElementType; badge?: number }[] = [
     { id: 'overview',      label: 'Overview',      icon: LayoutDashboard },
     { id: 'analytics',     label: 'Analytics',     icon: BarChart2 },
-    { id: 'subscribers',   label: 'Subscribers',   icon: Bell,        badge: stats?.subscribers },
-    { id: 'messages',      label: 'Messages',      icon: MessageSquare, badge: stats?.messages },
-    { id: 'reviews',       label: 'Reviews',       icon: Star,        badge: stats?.pendingReviews },
-    { id: 'destinations',  label: 'Destinations',  icon: MapPin,      badge: stats?.destinations },
-    { id: 'hotels',        label: 'Hotels',        icon: Hotel,       badge: stats?.hotels },
+    { id: 'subscribers',   label: 'Subscribers',   icon: Bell,          badge: stats?.subscribers },
+    { id: 'messages',      label: 'Messages',      icon: MessageSquare, badge: unreadCount > 0 ? unreadCount : stats?.messages },
+    { id: 'reviews',       label: 'Reviews',       icon: Star,          badge: stats?.pendingReviews },
+    { id: 'destinations',  label: 'Destinations',  icon: MapPin,        badge: stats?.destinations },
+    { id: 'hotels',        label: 'Hotels',        icon: Hotel,         badge: stats?.hotels },
+    { id: 'security',      label: 'Security',      icon: ShieldAlert,   badge: security?.stats.suspiciousIps },
     { id: 'settings',      label: 'Settings',      icon: Settings },
   ];
 
@@ -223,7 +258,9 @@ export default function DashboardPage() {
             {badge !== undefined && badge > 0 && (
               <span className={`ml-auto text-xs px-1.5 py-0.5 rounded-full font-semibold ${
                 tab === id ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600'
-              } ${id === 'reviews' && badge > 0 ? '!bg-amber-100 !text-amber-700' : ''}`}>{badge}</span>
+              } ${id === 'reviews' && badge > 0 ? '!bg-amber-100 !text-amber-700' : ''}
+              ${id === 'security' && badge > 0 ? '!bg-red-100 !text-red-600' : ''}
+              ${id === 'messages' && unreadCount > 0 ? '!bg-orange-100 !text-orange-600' : ''}`}>{badge}</span>
             )}
           </button>
         ))}
@@ -234,7 +271,8 @@ export default function DashboardPage() {
   const tabTitle: Record<Tab, string> = {
     overview: 'Dashboard Overview', analytics: 'Visitor Analytics',
     subscribers: 'Newsletter Subscribers', messages: 'Contact Messages',
-    reviews: 'User Reviews', destinations: 'Destinations', hotels: 'Hotels', settings: 'Settings',
+    reviews: 'User Reviews', destinations: 'Destinations', hotels: 'Hotels',
+    security: 'Security Center', settings: 'Settings',
   };
 
   const filteredReviews = reviewFilter === 'all' ? reviews : reviews.filter(r => r.status === reviewFilter);
@@ -399,7 +437,10 @@ export default function DashboardPage() {
                               {m.firstName[0]}{m.lastName[0]}
                             </div>
                             <div className="min-w-0">
-                              <p className="text-sm font-medium text-slate-900 truncate">{m.firstName} {m.lastName}</p>
+                              <p className="text-sm font-medium text-slate-900 truncate flex items-center gap-1.5">
+                                {!readMsgIds.has(m.id) && <span className="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block shrink-0" />}
+                                {m.firstName} {m.lastName}
+                              </p>
                               <p className="text-xs text-slate-400 truncate">{m.subject}</p>
                             </div>
                           </div>
@@ -496,7 +537,7 @@ export default function DashboardPage() {
                           </ResponsiveContainer>
                         </div>
                         <div className="space-y-1 mt-1">
-                          {analytics!.locales.slice(0, 4).map((l, i) => (
+                          {analytics!.locales.map((l, i) => (
                             <div key={l.locale} className="flex items-center gap-2 text-xs text-slate-600">
                               <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ background: PIE_COLORS[i % PIE_COLORS.length] }} />
                               <span className="truncate">{LOCALE_NAMES[l.locale] ?? l.locale}</span>
@@ -533,33 +574,103 @@ export default function DashboardPage() {
                   )}
                 </div>
               </div>
-            {/* ── Top Destinations & Search Routes ── */}
-            <div className="grid lg:grid-cols-2 gap-5">
-              {/* Top Destinations */}
+
+              {/* ── Top Destinations & Search Routes ── */}
+              <div className="grid lg:grid-cols-2 gap-5">
+                {/* Top Destinations */}
+                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-2">
+                      <MapPin className="w-4 h-4 text-blue-500" />Top Destinations
+                    </h3>
+                    <span className="text-xs text-slate-400">Last 30 days</span>
+                  </div>
+                  {(analytics?.topDestinations?.length ?? 0) === 0 ? (
+                    <SectionEmpty icon={MapPin} text="No destination views yet — will fill as users browse" />
+                  ) : (
+                    <div className="space-y-3">
+                      {analytics!.topDestinations.map((d, i) => {
+                        const max = analytics!.topDestinations[0]?.count ?? 1;
+                        const pct = Math.round((d.count / max) * 100);
+                        return (
+                          <div key={d.slug} className="flex items-center gap-3">
+                            <span className="w-5 text-xs font-bold text-slate-400 shrink-0 text-right">{i + 1}</span>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-sm font-medium text-slate-800 capitalize truncate">{d.slug.replace(/-/g, ' ')}</span>
+                                <span className="text-xs font-semibold text-slate-600 ml-2 shrink-0 tabular-nums">{d.count}</span>
+                              </div>
+                              <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div className="h-full bg-blue-500 rounded-full" style={{ width: `${pct}%` }} />
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Top Search Routes */}
+                <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-2">
+                      <Plane className="w-4 h-4 text-orange-500" />Top Search Routes
+                    </h3>
+                    <span className="text-xs text-slate-400">Last 30 days</span>
+                  </div>
+                  {(analytics?.topSearchRoutes?.length ?? 0) === 0 ? (
+                    <SectionEmpty icon={Plane} text="No searches tracked yet — will fill as users search" />
+                  ) : (
+                    <div className="space-y-3">
+                      {analytics!.topSearchRoutes.map((r, i) => {
+                        const max = analytics!.topSearchRoutes[0]?.count ?? 1;
+                        const pct = Math.round((r.count / max) * 100);
+                        return (
+                          <div key={r.route} className="flex items-center gap-3">
+                            <span className="w-5 text-xs font-bold text-slate-400 shrink-0 text-right">{i + 1}</span>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between mb-1">
+                                <span className="text-sm font-medium text-slate-800 truncate font-mono text-xs">{r.route}</span>
+                                <span className="text-xs font-semibold text-slate-600 ml-2 shrink-0 tabular-nums">{r.count}</span>
+                              </div>
+                              <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
+                                <div className="h-full bg-orange-400 rounded-full" style={{ width: `${pct}%` }} />
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* ── Hotel Search Activity ── */}
               <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-blue-500" />Top Destinations
+                    <Hotel className="w-4 h-4 text-emerald-500" />Hotel Search Activity
                   </h3>
-                  <span className="text-xs text-slate-400">Last 30 days</span>
+                  <span className="text-xs text-slate-400">Last 30 days · by hotel ID</span>
                 </div>
-                {(analytics?.topDestinations?.length ?? 0) === 0 ? (
-                  <SectionEmpty icon={MapPin} text="No destination views yet — will fill as users browse" />
+                {(analytics?.topHotels?.length ?? 0) === 0 ? (
+                  <SectionEmpty icon={Hotel} text="No hotel searches tracked yet — will fill as users browse hotels" />
                 ) : (
-                  <div className="space-y-3">
-                    {analytics!.topDestinations.map((d, i) => {
-                      const max = analytics!.topDestinations[0]?.count ?? 1;
-                      const pct = Math.round((d.count / max) * 100);
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    {analytics!.topHotels.slice(0, 8).map((h, i) => {
+                      const max = analytics!.topHotels[0]?.count ?? 1;
+                      const pct = Math.round((h.count / max) * 100);
                       return (
-                        <div key={d.slug} className="flex items-center gap-3">
+                        <div key={h.hotelId} className="flex items-center gap-3">
                           <span className="w-5 text-xs font-bold text-slate-400 shrink-0 text-right">{i + 1}</span>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between mb-1">
-                              <span className="text-sm font-medium text-slate-800 capitalize truncate">{d.slug.replace(/-/g, ' ')}</span>
-                              <span className="text-xs font-semibold text-slate-600 ml-2 shrink-0 tabular-nums">{d.count}</span>
+                              <span className="text-xs font-medium text-slate-800 truncate">{h.hotelId}</span>
+                              <span className="text-xs font-semibold text-slate-600 ml-1 shrink-0 tabular-nums">{h.count}</span>
                             </div>
                             <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                              <div className="h-full bg-blue-500 rounded-full" style={{ width: `${pct}%` }} />
+                              <div className="h-full bg-emerald-400 rounded-full" style={{ width: `${pct}%` }} />
                             </div>
                           </div>
                         </div>
@@ -568,85 +679,23 @@ export default function DashboardPage() {
                   </div>
                 )}
               </div>
-
-              {/* Top Search Routes */}
-              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-2">
-                    <Plane className="w-4 h-4 text-orange-500" />Top Search Routes
-                  </h3>
-                  <span className="text-xs text-slate-400">Last 30 days</span>
-                </div>
-                {(analytics?.topSearchRoutes?.length ?? 0) === 0 ? (
-                  <SectionEmpty icon={Plane} text="No searches tracked yet — will fill as users search" />
-                ) : (
-                  <div className="space-y-3">
-                    {analytics!.topSearchRoutes.map((r, i) => {
-                      const max = analytics!.topSearchRoutes[0]?.count ?? 1;
-                      const pct = Math.round((r.count / max) * 100);
-                      return (
-                        <div key={r.route} className="flex items-center gap-3">
-                          <span className="w-5 text-xs font-bold text-slate-400 shrink-0 text-right">{i + 1}</span>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between mb-1">
-                              <span className="text-sm font-medium text-slate-800 truncate font-mono text-xs">{r.route}</span>
-                              <span className="text-xs font-semibold text-slate-600 ml-2 shrink-0 tabular-nums">{r.count}</span>
-                            </div>
-                            <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                              <div className="h-full bg-orange-400 rounded-full" style={{ width: `${pct}%` }} />
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* ── Hotel Search Activity ── */}
-            <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-semibold text-slate-900 text-sm flex items-center gap-2">
-                  <Hotel className="w-4 h-4 text-emerald-500" />Hotel Search Activity
-                </h3>
-                <span className="text-xs text-slate-400">Last 30 days · by hotel ID</span>
-              </div>
-              {(analytics?.topHotels?.length ?? 0) === 0 ? (
-                <SectionEmpty icon={Hotel} text="No hotel searches tracked yet — will fill as users browse hotels" />
-              ) : (
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  {analytics!.topHotels.slice(0, 8).map((h, i) => {
-                    const max = analytics!.topHotels[0]?.count ?? 1;
-                    const pct = Math.round((h.count / max) * 100);
-                    return (
-                      <div key={h.hotelId} className="flex items-center gap-3">
-                        <span className="w-5 text-xs font-bold text-slate-400 shrink-0 text-right">{i + 1}</span>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between mb-1">
-                            <span className="text-xs font-medium text-slate-800 truncate">{h.hotelId}</span>
-                            <span className="text-xs font-semibold text-slate-600 ml-1 shrink-0 tabular-nums">{h.count}</span>
-                          </div>
-                          <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div className="h-full bg-emerald-400 rounded-full" style={{ width: `${pct}%` }} />
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
             </>
           )}
 
           {/* ── SUBSCRIBERS ── */}
           {tab === 'subscribers' && (
             <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-              <div className="px-5 py-4 border-b border-slate-100">
-                <h3 className="font-semibold text-slate-900">Newsletter Subscribers</h3>
-                <p className="text-xs text-slate-400 mt-0.5">{subscribers.length} total</p>
+              <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h3 className="font-semibold text-slate-900">Newsletter Subscribers</h3>
+                  <p className="text-xs text-slate-400 mt-0.5">{subscribers.length} total</p>
+                </div>
+                <button
+                  onClick={exportSubscribersCSV}
+                  className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors"
+                >
+                  <Download className="w-3.5 h-3.5" />Export CSV
+                </button>
               </div>
               {subscribers.length === 0 ? <SectionEmpty icon={Bell} text="No subscribers yet" /> : (
                 <div className="overflow-x-auto">
@@ -682,53 +731,67 @@ export default function DashboardPage() {
           {/* ── MESSAGES ── */}
           {tab === 'messages' && (
             <div className="space-y-3">
-              <p className="text-sm text-slate-500">{messages.length} message{messages.length !== 1 ? 's' : ''}</p>
+              <div className="flex items-center justify-between">
+                <p className="text-sm text-slate-500">{messages.length} message{messages.length !== 1 ? 's' : ''}</p>
+                {unreadCount > 0 && (
+                  <span className="text-xs font-semibold bg-orange-100 text-orange-600 px-2.5 py-1 rounded-full">
+                    {unreadCount} unread
+                  </span>
+                )}
+              </div>
               {messages.length === 0 ? (
                 <div className="bg-white rounded-2xl border border-slate-100 shadow-sm"><SectionEmpty icon={MessageSquare} text="No contact messages yet" /></div>
-              ) : messages.map((m) => (
-                <div key={m.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                  <button
-                    type="button"
-                    className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-slate-50/50 transition-colors"
-                    onClick={() => setExpandedMsg(expandedMsg === m.id ? null : m.id)}
-                  >
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div className="w-9 h-9 bg-orange-100 rounded-full flex items-center justify-center shrink-0 text-sm font-bold text-orange-600">
-                        {m.firstName[0]}{m.lastName[0]}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-semibold text-slate-900 text-sm">{m.firstName} {m.lastName}</p>
-                        <p className="text-xs text-slate-500 truncate">{m.subject}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0 ml-4">
-                      <span className="text-xs text-slate-400 hidden sm:block">{fmt(m.createdAt)}</span>
-                      {expandedMsg === m.id ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
-                    </div>
-                  </button>
-                  {expandedMsg === m.id && (
-                    <div className="px-5 pb-5 border-t border-slate-100">
-                      <div className="grid sm:grid-cols-2 gap-4 mt-4 mb-4">
-                        <div>
-                          <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">From</p>
-                          <p className="text-sm font-medium text-slate-900">{m.firstName} {m.lastName}</p>
-                          <a href={`mailto:${m.email}`} className="text-sm text-blue-600 hover:underline">{m.email}</a>
+              ) : messages.map((m) => {
+                const isRead = readMsgIds.has(m.id);
+                return (
+                  <div key={m.id} className={`bg-white rounded-2xl border shadow-sm overflow-hidden transition-all ${isRead ? 'border-slate-100' : 'border-blue-100'}`}>
+                    <button
+                      type="button"
+                      className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-slate-50/50 transition-colors"
+                      onClick={() => toggleMsg(m.id)}
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 text-sm font-bold ${isRead ? 'bg-slate-100 text-slate-500' : 'bg-orange-100 text-orange-600'}`}>
+                          {m.firstName[0]}{m.lastName[0]}
                         </div>
-                        <div>
-                          <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Received</p>
-                          <p className="text-sm text-slate-600">{fmt(m.createdAt)}</p>
+                        <div className="min-w-0">
+                          <p className={`text-sm ${isRead ? 'font-medium text-slate-700' : 'font-semibold text-slate-900'} flex items-center gap-1.5`}>
+                            {!isRead && <span className="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block shrink-0" />}
+                            {m.firstName} {m.lastName}
+                          </p>
+                          <p className="text-xs text-slate-500 truncate">{m.subject}</p>
                         </div>
                       </div>
-                      <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Message</p>
-                      <div className="bg-slate-50 rounded-xl p-4 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{m.message}</div>
-                      <a href={`mailto:${m.email}?subject=Re: ${encodeURIComponent(m.subject)}`}
-                        className="inline-flex items-center gap-1.5 mt-3 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors">
-                        <Mail className="w-3.5 h-3.5" />Reply by email
-                      </a>
-                    </div>
-                  )}
-                </div>
-              ))}
+                      <div className="flex items-center gap-3 shrink-0 ml-4">
+                        {!isRead && <span className="text-[10px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-full hidden sm:block">New</span>}
+                        <span className="text-xs text-slate-400 hidden sm:block">{fmt(m.createdAt)}</span>
+                        {expandedMsg === m.id ? <ChevronUp className="w-4 h-4 text-slate-400" /> : <ChevronDown className="w-4 h-4 text-slate-400" />}
+                      </div>
+                    </button>
+                    {expandedMsg === m.id && (
+                      <div className="px-5 pb-5 border-t border-slate-100">
+                        <div className="grid sm:grid-cols-2 gap-4 mt-4 mb-4">
+                          <div>
+                            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">From</p>
+                            <p className="text-sm font-medium text-slate-900">{m.firstName} {m.lastName}</p>
+                            <a href={`mailto:${m.email}`} className="text-sm text-blue-600 hover:underline">{m.email}</a>
+                          </div>
+                          <div>
+                            <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Received</p>
+                            <p className="text-sm text-slate-600">{fmt(m.createdAt)}</p>
+                          </div>
+                        </div>
+                        <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Message</p>
+                        <div className="bg-slate-50 rounded-xl p-4 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">{m.message}</div>
+                        <a href={`mailto:${m.email}?subject=Re: ${encodeURIComponent(m.subject)}`}
+                          className="inline-flex items-center gap-1.5 mt-3 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors">
+                          <Mail className="w-3.5 h-3.5" />Reply by email
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
 
@@ -885,6 +948,129 @@ export default function DashboardPage() {
             </div>
           )}
 
+          {/* ── SECURITY CENTER ── */}
+          {tab === 'security' && (
+            <div className="space-y-5">
+              {/* Stat cards */}
+              <div className="grid grid-cols-2 xl:grid-cols-4 gap-4">
+                <StatCard icon={ShieldCheck} label="Logins Today" value={security?.stats.todayLogins ?? 0} color="bg-emerald-600" sub="Successful authentications" />
+                <StatCard icon={AlertTriangle} label="Failed Today" value={security?.stats.todayFailed ?? 0} color="bg-amber-500" sub="Last 24 hours" />
+                <StatCard icon={ShieldAlert} label="Suspicious IPs" value={security?.stats.suspiciousIps ?? 0} color="bg-red-600" sub="3+ failed attempts" />
+                <StatCard icon={Activity} label="Audit Events" value={security?.stats.totalEvents ?? 0} color="bg-slate-600" sub="All-time log entries" />
+              </div>
+
+              {/* Suspicious IPs */}
+              {(security?.suspiciousIps?.length ?? 0) > 0 && (
+                <div className="bg-white rounded-2xl border border-red-100 shadow-sm overflow-hidden">
+                  <div className="px-5 py-4 border-b border-red-100 flex items-center gap-2">
+                    <ShieldAlert className="w-4 h-4 text-red-500" />
+                    <h3 className="font-semibold text-slate-900 text-sm">Suspicious IP Addresses</h3>
+                    <span className="ml-auto text-[11px] font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-full">
+                      {security!.suspiciousIps.length} flagged
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="bg-red-50/50 border-b border-red-100">
+                          {['IP Address', 'Failed Attempts', 'Last Seen'].map(h => (
+                            <th key={h} className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-50">
+                        {security!.suspiciousIps.map(({ ip, count, lastTs }) => (
+                          <tr key={ip} className="hover:bg-red-50/30 transition-colors">
+                            <td className="px-5 py-3.5 font-mono text-sm text-slate-900">{ip}</td>
+                            <td className="px-5 py-3.5">
+                              <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${count >= 10 ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-700'}`}>
+                                {count} attempts
+                              </span>
+                            </td>
+                            <td className="px-5 py-3.5 text-xs text-slate-400">{fmt(lastTs)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {(security?.suspiciousIps?.length ?? 0) === 0 && (
+                <div className="bg-white rounded-2xl border border-emerald-100 shadow-sm p-6 flex items-center gap-3">
+                  <div className="w-10 h-10 bg-emerald-100 rounded-xl flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-5 h-5 text-emerald-600" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-slate-900 text-sm">No suspicious activity detected</p>
+                    <p className="text-xs text-slate-500 mt-0.5">All IPs have fewer than 3 failed login attempts.</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Audit log */}
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-slate-500" />
+                  <h3 className="font-semibold text-slate-900 text-sm">Audit Log</h3>
+                  <span className="ml-auto text-[11px] text-slate-400">Last {security?.auditLog?.length ?? 0} events</span>
+                </div>
+                {(security?.auditLog?.length ?? 0) === 0 ? (
+                  <SectionEmpty icon={Activity} text="No audit events yet. Log in and out to generate entries." />
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="bg-slate-50 border-b border-slate-100">
+                          {['Time', 'Action', 'User', 'IP Address', 'User Agent'].map(h => (
+                            <th key={h} className="text-left px-5 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-50">
+                        {security!.auditLog.map((entry, i) => {
+                          const { label, color } = auditActionLabel(entry.action);
+                          return (
+                            <tr key={i} className="hover:bg-slate-50/60 transition-colors">
+                              <td className="px-5 py-3 text-xs text-slate-400 whitespace-nowrap">{fmt(entry.ts)}</td>
+                              <td className="px-5 py-3">
+                                <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${color}`}>{label}</span>
+                              </td>
+                              <td className="px-5 py-3 text-xs text-slate-600 max-w-[140px] truncate">{entry.email || '—'}</td>
+                              <td className="px-5 py-3 font-mono text-xs text-slate-600">{entry.ip}</td>
+                              <td className="px-5 py-3 text-xs text-slate-400 max-w-[200px] truncate">{entry.userAgent}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {/* Rate limiter info */}
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
+                <h3 className="font-semibold text-slate-900 text-sm mb-4 flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-blue-500" />Rate Limiting Configuration
+                </h3>
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {[
+                    { label: 'Admin Login', val: '5 attempts / 15 min', store: 'PostgreSQL' },
+                    { label: 'Contact Form', val: '5 messages / 15 min', store: 'PostgreSQL' },
+                    { label: 'Newsletter', val: '3 attempts / 10 min', store: 'PostgreSQL' },
+                    { label: 'Global API', val: '120 req / 1 min', store: 'PostgreSQL' },
+                  ].map(({ label, val, store }) => (
+                    <div key={label} className="bg-slate-50 rounded-xl p-3.5">
+                      <p className="text-xs font-semibold text-slate-500 mb-1">{label}</p>
+                      <p className="text-sm font-semibold text-slate-900">{val}</p>
+                      <p className="text-[11px] text-emerald-600 font-medium mt-1">{store} · sliding window</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* ── SETTINGS ── */}
           {tab === 'settings' && (
             <div className="space-y-5 max-w-2xl">
@@ -911,7 +1097,7 @@ export default function DashboardPage() {
                   <div className="flex items-center justify-between py-3 border-b border-slate-50">
                     <div>
                       <p className="text-sm font-medium text-slate-900">Session type</p>
-                      <p className="text-xs text-slate-500 mt-0.5">Server-side session with httpOnly cookie</p>
+                      <p className="text-xs text-slate-500 mt-0.5">Server-side session · httpOnly · SameSite=Strict</p>
                     </div>
                     <ShieldCheck className="w-4 h-4 text-emerald-500" />
                   </div>

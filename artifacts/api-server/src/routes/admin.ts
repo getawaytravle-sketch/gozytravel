@@ -151,9 +151,6 @@ router.post("/admin/login", adminLoginLimiter, (req: Request, res: Response): vo
       req.session.email   = user.email;
       req.session.role    = user.role;
 
-      const rememberMe = (req.body as { rememberMe?: boolean }).rememberMe;
-      if (rememberMe) req.session.cookie.maxAge = 7 * 24 * 60 * 60 * 1000;
-
       const idx = users.findIndex(u => u.id === user.id);
       if (idx >= 0) {
         users[idx]!.lastLogin = new Date().toISOString();
@@ -430,6 +427,69 @@ router.patch("/admin/reviews/:id", requireAdmin, async (req: Request, res: Respo
 // ── GET /api/admin/audit ──────────────────────────────────────────────────────
 router.get("/admin/audit", requireAdmin, (_req: Request, res: Response): void => {
   res.json([...readJSON<AuditEntry>(AUDIT_LOG_FILE)].reverse().slice(0, 100));
+});
+
+// ── GET /api/admin/security ───────────────────────────────────────────────────
+router.get("/admin/security", requireAdmin, (_req: Request, res: Response): void => {
+  const entries = [...readJSON<AuditEntry>(AUDIT_LOG_FILE)].reverse();
+  const dayAgo  = Date.now() - 24 * 60 * 60 * 1000;
+
+  const todayEntries  = entries.filter(e => new Date(e.ts).getTime() >= dayAgo);
+  const todayFailed   = todayEntries.filter(e => e.action === "login_failed").length;
+  const todaySuccess  = todayEntries.filter(e => e.action === "login_success").length;
+
+  const failedByIp: Record<string, { count: number; lastTs: string }> = {};
+  for (const e of entries) {
+    if (e.action === "login_failed") {
+      const rec = failedByIp[e.ip];
+      if (!rec) {
+        failedByIp[e.ip] = { count: 1, lastTs: e.ts };
+      } else {
+        rec.count++;
+        if (new Date(e.ts) > new Date(rec.lastTs)) rec.lastTs = e.ts;
+      }
+    }
+  }
+
+  const suspiciousIps = Object.entries(failedByIp)
+    .filter(([, v]) => v.count >= 3)
+    .map(([ip, v]) => ({ ip, count: v.count, lastTs: v.lastTs }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 20);
+
+  res.json({
+    auditLog: entries.slice(0, 150),
+    stats: {
+      todayLogins:   todaySuccess,
+      todayFailed,
+      totalEvents:   entries.length,
+      suspiciousIps: suspiciousIps.length,
+    },
+    suspiciousIps,
+  });
+});
+
+// ── GET /api/admin/subscribers/export ─────────────────────────────────────────
+router.get("/admin/subscribers/export", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const rows = await db
+      .select()
+      .from(newsletterSubscribersTable)
+      .orderBy(desc(newsletterSubscribersTable.subscribedAt));
+
+    const header = "email,locale,subscribed_at\n";
+    const csv    = rows.map(r =>
+      `"${r.email}","${r.locale}","${r.subscribedAt.toISOString()}"`
+    ).join("\n");
+
+    audit(req.session.email ?? "admin", "subscribers_export", req);
+    res.setHeader("Content-Type", "text/csv");
+    res.setHeader("Content-Disposition", `attachment; filename="gozy-subscribers-${new Date().toISOString().slice(0,10)}.csv"`);
+    res.send(header + csv);
+  } catch (err) {
+    logger.error({ err }, "admin/subscribers/export: query failed");
+    res.status(500).json({ error: "Export failed." });
+  }
 });
 
 export default router;

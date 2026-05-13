@@ -51,7 +51,7 @@ app.use(
     cookie: {
       httpOnly: true,
       secure: IS_PROD,
-      sameSite: "lax",
+      sameSite: "strict",
     },
   }),
 );

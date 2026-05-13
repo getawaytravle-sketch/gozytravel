@@ -1,0 +1,160 @@
+Upgrade the Gozy Travel admin login and admin dashboard to a fully enterprise-grade secure admin system.
+
+==================================================
+LOGIN PAGE IMPROVEMENTS
+==================================================
+
+1. Hide real admin email
+Replace:
+admin@gozytravel.com
+
+With:
+example@example.com
+
+Do NOT expose any real emails anywhere in the UI.
+
+==================================================
+2. Remove persistent login option
+==================================================
+
+Delete completely:
+- "Keep me signed in for 7 days"
+- remember me functionality
+- long-lived sessions
+
+Use secure short sessions only.
+
+==================================================
+3. Improve Admin Login Security
+==================================================
+
+Add:
+- rate limiting
+- brute-force protection
+- login attempt limits
+- temporary lockout after failed attempts
+- CSRF protection
+- secure cookies
+- httpOnly cookies
+- SameSite strict
+- secure session handling
+
+==================================================
+4. Professional Login Experience
+==================================================
+
+Redesign the login page to look like:
+- Stripe Dashboard
+- Vercel Admin
+- Modern SaaS admin panel
+
+Style:
+- premium dark gradient
+- glassmorphism card
+- smooth animations
+- subtle glow effects
+- modern typography
+- responsive mobile UI
+
+==================================================
+5. Login Enhancements
+==================================================
+
+Add:
+- loading states
+- animated button
+- invalid credential handling
+- secure generic errors
+- keyboard accessibility
+
+==================================================
+ADMIN DASHBOARD UPGRADE
+==================================================
+
+Transform the dashboard into a real enterprise admin panel.
+
+==================================================
+SECTIONS
+==================================================
+
+1. Analytics Overview
+- live visitors
+- active users
+- searches today
+- bookings clicks
+- top destinations
+- revenue estimation
+
+2. Travel Analytics
+- top searched routes
+- trending countries
+- hotel popularity
+- flight click analytics
+
+3. User Management
+- admin users
+- user roles
+- permissions
+- session monitoring
+
+4. Content Management
+- destinations
+- hotels
+- reviews
+- translations
+- homepage sections
+
+5. Security Center
+- login attempts
+- blocked IPs
+- suspicious activity
+- security logs
+
+6. Newsletter Management
+- subscribers
+- export CSV
+- campaigns
+
+7. Contact Messages
+- inbox UI
+- status labels
+- reply tracking
+
+==================================================
+DESIGN REQUIREMENTS
+==================================================
+
+Use:
+- modern SaaS admin design
+- dark/light mode
+- responsive sidebar
+- animated charts
+- premium cards
+- smooth transitions
+- enterprise layout
+
+Inspired by:
+- Stripe
+- Linear
+- Vercel
+- Notion
+- Clerk dashboard
+
+==================================================
+TECHNICAL REQUIREMENTS
+==================================================
+
+- modular architecture
+- reusable components
+- scalable admin structure
+- protected routes
+- middleware auth checks
+- server-side validation
+- audit logging
+- session expiration
+
+==================================================
+IMPORTANT
+==================================================
+
+The admin panel must feel like a real production startup platform, not a template demo.
