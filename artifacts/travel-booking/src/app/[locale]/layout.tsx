@@ -128,11 +128,9 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <html lang={locale} dir={isRTL ? 'rtl' : 'ltr'} suppressHydrationWarning>
-      <head>
+      <body className="flex min-h-screen flex-col">
         <JsonLd data={travelAgencyJsonLd} />
         <JsonLd data={websiteJsonLd} />
-      </head>
-      <body className="flex min-h-screen flex-col">
         <NextIntlClientProvider messages={messages}>
           <Providers locale={locale}>
             <Navbar />
