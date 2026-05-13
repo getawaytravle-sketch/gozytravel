@@ -1,5 +1,6 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { runDataMigration } from "./lib/dataMigration";
 
 const rawPort = process.env["PORT"];
 
@@ -22,4 +23,8 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port }, "Server listening");
+
+  // Run one-time JSON → PostgreSQL data migration in the background.
+  // Each table is only populated if it is empty, making this idempotent.
+  void runDataMigration();
 });

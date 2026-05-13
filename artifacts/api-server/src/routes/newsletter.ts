@@ -1,32 +1,10 @@
 import { Router, type IRouter } from "express";
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
+import { db } from "@workspace/db";
+import { newsletterSubscribersTable } from "@workspace/db";
+import { count, eq } from "drizzle-orm";
 import { newsletterLimiter } from "../lib/rateLimiter";
 
 const router: IRouter = Router();
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_FILE = path.resolve(__dirname, "../data/subscribers.json");
-
-interface Subscriber {
-  email: string;
-  subscribedAt: string;
-  locale: string;
-}
-
-function readSubscribers(): Subscriber[] {
-  try {
-    const raw = fs.readFileSync(DATA_FILE, "utf8");
-    return JSON.parse(raw) as Subscriber[];
-  } catch {
-    return [];
-  }
-}
-
-function writeSubscribers(list: Subscriber[]): void {
-  fs.writeFileSync(DATA_FILE, JSON.stringify(list, null, 2), "utf8");
-}
 
 function sanitize(val: unknown): string {
   if (typeof val !== "string") return "";
@@ -35,12 +13,13 @@ function sanitize(val: unknown): string {
 
 // newsletterLimiter: 3 attempts per 10-min sliding window per IP, persistent.
 router.post("/newsletter/subscribe", newsletterLimiter, async (req, res): Promise<void> => {
+  // Honeypot
   if (req.body._hp && req.body._hp !== "") {
     res.status(201).json({ message: "Successfully subscribed!", email: "" });
     return;
   }
 
-  const email = sanitize(req.body.email ?? "");
+  const email  = sanitize(req.body.email ?? "");
   const locale = typeof req.body.locale === "string" ? req.body.locale.slice(0, 10) : "en";
 
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -48,27 +27,35 @@ router.post("/newsletter/subscribe", newsletterLimiter, async (req, res): Promis
     return;
   }
 
-  const subscribers = readSubscribers();
-  const alreadyExists = subscribers.some((s) => s.email === email);
-  if (alreadyExists) {
-    res.status(409).json({ error: "This email is already subscribed." });
+  try {
+    await db.insert(newsletterSubscribersTable).values({ email, locale });
+  } catch (err: unknown) {
+    // Detect PG unique/PK constraint violation (code 23505) regardless of wrapping depth
+    const isDuplicate =
+      (err as { code?: string }).code === "23505" ||
+      (err as { cause?: { code?: string } }).cause?.code === "23505" ||
+      String(err).includes("duplicate key");
+
+    if (isDuplicate) {
+      res.status(409).json({ error: "This email is already subscribed." });
+      return;
+    }
+    req.log.error({ err, email }, "newsletter: DB insert failed");
+    res.status(500).json({ error: "Subscription failed. Please try again." });
     return;
   }
 
-  subscribers.push({ email, subscribedAt: new Date().toISOString(), locale });
-  writeSubscribers(subscribers);
-
   req.log.info({ email, locale }, "New newsletter subscriber");
-
-  res.status(201).json({
-    message: "Successfully subscribed to the newsletter!",
-    email,
-  });
+  res.status(201).json({ message: "Successfully subscribed to the newsletter!", email });
 });
 
-router.get("/newsletter/subscribers/count", (_req, res) => {
-  const subscribers = readSubscribers();
-  res.json({ count: subscribers.length });
+router.get("/newsletter/subscribers/count", async (_req, res): Promise<void> => {
+  try {
+    const [result] = await db.select({ count: count() }).from(newsletterSubscribersTable);
+    res.json({ count: result?.count ?? 0 });
+  } catch {
+    res.json({ count: 0 });
+  }
 });
 
 export default router;

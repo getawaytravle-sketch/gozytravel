@@ -1,0 +1,157 @@
+Design and implement a professional scalable database schema architecture for Gozy Travel.
+
+GOAL:
+Transform the project from simple JSON/local storage into a production-grade backend-ready architecture.
+
+IMPORTANT:
+The architecture must be migration-ready for future:
+- PostgreSQL
+- Supabase
+- PlanetScale
+- external databases
+
+==================================================
+CREATE DATABASE SCHEMA FOR:
+==================================================
+
+1. USERS
+- id
+- name
+- email
+- password_hash
+- role
+- locale
+- created_at
+- updated_at
+
+2. ADMIN_USERS
+- id
+- email
+- password_hash
+- role
+- last_login
+- created_at
+
+3. DESTINATIONS
+- id
+- slug
+- name_ar
+- name_en
+- country_ar
+- country_en
+- description_ar
+- description_en
+- image
+- weather
+- temperature
+- featured
+- trending
+- created_at
+
+4. HOTELS
+- id
+- destination_id
+- name_ar
+- name_en
+- stars
+- image
+- price
+- currency
+- amenities
+- featured
+- created_at
+
+5. REVIEWS
+- id
+- user_id
+- hotel_id
+- destination_id
+- rating
+- review_text
+- locale
+- approved
+- created_at
+
+6. ANALYTICS
+- id
+- page
+- locale
+- device
+- ip_hash
+- referrer
+- created_at
+
+7. SEARCHES
+- id
+- origin
+- destination
+- departure_date
+- return_date
+- passengers
+- locale
+- created_at
+
+8. CONTACT_MESSAGES
+- id
+- first_name
+- last_name
+- email
+- subject
+- message
+- created_at
+
+9. NEWSLETTER_SUBSCRIBERS
+- id
+- email
+- locale
+- created_at
+
+==================================================
+ARCHITECTURE REQUIREMENTS
+==================================================
+
+- Strong typing
+- Validation schemas
+- Clean folder structure
+- Reusable models
+- Repository pattern
+- Service layer preparation
+- API-ready structure
+
+==================================================
+DATA RELATIONS
+==================================================
+
+Create proper relationships:
+- hotels belong to destinations
+- reviews belong to users/hotels
+- analytics linked properly
+- scalable relational structure
+
+==================================================
+SECURITY
+==================================================
+
+- Input validation
+- Safe data handling
+- Sanitization preparation
+- Injection-safe architecture
+
+==================================================
+FUTURE READINESS
+==================================================
+
+Prepare for:
+- Travelpayouts integration
+- bookings
+- payments
+- user accounts
+- loyalty systems
+- mobile app APIs
+
+==================================================
+IMPORTANT
+==================================================
+
+Do NOT keep random JSON structures.
+Create a clean scalable architecture suitable for a real startup platform.

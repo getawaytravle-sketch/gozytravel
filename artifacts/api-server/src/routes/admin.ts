@@ -5,17 +5,22 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { logger } from "../lib/logger";
 import { adminLoginLimiter, resetLoginLimit } from "../lib/rateLimiter";
+import { db } from "@workspace/db";
+import {
+  newsletterSubscribersTable,
+  contactMessagesTable,
+  analyticsEventsTable,
+  reviewsTable,
+} from "@workspace/db";
+import { count, eq, desc, gte, sql, and } from "drizzle-orm";
 
 const router: IRouter = Router();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const DATA_DIR = path.resolve(__dirname, "../data");
-const SUBSCRIBERS_FILE = path.join(DATA_DIR, "subscribers.json");
-const MESSAGES_FILE   = path.join(DATA_DIR, "messages.json");
-const ANALYTICS_FILE  = path.join(DATA_DIR, "analytics.json");
+// Admin users and audit log remain in JSON — the auth system works, migration adds risk.
+const DATA_DIR        = path.resolve(__dirname, "../data");
 const ADMIN_USERS_FILE = path.join(DATA_DIR, "admin-users.json");
 const AUDIT_LOG_FILE  = path.join(DATA_DIR, "admin-audit.json");
-const REVIEWS_FILE    = path.join(DATA_DIR, "reviews.json");
 
 const ADMIN_EMAIL    = process.env["ADMIN_EMAIL"]    ?? "admin@gozytravel.com";
 const ADMIN_PASSWORD = process.env["ADMIN_PASSWORD"] ?? "REDACTED";
@@ -38,21 +43,6 @@ interface AuditEntry {
   userAgent: string;
 }
 
-interface Review {
-  id: string;
-  type: "hotel" | "destination";
-  targetId: string;
-  userName: string;
-  email: string;
-  rating: number;
-  title: string;
-  text: string;
-  locale: string;
-  helpful: number;
-  status: "approved" | "pending" | "rejected";
-  createdAt: string;
-}
-
 // ── Session augmentation ──────────────────────────────────────────────────────
 declare module "express-session" {
   interface SessionData {
@@ -62,7 +52,7 @@ declare module "express-session" {
   }
 }
 
-// ── Data helpers ──────────────────────────────────────────────────────────────
+// ── JSON helpers (admin users + audit log only) ───────────────────────────────
 function readJSON<T>(file: string): T[] {
   try {
     if (!fs.existsSync(file)) return [];
@@ -97,7 +87,7 @@ async function initAdminUsers(): Promise<void> {
 
 void initAdminUsers();
 
-// ── Audit logging ─────────────────────────────────────────────────────────────
+// ── Audit logging (append-only JSON log) ─────────────────────────────────────
 function audit(email: string, action: string, req: Request): void {
   const entries = readJSON<AuditEntry>(AUDIT_LOG_FILE);
   entries.push({
@@ -115,10 +105,7 @@ function audit(email: string, action: string, req: Request): void {
 
 // ── requireAdmin middleware ───────────────────────────────────────────────────
 export function requireAdmin(req: Request, res: Response, next: NextFunction): void {
-  if (req.session?.adminId) {
-    next();
-    return;
-  }
+  if (req.session?.adminId) { next(); return; }
   res.status(401).json({ error: "Unauthorized" });
 }
 
@@ -132,10 +119,8 @@ function getIP(req: Request): string {
 }
 
 // ── POST /api/admin/login ─────────────────────────────────────────────────────
-// adminLoginLimiter: 5 attempts per 15-min sliding window per IP, persistent.
 router.post("/admin/login", adminLoginLimiter, (req: Request, res: Response): void => {
   const ip = getIP(req);
-
   const { email, password } = req.body as { email?: string; password?: string };
   if (!email || !password) {
     res.status(400).json({ error: "Email and password are required." });
@@ -146,7 +131,6 @@ router.post("/admin/login", adminLoginLimiter, (req: Request, res: Response): vo
   const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
 
   void (async () => {
-    // Always run bcrypt compare to prevent timing attacks
     const dummyHash = "$2a$12$dummy.hash.for.timing.attack.prevention.only.XXXXXXXXXXXXXXXX";
     const hash = user?.passwordHash ?? dummyHash;
     const valid = await bcrypt.compare(password, hash);
@@ -157,30 +141,22 @@ router.post("/admin/login", adminLoginLimiter, (req: Request, res: Response): vo
       return;
     }
 
-    // Regenerate session to prevent fixation
     req.session.regenerate((err) => {
-      if (err) {
-        res.status(500).json({ error: "Session error." });
-        return;
-      }
+      if (err) { res.status(500).json({ error: "Session error." }); return; }
 
       req.session.adminId = user.id;
-      req.session.email = user.email;
-      req.session.role = user.role;
+      req.session.email   = user.email;
+      req.session.role    = user.role;
 
       const rememberMe = (req.body as { rememberMe?: boolean }).rememberMe;
-      if (rememberMe) {
-        req.session.cookie.maxAge = 7 * 24 * 60 * 60 * 1000;
-      }
+      if (rememberMe) req.session.cookie.maxAge = 7 * 24 * 60 * 60 * 1000;
 
-      // Update last login
       const idx = users.findIndex(u => u.id === user.id);
       if (idx >= 0) {
         users[idx]!.lastLogin = new Date().toISOString();
         writeJSON(ADMIN_USERS_FILE, users);
       }
 
-      // Clear brute-force state on successful login
       void resetLoginLimit(ip);
       audit(user.email, "login_success", req);
       res.json({ ok: true, email: user.email });
@@ -204,98 +180,190 @@ router.get("/admin/verify", requireAdmin, (req: Request, res: Response): void =>
 });
 
 // ── GET /api/admin/stats ──────────────────────────────────────────────────────
-router.get("/admin/stats", requireAdmin, (_req: Request, res: Response): void => {
-  const subscribers = readJSON<unknown>(SUBSCRIBERS_FILE);
-  const messages    = readJSON<unknown>(MESSAGES_FILE);
-  const analytics   = readJSON<{ ts: number }>(ANALYTICS_FILE);
-  const reviews     = readJSON<Review>(REVIEWS_FILE);
-  const now = Date.now();
-  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
-  res.json({
-    subscribers: subscribers.length,
-    messages: messages.length,
-    destinations: 12,
-    hotels: 18,
-    reviews: reviews.filter(r => r.status === "approved").length,
-    pendingReviews: reviews.filter(r => r.status === "pending").length,
-    visitorsToday:  analytics.filter(e => e.ts >= todayStart.getTime()).length,
-    visitorsWeek:   analytics.filter(e => e.ts >= now - 7  * 86400000).length,
-    visitorsMonth:  analytics.filter(e => e.ts >= now - 30 * 86400000).length,
-    visitorsTotal:  analytics.length,
-  });
+router.get("/admin/stats", requireAdmin, async (_req: Request, res: Response): Promise<void> => {
+  try {
+    const now        = new Date();
+    const todayStart = new Date(now); todayStart.setHours(0, 0, 0, 0);
+    const weekAgo    = new Date(now.getTime() - 7  * 86_400_000);
+    const monthAgo   = new Date(now.getTime() - 30 * 86_400_000);
+
+    const [
+      [subCount], [msgCount],
+      [reviewsApproved], [reviewsPending],
+      [visitorsTotal], [visitorsToday], [visitorsWeek], [visitorsMonth],
+    ] = await Promise.all([
+      db.select({ count: count() }).from(newsletterSubscribersTable),
+      db.select({ count: count() }).from(contactMessagesTable),
+      db.select({ count: count() }).from(reviewsTable).where(eq(reviewsTable.status, "approved")),
+      db.select({ count: count() }).from(reviewsTable).where(eq(reviewsTable.status, "pending")),
+      db.select({ count: count() }).from(analyticsEventsTable),
+      db.select({ count: count() }).from(analyticsEventsTable).where(gte(analyticsEventsTable.occurredAt, todayStart)),
+      db.select({ count: count() }).from(analyticsEventsTable).where(gte(analyticsEventsTable.occurredAt, weekAgo)),
+      db.select({ count: count() }).from(analyticsEventsTable).where(gte(analyticsEventsTable.occurredAt, monthAgo)),
+    ]);
+
+    res.json({
+      subscribers:    subCount?.count      ?? 0,
+      messages:       msgCount?.count      ?? 0,
+      destinations:   12,
+      hotels:         18,
+      reviews:        reviewsApproved?.count ?? 0,
+      pendingReviews: reviewsPending?.count  ?? 0,
+      visitorsToday:  visitorsToday?.count   ?? 0,
+      visitorsWeek:   visitorsWeek?.count    ?? 0,
+      visitorsMonth:  visitorsMonth?.count   ?? 0,
+      visitorsTotal:  visitorsTotal?.count   ?? 0,
+    });
+  } catch (err) {
+    logger.error({ err }, "admin/stats: DB query failed");
+    res.status(500).json({ error: "Failed to load stats." });
+  }
 });
 
 // ── GET /api/admin/analytics ──────────────────────────────────────────────────
-router.get("/admin/analytics", requireAdmin, (_req: Request, res: Response): void => {
-  interface AnalyticsEvent { path: string; locale: string; device: string; referrer: string; ts: number; }
-  const events = readJSON<AnalyticsEvent>(ANALYTICS_FILE);
-  const now = Date.now();
-  const todayStart = new Date(); todayStart.setHours(0, 0, 0, 0);
+router.get("/admin/analytics", requireAdmin, async (_req: Request, res: Response): Promise<void> => {
+  try {
+    const now        = new Date();
+    const todayStart = new Date(now); todayStart.setHours(0, 0, 0, 0);
+    const weekAgo    = new Date(now.getTime() - 7  * 86_400_000);
+    const monthAgo   = new Date(now.getTime() - 30 * 86_400_000);
 
-  const dailyMap = new Map<string, number>();
-  for (let i = 29; i >= 0; i--) {
-    const key = new Date(now - i * 86400000).toISOString().split("T")[0]!;
-    dailyMap.set(key, 0);
-  }
-  for (const e of events) {
-    const key = new Date(e.ts).toISOString().split("T")[0]!;
-    if (dailyMap.has(key)) dailyMap.set(key, (dailyMap.get(key) ?? 0) + 1);
-  }
+    const [
+      [totalResult], [todayResult], [weekResult], [monthResult],
+      dailyRows, topPages, locales, devices,
+    ] = await Promise.all([
+      db.select({ count: count() }).from(analyticsEventsTable),
+      db.select({ count: count() }).from(analyticsEventsTable).where(gte(analyticsEventsTable.occurredAt, todayStart)),
+      db.select({ count: count() }).from(analyticsEventsTable).where(gte(analyticsEventsTable.occurredAt, weekAgo)),
+      db.select({ count: count() }).from(analyticsEventsTable).where(gte(analyticsEventsTable.occurredAt, monthAgo)),
 
-  const pageMap   = new Map<string, number>();
-  const localeMap = new Map<string, number>();
-  const deviceMap = new Map<string, number>();
-  for (const e of events) {
-    pageMap.set(e.path, (pageMap.get(e.path) ?? 0) + 1);
-    const l = e.locale ?? "unknown"; localeMap.set(l, (localeMap.get(l) ?? 0) + 1);
-    const d = e.device ?? "unknown"; deviceMap.set(d, (deviceMap.get(d) ?? 0) + 1);
-  }
+      // Daily visitors — last 30 days
+      db.select({
+        date:  sql<string>`TO_CHAR(${analyticsEventsTable.occurredAt}, 'MM-DD')`,
+        count: sql<number>`COUNT(*)::int`,
+      })
+        .from(analyticsEventsTable)
+        .where(gte(analyticsEventsTable.occurredAt, monthAgo))
+        .groupBy(sql`DATE(${analyticsEventsTable.occurredAt})`, sql`TO_CHAR(${analyticsEventsTable.occurredAt}, 'MM-DD')`)
+        .orderBy(sql`DATE(${analyticsEventsTable.occurredAt})`),
 
-  res.json({
-    today:  events.filter(e => e.ts >= todayStart.getTime()).length,
-    week:   events.filter(e => e.ts >= now - 7  * 86400000).length,
-    month:  events.filter(e => e.ts >= now - 30 * 86400000).length,
-    total:  events.length,
-    dailyVisitors: [...dailyMap.entries()].map(([date, count]) => ({ date: date.slice(5), count })),
-    topPages: [...pageMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([path, count]) => ({ path, count })),
-    locales: [...localeMap.entries()].sort((a, b) => b[1] - a[1]).map(([locale, count]) => ({ locale, count })),
-    devices: [...deviceMap.entries()].sort((a, b) => b[1] - a[1]).map(([device, count]) => ({ device, count })),
-  });
+      // Top pages
+      db.select({
+        path:  analyticsEventsTable.path,
+        count: sql<number>`COUNT(*)::int`,
+      })
+        .from(analyticsEventsTable)
+        .groupBy(analyticsEventsTable.path)
+        .orderBy(desc(sql`COUNT(*)`))
+        .limit(8),
+
+      // Locale breakdown
+      db.select({
+        locale: analyticsEventsTable.locale,
+        count:  sql<number>`COUNT(*)::int`,
+      })
+        .from(analyticsEventsTable)
+        .groupBy(analyticsEventsTable.locale)
+        .orderBy(desc(sql`COUNT(*)`)),
+
+      // Device breakdown
+      db.select({
+        device: analyticsEventsTable.device,
+        count:  sql<number>`COUNT(*)::int`,
+      })
+        .from(analyticsEventsTable)
+        .groupBy(analyticsEventsTable.device)
+        .orderBy(desc(sql`COUNT(*)`)),
+    ]);
+
+    res.json({
+      today:         todayResult?.count  ?? 0,
+      week:          weekResult?.count   ?? 0,
+      month:         monthResult?.count  ?? 0,
+      total:         totalResult?.count  ?? 0,
+      dailyVisitors: dailyRows,
+      topPages,
+      locales,
+      devices,
+    });
+  } catch (err) {
+    logger.error({ err }, "admin/analytics: DB query failed");
+    res.status(500).json({ error: "Failed to load analytics." });
+  }
 });
 
 // ── GET /api/admin/subscribers ────────────────────────────────────────────────
-router.get("/admin/subscribers", requireAdmin, (_req: Request, res: Response): void => {
-  res.json([...readJSON<unknown>(SUBSCRIBERS_FILE)].reverse());
+router.get("/admin/subscribers", requireAdmin, async (_req: Request, res: Response): Promise<void> => {
+  try {
+    const rows = await db
+      .select()
+      .from(newsletterSubscribersTable)
+      .orderBy(desc(newsletterSubscribersTable.subscribedAt));
+    res.json(rows);
+  } catch (err) {
+    logger.error({ err }, "admin/subscribers: query failed");
+    res.status(500).json({ error: "Failed to load subscribers." });
+  }
 });
 
 // ── GET /api/admin/messages ───────────────────────────────────────────────────
-router.get("/admin/messages", requireAdmin, (_req: Request, res: Response): void => {
-  res.json([...readJSON<unknown>(MESSAGES_FILE)].reverse());
+router.get("/admin/messages", requireAdmin, async (_req: Request, res: Response): Promise<void> => {
+  try {
+    const rows = await db
+      .select()
+      .from(contactMessagesTable)
+      .orderBy(desc(contactMessagesTable.createdAt));
+    res.json(rows);
+  } catch (err) {
+    logger.error({ err }, "admin/messages: query failed");
+    res.status(500).json({ error: "Failed to load messages." });
+  }
 });
 
 // ── GET /api/admin/reviews ────────────────────────────────────────────────────
-router.get("/admin/reviews", requireAdmin, (req: Request, res: Response): void => {
-  const { status } = req.query as { status?: string };
-  let reviews = readJSON<Review>(REVIEWS_FILE);
-  if (status) reviews = reviews.filter(r => r.status === status);
-  res.json([...reviews].reverse());
+router.get("/admin/reviews", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const { status } = req.query as { status?: string };
+
+    const rows = await db
+      .select()
+      .from(reviewsTable)
+      .where(status ? eq(reviewsTable.status, status) : undefined)
+      .orderBy(desc(reviewsTable.createdAt));
+
+    // Map internal `body` field to `text` for dashboard compatibility
+    res.json(rows.map(({ body, ...r }) => ({ ...r, text: body })));
+  } catch (err) {
+    logger.error({ err }, "admin/reviews: query failed");
+    res.status(500).json({ error: "Failed to load reviews." });
+  }
 });
 
 // ── PATCH /api/admin/reviews/:id ──────────────────────────────────────────────
-router.patch("/admin/reviews/:id", requireAdmin, (req: Request, res: Response): void => {
-  const { id } = req.params as { id: string };
-  const { status } = req.body as { status?: "approved" | "rejected" };
+router.patch("/admin/reviews/:id", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const { id }     = req.params as { id: string };
+  const { status } = req.body   as { status?: "approved" | "rejected" };
+
   if (!status || !["approved", "rejected"].includes(status)) {
     res.status(400).json({ error: "status must be approved or rejected" });
     return;
   }
-  const reviews = readJSON<Review>(REVIEWS_FILE);
-  const idx = reviews.findIndex(r => r.id === id);
-  if (idx === -1) { res.status(404).json({ error: "Review not found" }); return; }
-  reviews[idx]!.status = status;
-  writeJSON(REVIEWS_FILE, reviews);
-  audit(req.session.email ?? "admin", `review_${status}:${id}`, req);
-  res.json({ ok: true, review: reviews[idx] });
+
+  try {
+    const [updated] = await db
+      .update(reviewsTable)
+      .set({ status })
+      .where(eq(reviewsTable.id, id))
+      .returning();
+
+    if (!updated) { res.status(404).json({ error: "Review not found" }); return; }
+
+    audit(req.session.email ?? "admin", `review_${status}:${id}`, req);
+    res.json({ ok: true, review: { ...updated, text: updated.body } });
+  } catch (err) {
+    logger.error({ err, id }, "admin/reviews PATCH: update failed");
+    res.status(500).json({ error: "Failed to update review." });
+  }
 });
 
 // ── GET /api/admin/audit ──────────────────────────────────────────────────────

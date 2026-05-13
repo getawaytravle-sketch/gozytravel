@@ -1,118 +1,102 @@
 import { Router, type IRouter, type Request, type Response } from "express";
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
 import { randomUUID } from "crypto";
+import { db } from "@workspace/db";
+import { reviewsTable } from "@workspace/db";
+import { eq, and, desc, sql, avg, count } from "drizzle-orm";
+import { reviewsLimiter } from "../lib/rateLimiter";
 
 const router: IRouter = Router();
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const DATA_DIR = path.resolve(__dirname, "../data");
-const REVIEWS_FILE = path.join(DATA_DIR, "reviews.json");
 
-interface Review {
-  id: string;
-  type: "hotel" | "destination";
-  targetId: string;
-  userName: string;
-  email: string;
-  rating: number;
-  title: string;
-  text: string;
-  locale: string;
-  helpful: number;
-  status: "approved" | "pending" | "rejected";
-  createdAt: string;
-}
-
-function readReviews(): Review[] {
-  try {
-    if (!fs.existsSync(REVIEWS_FILE)) return [];
-    return JSON.parse(fs.readFileSync(REVIEWS_FILE, "utf8")) as Review[];
-  } catch {
-    return [];
-  }
-}
-
-function writeReviews(data: Review[]): void {
-  if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(REVIEWS_FILE, JSON.stringify(data, null, 2));
-}
-
-// ── Rate limiting for submissions ─────────────────────────────────────────────
-const submitAttempts = new Map<string, { count: number; resetAt: number }>();
-
-function canSubmit(ip: string): boolean {
-  const now = Date.now();
-  const entry = submitAttempts.get(ip);
-  if (!entry || now > entry.resetAt) {
-    submitAttempts.set(ip, { count: 1, resetAt: now + 60 * 60 * 1000 });
-    return true;
-  }
-  entry.count++;
-  return entry.count <= 3;
+// Map DB row (body field) to public API shape (text field) for backward compat
+function toPublicReview(r: typeof reviewsTable.$inferSelect, includeEmail = false) {
+  const { body, email, ...rest } = r;
+  return includeEmail
+    ? { ...rest, text: body, email }
+    : { ...rest, text: body };
 }
 
 // ── GET /api/reviews ──────────────────────────────────────────────────────────
-router.get("/reviews", (req: Request, res: Response): void => {
+router.get("/reviews", async (req: Request, res: Response): Promise<void> => {
   const { type, targetId, limit: rawLimit } = req.query as {
-    type?: string;
-    targetId?: string;
-    limit?: string;
+    type?: string; targetId?: string; limit?: string;
   };
 
-  let reviews = readReviews().filter(r => r.status === "approved");
-
-  if (type) reviews = reviews.filter(r => r.type === type);
-  if (targetId) reviews = reviews.filter(r => r.targetId === targetId);
-
   const limit = Math.min(parseInt(rawLimit ?? "20", 10) || 20, 50);
-  const sorted = [...reviews].sort((a, b) => b.helpful - a.helpful).slice(0, limit);
 
-  // Strip email from public response
-  res.json(sorted.map(({ email: _email, ...r }) => r));
+  try {
+    const conditions = [eq(reviewsTable.status, "approved")];
+    if (type)     conditions.push(eq(reviewsTable.type, type));
+    if (targetId) conditions.push(eq(reviewsTable.targetId, targetId));
+
+    const rows = await db
+      .select()
+      .from(reviewsTable)
+      .where(and(...conditions))
+      .orderBy(desc(reviewsTable.helpful))
+      .limit(limit);
+
+    res.json(rows.map(r => toPublicReview(r)));
+  } catch (err) {
+    req.log.error({ err }, "reviews: GET failed");
+    res.status(500).json({ error: "Failed to load reviews." });
+  }
 });
 
 // ── GET /api/reviews/summary ──────────────────────────────────────────────────
-router.get("/reviews/summary", (req: Request, res: Response): void => {
+router.get("/reviews/summary", async (req: Request, res: Response): Promise<void> => {
   const { type, targetId } = req.query as { type?: string; targetId?: string };
-  let reviews = readReviews().filter(r => r.status === "approved");
-  if (type) reviews = reviews.filter(r => r.type === type);
-  if (targetId) reviews = reviews.filter(r => r.targetId === targetId);
 
-  if (reviews.length === 0) {
-    res.json({ count: 0, average: 0, distribution: {} });
-    return;
+  try {
+    const conditions = [eq(reviewsTable.status, "approved")];
+    if (type)     conditions.push(eq(reviewsTable.type, type));
+    if (targetId) conditions.push(eq(reviewsTable.targetId, targetId));
+
+    const [summary] = await db
+      .select({
+        count:   count(),
+        average: avg(reviewsTable.rating),
+      })
+      .from(reviewsTable)
+      .where(and(...conditions));
+
+    if (!summary || summary.count === 0) {
+      res.json({ count: 0, average: 0, distribution: {} });
+      return;
+    }
+
+    // Distribution breakdown
+    const dist = await db
+      .select({
+        rating: reviewsTable.rating,
+        count:  sql<number>`COUNT(*)::int`,
+      })
+      .from(reviewsTable)
+      .where(and(...conditions))
+      .groupBy(reviewsTable.rating);
+
+    const distribution: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    for (const d of dist) {
+      if (d.rating >= 1 && d.rating <= 5) distribution[d.rating] = d.count;
+    }
+
+    res.json({
+      count:    summary.count,
+      average:  Math.round(Number(summary.average ?? 0) * 10) / 10,
+      distribution,
+    });
+  } catch (err) {
+    req.log.error({ err }, "reviews/summary: query failed");
+    res.status(500).json({ error: "Failed to load review summary." });
   }
-
-  const distribution: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-  let sum = 0;
-  for (const r of reviews) {
-    sum += r.rating;
-    const key = Math.round(r.rating) as 1 | 2 | 3 | 4 | 5;
-    if (key >= 1 && key <= 5) distribution[key] = (distribution[key] ?? 0) + 1;
-  }
-
-  res.json({
-    count: reviews.length,
-    average: Math.round((sum / reviews.length) * 10) / 10,
-    distribution,
-  });
 });
 
 // ── POST /api/reviews ─────────────────────────────────────────────────────────
-router.post("/reviews", (req: Request, res: Response): void => {
-  const ip =
-    (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() ??
-    req.socket.remoteAddress ??
-    "unknown";
-
-  if (!canSubmit(ip)) {
-    res.status(429).json({ error: "Too many submissions. Try again later." });
-    return;
-  }
-
-  const { type, targetId, userName, email, rating, title, text, locale } =
-    req.body as Partial<Review>;
+// reviewsLimiter: 3 submissions per hour per IP, persistent.
+router.post("/reviews", reviewsLimiter, async (req: Request, res: Response): Promise<void> => {
+  const { type, targetId, userName, email, rating, title, text, locale } = req.body as {
+    type?: string; targetId?: string; userName?: string; email?: string;
+    rating?: number; title?: string; text?: string; locale?: string;
+  };
 
   if (
     !type || !["hotel", "destination"].includes(type) ||
@@ -127,37 +111,50 @@ router.post("/reviews", (req: Request, res: Response): void => {
     return;
   }
 
-  const review: Review = {
-    id: randomUUID(),
-    type,
-    targetId: targetId.trim().toLowerCase(),
-    userName: userName.trim().slice(0, 80),
-    email: email.trim().toLowerCase().slice(0, 200),
-    rating: Math.round(rating),
-    title: title.trim().slice(0, 120),
-    text: text.trim().slice(0, 2000),
-    locale: (locale ?? "en").slice(0, 5),
-    helpful: 0,
-    status: "pending",
-    createdAt: new Date().toISOString(),
-  };
-
-  const reviews = readReviews();
-  reviews.push(review);
-  writeReviews(reviews);
+  try {
+    await db.insert(reviewsTable).values({
+      id:       randomUUID(),
+      type,
+      targetId: targetId.trim().toLowerCase(),
+      userName: userName.trim().slice(0, 80),
+      email:    email.trim().toLowerCase().slice(0, 200),
+      rating:   Math.round(rating),
+      title:    title.trim().slice(0, 120),
+      body:     text.trim().slice(0, 2000),
+      locale:   (locale ?? "en").slice(0, 5),
+      helpful:  0,
+      status:   "pending",
+    });
+  } catch (err) {
+    req.log.error({ err }, "reviews: POST insert failed");
+    res.status(500).json({ error: "Failed to submit review. Please try again." });
+    return;
+  }
 
   res.status(201).json({ ok: true, message: "Review submitted and awaiting moderation." });
 });
 
 // ── POST /api/reviews/:id/helpful ─────────────────────────────────────────────
-router.post("/reviews/:id/helpful", (req: Request, res: Response): void => {
+router.post("/reviews/:id/helpful", async (req: Request, res: Response): Promise<void> => {
   const { id } = req.params as { id: string };
-  const reviews = readReviews();
-  const idx = reviews.findIndex(r => r.id === id && r.status === "approved");
-  if (idx === -1) { res.status(404).json({ error: "Review not found." }); return; }
-  reviews[idx]!.helpful += 1;
-  writeReviews(reviews);
-  res.json({ ok: true, helpful: reviews[idx]!.helpful });
+
+  try {
+    const [updated] = await db
+      .update(reviewsTable)
+      .set({ helpful: sql`${reviewsTable.helpful} + 1` })
+      .where(and(eq(reviewsTable.id, id), eq(reviewsTable.status, "approved")))
+      .returning({ helpful: reviewsTable.helpful });
+
+    if (!updated) {
+      res.status(404).json({ error: "Review not found." });
+      return;
+    }
+
+    res.json({ ok: true, helpful: updated.helpful });
+  } catch (err) {
+    req.log.error({ err, id }, "reviews/helpful: update failed");
+    res.status(500).json({ error: "Failed to update review." });
+  }
 });
 
 export default router;

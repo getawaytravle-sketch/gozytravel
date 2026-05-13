@@ -1,35 +1,10 @@
 import { Router, type IRouter } from "express";
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
+import { randomUUID } from "crypto";
+import { db } from "@workspace/db";
+import { contactMessagesTable } from "@workspace/db";
 import { contactLimiter } from "../lib/rateLimiter";
 
 const router: IRouter = Router();
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const MESSAGES_FILE = path.resolve(__dirname, "../data/messages.json");
-
-interface ContactMessage {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  subject: string;
-  message: string;
-  createdAt: string;
-}
-
-function readMessages(): ContactMessage[] {
-  try {
-    const raw = fs.readFileSync(MESSAGES_FILE, "utf8");
-    return JSON.parse(raw) as ContactMessage[];
-  } catch {
-    return [];
-  }
-}
-
-function writeMessages(list: ContactMessage[]): void {
-  fs.writeFileSync(MESSAGES_FILE, JSON.stringify(list, null, 2), "utf8");
-}
 
 function sanitize(val: unknown): string {
   if (typeof val !== "string") return "";
@@ -38,6 +13,7 @@ function sanitize(val: unknown): string {
 
 // contactLimiter: 5 messages per 15-min sliding window per IP, persistent.
 router.post("/contact", contactLimiter, async (req, res): Promise<void> => {
+  // Honeypot — bots fill hidden fields, humans don't
   if (req.body._hp && req.body._hp !== "") {
     res.status(201).json({ ok: true });
     return;
@@ -65,18 +41,20 @@ router.post("/contact", contactLimiter, async (req, res): Promise<void> => {
     return;
   }
 
-  const messages = readMessages();
-  const newMsg: ContactMessage = {
-    id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    firstName,
-    lastName,
-    email,
-    subject,
-    message,
-    createdAt: new Date().toISOString(),
-  };
-  messages.push(newMsg);
-  writeMessages(messages);
+  try {
+    await db.insert(contactMessagesTable).values({
+      id: `msg-${Date.now()}-${randomUUID().slice(0, 8)}`,
+      firstName,
+      lastName,
+      email,
+      subject,
+      message,
+    });
+  } catch (err) {
+    req.log.error({ err, from: email }, "contact: DB insert failed");
+    res.status(500).json({ error: "Failed to save message. Please try again." });
+    return;
+  }
 
   req.log.info({ from: email, subject }, "New contact message saved");
   res.status(201).json({ ok: true });

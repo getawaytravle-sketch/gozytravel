@@ -41,6 +41,11 @@ export const LIMITS = {
     max:              Number(process.env["RL_NEWSLETTER_MAX"]        ?? 3),
     message:          "Too many subscription attempts. Please wait a few minutes.",
   },
+  reviews: {
+    windowMs:         Number(process.env["RL_REVIEWS_WINDOW_MS"] ?? 60 * 60 * 1000),
+    max:              Number(process.env["RL_REVIEWS_MAX"]        ?? 3),
+    message:          "Too many review submissions. Please try again later.",
+  },
   api: {
     windowMs:         Number(process.env["RL_API_WINDOW_MS"] ?? 60 * 1000),
     max:              Number(process.env["RL_API_MAX"]        ?? 120),
@@ -283,6 +288,7 @@ function buildLimiter(
 const adminLoginStore = new PgRateLimitStore("adminLogin", LIMITS.adminLogin.windowMs);
 const contactStore    = new PgRateLimitStore("contact",    LIMITS.contact.windowMs);
 const newsletterStore = new PgRateLimitStore("newsletter", LIMITS.newsletter.windowMs);
+const reviewsStore    = new PgRateLimitStore("reviews",    LIMITS.reviews.windowMs);
 const apiStore        = new PgRateLimitStore("api",        LIMITS.api.windowMs);
 
 /** POST /api/admin/login — 5 attempts per 15 min per IP */
@@ -293,6 +299,9 @@ export const contactLimiter = buildLimiter("contact", { store: contactStore });
 
 /** POST /api/newsletter/subscribe — 3 attempts per 10 min per IP */
 export const newsletterLimiter = buildLimiter("newsletter", { store: newsletterStore });
+
+/** POST /api/reviews — 3 submissions per hour per IP */
+export const reviewsLimiter = buildLimiter("reviews", { store: reviewsStore });
 
 /** Global API — 120 requests per minute per IP (applied in app.ts) */
 export const apiLimiter = buildLimiter("api", { store: apiStore });
