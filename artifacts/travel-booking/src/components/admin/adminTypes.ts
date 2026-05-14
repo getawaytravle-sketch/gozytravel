@@ -66,7 +66,7 @@ export interface AffiliateAnalytics {
 
 export type AdminSection =
   | 'dashboard' | 'analytics'
-  | 'users' | 'roles' | 'reviews'
+  | 'users' | 'roles' | 'reviews' | 'loyalty'
   | 'destinations' | 'hotels' | 'deals' | 'blog' | 'homepage'
   | 'affiliate' | 'revenue' | 'newsletter' | 'messages' | 'notifications'
   | 'media' | 'seo'

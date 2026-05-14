@@ -1,5 +1,6 @@
 import { Router, type Request, type Response } from "express";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import rateLimit from "express-rate-limit";
 import { db } from "@workspace/db";
 import {
@@ -9,6 +10,17 @@ import { eq } from "drizzle-orm";
 import { logger } from "../lib/logger";
 import { sendVerificationEmail, sendPasswordResetEmail } from "../lib/email";
 import { generateToken, requireUser } from "../lib/userSession";
+
+// ── In-memory signup verification code store ──────────────────────────────────
+// Each entry: { hashedCode, expiry, attempts }
+interface SignupCodeEntry { hashedCode: string; expiry: number; attempts: number; verified: boolean; }
+const signupCodes = new Map<string, SignupCodeEntry>();
+
+// Cleanup stale entries every 10 minutes
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, v] of signupCodes) { if (v.expiry < now) signupCodes.delete(k); }
+}, 10 * 60 * 1000);
 
 const router = Router();
 
@@ -170,6 +182,70 @@ router.post("/auth/verify-email", async (req: Request, res: Response): Promise<v
     logger.error({ err }, "auth/verify-email: failed");
     res.status(500).json({ error: "Verification failed." });
   }
+});
+
+// ── POST /api/auth/send-signup-code ──────────────────────────────────────────
+router.post("/auth/send-signup-code", authLimiter, async (req: Request, res: Response): Promise<void> => {
+  const { email } = req.body as { email?: string };
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    res.status(400).json({ error: "Valid email is required." }); return;
+  }
+
+  const normalizedEmail = email.toLowerCase();
+
+  // Check if email already registered
+  const [existing] = await db.select({ id: usersTable.id })
+    .from(usersTable).where(eq(usersTable.email, normalizedEmail)).limit(1);
+  if (existing) { res.status(409).json({ error: "An account with this email already exists." }); return; }
+
+  // Rate-limit: don't resend if a valid non-expired code exists and was sent < 60s ago
+  const existing_entry = signupCodes.get(normalizedEmail);
+  if (existing_entry && existing_entry.expiry - Date.now() > 9 * 60 * 1000) {
+    res.status(429).json({ error: "A code was recently sent. Please wait before requesting another." }); return;
+  }
+
+  const rawCode    = String(Math.floor(100000 + Math.random() * 900000));
+  const hashedCode = crypto.createHash("sha256").update(rawCode).digest("hex");
+  signupCodes.set(normalizedEmail, { hashedCode, expiry: Date.now() + 10 * 60 * 1000, attempts: 0, verified: false });
+
+  // Fire-and-forget: send the code via email
+  void (async () => {
+    try {
+      const { sendVerificationCode } = await import("../lib/email");
+      await sendVerificationCode(normalizedEmail, rawCode);
+    } catch (err) {
+      logger.error({ err }, "auth/send-signup-code: failed to send email");
+    }
+  })();
+
+  res.json({ ok: true, message: "Verification code sent to your email." });
+});
+
+// ── POST /api/auth/verify-signup-code ─────────────────────────────────────────
+router.post("/auth/verify-signup-code", authLimiter, async (req: Request, res: Response): Promise<void> => {
+  const { email, code } = req.body as { email?: string; code?: string };
+  if (!email || !code) { res.status(400).json({ error: "Email and code are required." }); return; }
+
+  const normalizedEmail = email.toLowerCase();
+  const entry = signupCodes.get(normalizedEmail);
+
+  if (!entry || entry.expiry < Date.now()) {
+    res.status(400).json({ error: "Verification code has expired. Please request a new one." }); return;
+  }
+
+  entry.attempts++;
+  if (entry.attempts > 5) {
+    signupCodes.delete(normalizedEmail);
+    res.status(429).json({ error: "Too many incorrect attempts. Please request a new code." }); return;
+  }
+
+  const hashedInput = crypto.createHash("sha256").update(code.trim()).digest("hex");
+  if (hashedInput !== entry.hashedCode) {
+    res.status(400).json({ error: `Invalid code. ${5 - entry.attempts} attempt(s) remaining.` }); return;
+  }
+
+  entry.verified = true;
+  res.json({ ok: true, message: "Email verified successfully." });
 });
 
 // ── POST /api/auth/resend-verification ───────────────────────────────────────

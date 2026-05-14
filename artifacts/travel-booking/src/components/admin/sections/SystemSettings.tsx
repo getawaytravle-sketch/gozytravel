@@ -120,7 +120,7 @@ export default function SystemSettings({ onNavigate: _ }: SectionProps) {
           ].map(({ key, label }) => (
             <div key={key}>
               <label className="text-xs text-slate-500 font-medium mb-1 block">{label}</label>
-              <input value={(config as Record<string,string>)[key]} onChange={e => update(key as keyof SystemConfig, e.target.value as never)} className={inputCls} />
+              <input value={(config as unknown as Record<string,string>)[key] ?? ''} onChange={e => update(key as keyof SystemConfig, e.target.value as never)} className={inputCls} />
             </div>
           ))}
         </div>

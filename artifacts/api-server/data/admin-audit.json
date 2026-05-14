@@ -271,5 +271,40 @@
     "action": "login_success",
     "ip": "51.253.213.196",
     "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-05-13T18:03:54.701Z",
+    "email": "support@gozytravel.com",
+    "action": "logout",
+    "ip": "51.253.219.172",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-05-13T18:04:04.817Z",
+    "email": "support@gozytravel.com",
+    "action": "login_success",
+    "ip": "51.253.219.172",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-05-13T18:04:27.350Z",
+    "email": "support@gozytravel.com",
+    "action": "logout",
+    "ip": "51.253.219.172",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-05-13T18:04:38.698Z",
+    "email": "support@gozytravel.com",
+    "action": "login_success",
+    "ip": "51.253.219.172",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36"
+  },
+  {
+    "ts": "2026-05-13T18:08:02.912Z",
+    "email": "support@gozytravel.com",
+    "action": "login_success",
+    "ip": "51.253.219.172",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36"
   }
 ]

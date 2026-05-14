@@ -5,7 +5,17 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { LocaleSwitcher } from './LocaleSwitcher';
 import { CurrencySwitcher } from './CurrencySwitcher';
 import { Button } from '@/components/ui/button';
-import { Moon, Sun, Menu, User, LogIn } from 'lucide-react';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  Moon, Sun, Menu, LogIn, User, BookOpen, Trophy, Heart,
+  Bell, Settings, LogOut, ChevronDown,
+} from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { GozyLogoLink, GozyLogo } from './GozyLogo';
@@ -21,7 +31,7 @@ function useAuth() {
       .then(u => { setUser(u); setChecked(true); })
       .catch(() => setChecked(true));
   }, []);
-  return { user, checked };
+  return { user, checked, setUser };
 }
 
 const SOCIAL_LINKS = [
@@ -54,19 +64,91 @@ const SOCIAL_LINKS = [
   },
 ];
 
+function UserMenu({ user, onLogout }: { user: AuthUser; onLogout: () => void }) {
+  const initials = (user.name || user.email).slice(0, 2).toUpperCase();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button className="flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-sm font-medium text-foreground/80 hover:text-primary hover:bg-primary/5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+          <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white text-[11px] font-bold shrink-0">
+            {initials}
+          </div>
+          <span className="max-w-[80px] truncate hidden sm:block">{user.name || 'Account'}</span>
+          <ChevronDown className="w-3 h-3 text-muted-foreground hidden sm:block" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-52">
+        <div className="px-3 py-2 border-b border-border">
+          <p className="text-sm font-semibold text-foreground truncate">{user.name || 'Traveller'}</p>
+          <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+        </div>
+        <DropdownMenuItem asChild>
+          <a href="/account" className="flex items-center gap-2.5 cursor-pointer">
+            <User className="w-4 h-4" />
+            My Profile
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href="/account?tab=bookings" className="flex items-center gap-2.5 cursor-pointer">
+            <BookOpen className="w-4 h-4" />
+            My Bookings
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href="/account?tab=loyalty" className="flex items-center gap-2.5 cursor-pointer">
+            <Trophy className="w-4 h-4" />
+            Loyalty Points
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href="/account?tab=favorites" className="flex items-center gap-2.5 cursor-pointer">
+            <Heart className="w-4 h-4" />
+            Saved Trips
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href="/account?tab=notifications" className="flex items-center gap-2.5 cursor-pointer">
+            <Bell className="w-4 h-4" />
+            Notifications
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <a href="/account?tab=security" className="flex items-center gap-2.5 cursor-pointer">
+            <Settings className="w-4 h-4" />
+            Settings
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          onClick={onLogout}
+          className="flex items-center gap-2.5 cursor-pointer text-red-500 focus:text-red-500 focus:bg-red-50 dark:focus:bg-red-950/20"
+        >
+          <LogOut className="w-4 h-4" />
+          Sign Out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
 
 export function Navbar() {
   const { theme, setTheme } = useTheme();
   const t = useTranslations('nav');
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const { user, checked } = useAuth();
+  const { user, checked, setUser } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  async function handleLogout() {
+    try { await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }); } catch { /* ignore */ }
+    setUser(null);
+    window.location.href = '/';
+  }
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
@@ -119,17 +201,10 @@ export function Navbar() {
             </Button>
           </div>
 
-          {/* Auth button — desktop */}
           {checked && (
             <div className="hidden sm:flex items-center">
               {user ? (
-                <a href="/account"
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-foreground/80 hover:text-primary hover:bg-primary/5 transition-colors">
-                  <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-white text-[10px] font-bold shrink-0">
-                    {(user.name || user.email)[0]!.toUpperCase()}
-                  </div>
-                  <span className="max-w-[90px] truncate">{user.name || 'Account'}</span>
-                </a>
+                <UserMenu user={user} onLogout={handleLogout} />
               ) : (
                 <a href="/auth/login"
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-foreground/80 hover:text-primary hover:bg-primary/5 transition-colors">
@@ -174,17 +249,38 @@ export function Navbar() {
                   </a>
                 ))}
               </div>
-              {/* Auth button — mobile sheet */}
               {checked && (
-                <div className="pt-2 border-t">
+                <div className="pt-2 border-t space-y-1">
                   {user ? (
-                    <a href="/account"
-                      className="flex items-center gap-2.5 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors">
-                      <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold shrink-0">
-                        {(user.name || user.email)[0]!.toUpperCase()}
+                    <>
+                      <div className="flex items-center gap-2.5 py-2 px-1">
+                        <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold shrink-0">
+                          {(user.name || user.email).slice(0, 2).toUpperCase()}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold truncate">{user.name || 'Traveller'}</p>
+                          <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                        </div>
                       </div>
-                      <span>{user.name || t('myAccount')}</span>
-                    </a>
+                      {[
+                        { href: '/account', label: 'My Profile', icon: User },
+                        { href: '/account?tab=loyalty', label: 'Loyalty Points', icon: Trophy },
+                        { href: '/account?tab=favorites', label: 'Saved Trips', icon: Heart },
+                        { href: '/account?tab=security', label: 'Settings', icon: Settings },
+                      ].map(({ href, label, icon: Icon }) => (
+                        <a key={href} href={href}
+                          className="flex items-center gap-2 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors">
+                          <Icon className="w-4 h-4" />
+                          {label}
+                        </a>
+                      ))}
+                      <button
+                        onClick={handleLogout}
+                        className="flex items-center gap-2 py-2 text-sm font-medium text-red-500 hover:text-red-600 transition-colors w-full">
+                        <LogOut className="w-4 h-4" />
+                        Sign Out
+                      </button>
+                    </>
                   ) : (
                     <a href="/auth/login"
                       className="flex items-center gap-2 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors">

@@ -45,7 +45,7 @@ const INTEGRATIONS: Integration[] = [
 ];
 
 const CATEGORY_BADGE: Record<string, string> = {
-  Affiliate: badge.blue, Weather: badge.cyan ?? badge.blue, Email: badge.green,
+  Affiliate: badge.blue, Weather: badge.blue, Email: badge.green,
   Analytics: badge.purple, Payments: badge.amber, Maps: badge.slate,
 };
 

@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import {
-  LayoutDashboard, TrendingUp, Users, ShieldCheck, Star,
+  LayoutDashboard, TrendingUp, Users, ShieldCheck, Star, Trophy,
   MapPin, Hotel, Tag, FileText, PanelTop,
   Link2, DollarSign, Mail, MessageSquare, Bell,
   Images, Globe, ShieldAlert, Settings, Plug,
@@ -22,6 +22,7 @@ const SectionMap: Record<AdminSection, ReturnType<typeof dynamic<SectionProps>>>
   users:         dynamic(() => import('./sections/UsersSection'), { loading: () => <SectionLoader /> }),
   roles:         dynamic(() => import('./sections/RolesSection'), { loading: () => <SectionLoader /> }),
   reviews:       dynamic(() => import('./sections/ReviewsSection'), { loading: () => <SectionLoader /> }),
+  loyalty:       dynamic(() => import('./sections/LoyaltySection'), { loading: () => <SectionLoader /> }),
   destinations:  dynamic(() => import('./sections/DestinationsSection'), { loading: () => <SectionLoader /> }),
   hotels:        dynamic(() => import('./sections/HotelsSection'), { loading: () => <SectionLoader /> }),
   deals:         dynamic(() => import('./sections/TravelDeals'), { loading: () => <SectionLoader /> }),
@@ -67,6 +68,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'users',    label: 'Users',             icon: Users,       badgeKey: 'users' },
       { id: 'roles',    label: 'Roles & Permissions', icon: ShieldCheck },
       { id: 'reviews',  label: 'Reviews',            icon: Star,        badgeKey: 'pendingReviews' },
+      { id: 'loyalty',  label: 'Loyalty Program',    icon: Trophy },
     ],
   },
   {
@@ -112,7 +114,7 @@ const NAV_GROUPS: NavGroup[] = [
 
 const SECTION_TITLES: Record<AdminSection, string> = {
   dashboard: 'Dashboard', analytics: 'Analytics',
-  users: 'User Management', roles: 'Roles & Permissions', reviews: 'Reviews',
+  users: 'User Management', roles: 'Roles & Permissions', reviews: 'Reviews', loyalty: 'Loyalty Program',
   destinations: 'Destinations Manager', hotels: 'Hotels Manager', deals: 'Travel Deals',
   blog: 'Blog & Articles', homepage: 'Homepage Builder',
   affiliate: 'Affiliate Tracking', revenue: 'Revenue & Commissions',

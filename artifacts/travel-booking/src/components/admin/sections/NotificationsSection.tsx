@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Bell, Mail, MessageSquare, ShieldAlert, Users, Save, Toggle } from 'lucide-react';
+import { Bell, Mail, MessageSquare, ShieldAlert, Users, Save } from 'lucide-react';
 import type { SectionProps } from '../adminTypes';
 import { cardCls, badge, SectionHeader } from '../adminTypes';
 

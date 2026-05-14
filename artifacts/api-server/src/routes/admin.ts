@@ -17,6 +17,7 @@ import {
   hotelViewsTable,
   searchesTable,
   usersTable,
+  userLoyaltyTable,
 } from "@workspace/db";
 import { count, eq, desc, gte, lt, sql, and, isNotNull } from "drizzle-orm";
 
@@ -741,6 +742,80 @@ router.get("/admin/me/login-history", requireAdmin, (_req: Request, res: Respons
     .slice(-100)
     .reverse();
   res.json({ history });
+});
+
+// ── GET /api/admin/loyalty — list all users with loyalty data ─────────────────
+router.get("/admin/loyalty", requireAdmin, async (_req: Request, res: Response): Promise<void> => {
+  try {
+    const rows = await db
+      .select({
+        id:            usersTable.id,
+        name:          usersTable.name,
+        email:         usersTable.email,
+        tier:          userLoyaltyTable.tier,
+        pointsBalance: userLoyaltyTable.pointsBalance,
+        activityScore: userLoyaltyTable.activityScore,
+        searchesCount: userLoyaltyTable.searchesCount,
+        hotelClicks:   userLoyaltyTable.hotelClicks,
+        flightClicks:  userLoyaltyTable.flightClicks,
+        bookingCount:  userLoyaltyTable.bookingCount,
+        updatedAt:     userLoyaltyTable.updatedAt,
+      })
+      .from(usersTable)
+      .innerJoin(userLoyaltyTable, eq(userLoyaltyTable.userId, usersTable.id))
+      .orderBy(desc(userLoyaltyTable.pointsBalance));
+
+    // Recalculate tiers from activityScore
+    const users = rows.map(u => {
+      const score = u.activityScore ?? 0;
+      const tier  = score >= 1000 ? "platinum" : score >= 500 ? "gold" : score >= 200 ? "silver" : "bronze";
+      return { ...u, tier };
+    });
+
+    const stats = {
+      totalUsers:  users.length,
+      bronze:      users.filter(u => u.tier === "bronze").length,
+      silver:      users.filter(u => u.tier === "silver").length,
+      gold:        users.filter(u => u.tier === "gold").length,
+      platinum:    users.filter(u => u.tier === "platinum").length,
+      totalPoints: users.reduce((sum, u) => sum + (u.pointsBalance ?? 0), 0),
+    };
+
+    res.json({ stats, users });
+  } catch (err) {
+    logger.error({ err }, "admin/loyalty GET: failed");
+    res.status(500).json({ error: "Failed to load loyalty data." });
+  }
+});
+
+// ── POST /api/admin/loyalty/:userId/adjust — add or remove points ─────────────
+router.post("/admin/loyalty/:userId/adjust", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const userId = Number(req.params["userId"]);
+  const { delta, note } = req.body as { delta?: number; note?: string };
+
+  if (!userId || isNaN(userId)) { res.status(400).json({ error: "Invalid user ID." }); return; }
+  if (!delta || typeof delta !== "number") { res.status(400).json({ error: "delta (number) is required." }); return; }
+
+  try {
+    const [row] = await db.select().from(userLoyaltyTable).where(eq(userLoyaltyTable.userId, userId)).limit(1);
+    if (!row) { res.status(404).json({ error: "Loyalty record not found for this user." }); return; }
+
+    const newBalance = Math.max(0, (row.pointsBalance ?? 0) + delta);
+    const newScore   = Math.max(0, (row.activityScore ?? 0) + Math.max(0, delta));
+
+    await db.update(userLoyaltyTable)
+      .set({ pointsBalance: newBalance, activityScore: newScore, updatedAt: new Date() })
+      .where(eq(userLoyaltyTable.userId, userId));
+
+    const adminUsers = readJSON<AdminUser>(ADMIN_USERS_FILE);
+    const adminUser  = adminUsers.find(u => u.id === req.session.adminId);
+    audit(adminUser?.email ?? "admin", `loyalty_adjust user=${userId} delta=${delta}${note ? ` note=${note}` : ""}`, req);
+
+    res.json({ ok: true, newBalance, newScore });
+  } catch (err) {
+    logger.error({ err }, "admin/loyalty adjust: failed");
+    res.status(500).json({ error: "Failed to adjust points." });
+  }
 });
 
 export default router;

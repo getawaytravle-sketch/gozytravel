@@ -1,0 +1,277 @@
+Upgrade Gozy Travel authentication, loyalty, admin, and user profile system to enterprise level.
+
+PROJECT:
+- Next.js 15
+- TypeScript
+- Tailwind
+- Express API
+- Multi-language support (Arabic RTL + English + all future locales)
+- Platform acts as TRAVEL AGGREGATOR / INTERMEDIARY only
+- Domain: gozytravel.com
+
+====================================================
+1. USER AUTHENTICATION SYSTEM
+====================================================
+
+Build a complete modern authentication system.
+
+REQUIREMENTS:
+
+- User stays on current page after login/signup
+- Do NOT redirect to dashboard after login
+- Replace Sign In button with user avatar/profile menu after authentication
+- Fully multilingual
+- RTL/LTR support
+
+HEADER BEHAVIOR:
+- If guest:
+  Show "Sign In" / "تسجيل الدخول"
+
+- If authenticated:
+  Show circular avatar with dropdown menu
+
+Dropdown menu:
+- My Profile
+- My Bookings
+- Loyalty Points
+- Saved Trips
+- Notifications
+- Settings
+- Logout
+
+====================================================
+2. EMAIL VERIFICATION BEFORE ACCOUNT CREATION
+====================================================
+
+IMPORTANT:
+Prevent fake emails and spam accounts.
+
+NEW FLOW:
+
+STEP 1:
+User enters email only
+
+STEP 2:
+System sends 6-digit verification code to email
+
+STEP 3:
+User enters verification code
+
+STEP 4:
+Only after successful verification:
+- first name
+- last name
+- password
+- phone
+- country
+
+STEP 5:
+Create account
+
+SECURITY:
+- verification code expires after 10 minutes
+- rate limit email sending
+- max attempts
+- hashed verification codes
+- anti-spam protection
+
+====================================================
+3. ADMIN-CONTROLLED LOYALTY SYSTEM
+====================================================
+
+Create full loyalty system.
+
+USER FEATURES:
+- Earn points per booking
+- Show total points
+- Show tier:
+  Bronze
+  Silver
+  Gold
+  Platinum
+
+- Show rewards progress bar
+- Show booking count
+- Show total spending
+- Show lifetime savings
+
+ADMIN FEATURES:
+- Enable/disable loyalty system globally
+- Configure:
+  - points per booking
+  - bonus campaigns
+  - tier thresholds
+  - expiration rules
+
+- Add/remove points manually
+- View loyalty analytics
+- View top customers
+
+Everything multilingual.
+
+====================================================
+4. ADVANCED ADMIN PANEL
+====================================================
+
+Create enterprise admin dashboard.
+
+ADMIN FEATURES:
+
+Dashboard:
+- Total bookings
+- Total revenue
+- Total commissions
+- Total users
+- Active users
+- Conversion rate
+- Top destinations
+- Booking charts
+- Real-time stats
+
+Users Management:
+- View all users
+- Search/filter users
+- Suspend user
+- Ban user
+- Delete user
+- Reset password
+- Promote user to:
+  - moderator
+  - admin
+  - support
+
+Role-based permissions system.
+
+Bookings:
+- Flights
+- Hotels
+- Commissions
+- Refund requests
+- Failed bookings
+
+Loyalty:
+- Full loyalty management
+
+CMS:
+- Hero banners
+- Homepage content
+- Destinations
+- Popular hotels
+- Testimonials
+
+Settings:
+- API keys
+- SMTP
+- Loyalty settings
+- Currency settings
+- Languages
+- SEO settings
+
+====================================================
+5. ADMIN SECURITY
+====================================================
+
+Implement enterprise security:
+
+- JWT authentication
+- HTTP-only secure cookies
+- CSRF protection
+- Rate limiting
+- Session expiration
+- Device/session management
+- Login history
+- Audit logs
+- IP logging
+- Failed login tracking
+- Auto-lock after brute force attempts
+- 2FA ready architecture
+
+Protect ALL admin pages:
+- middleware auth
+- API auth
+- role validation
+
+====================================================
+6. LOGO & BRAND CONSISTENCY
+====================================================
+
+Unify logo across all pages:
+- same spacing
+- same sizing
+- same typography
+- same favicon
+- same navbar logo
+
+Use modern premium travel branding style.
+
+====================================================
+7. DATABASE MODELS
+====================================================
+
+Create production-ready database schemas:
+
+Users
+Roles
+Permissions
+Sessions
+Bookings
+LoyaltyPoints
+Transactions
+EmailVerifications
+Notifications
+AuditLogs
+AdminActions
+
+====================================================
+8. UI/UX IMPROVEMENTS
+====================================================
+
+Modern luxury airline/travel platform UI.
+
+Requirements:
+- smooth animations
+- glassmorphism
+- responsive
+- loading skeletons
+- dark/light support
+- mobile optimized
+- premium gradients
+
+====================================================
+9. MULTI-LANGUAGE
+====================================================
+
+ALL text must use translation files.
+
+NO hardcoded Arabic or English text.
+
+Everything must fully support:
+- Arabic RTL
+- English LTR
+- future languages
+
+====================================================
+10. FINAL REQUIREMENTS
+====================================================
+
+- Production-ready code
+- No placeholder logic
+- No mock authentication
+- Strong typing
+- Clean architecture
+- Secure coding practices
+- SEO optimized
+- Accessible UI
+
+Fix existing admin login issues:
+- admin login not redirecting
+- password update errors
+- localization issues
+- navbar login translation issues
+
+Return:
+- updated architecture
+- changed files
+- environment variables needed
+- setup steps
+- migration steps

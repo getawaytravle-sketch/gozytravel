@@ -63,6 +63,32 @@ export async function sendPasswordResetEmail(email: string, name: string, token:
   }
 }
 
+export async function sendVerificationCode(email: string, code: string): Promise<void> {
+  try {
+    await getClient().emails.send({
+      from: FROM,
+      to: email,
+      subject: `${code} — Your Gozy Travel verification code`,
+      html: `
+        <div style="font-family:sans-serif;max-width:520px;margin:0 auto;padding:32px 24px;background:#fff;">
+          <div style="margin-bottom:24px;">
+            <span style="background:#0057B8;color:#fff;font-weight:700;font-size:16px;padding:6px 14px;border-radius:8px;">Gozy Travel</span>
+          </div>
+          <h1 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 8px;">Your verification code</h1>
+          <p style="color:#475569;margin:0 0 24px;line-height:1.6;">Use the code below to verify your email address. It expires in <strong>10 minutes</strong>.</p>
+          <div style="background:#f1f5f9;border:2px dashed #cbd5e1;border-radius:12px;padding:20px 32px;text-align:center;margin:0 0 24px;">
+            <span style="font-size:40px;font-weight:800;letter-spacing:0.18em;color:#0057B8;font-variant-numeric:tabular-nums;">${code}</span>
+          </div>
+          <p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.5;">If you didn't request this, you can safely ignore this email. Never share this code with anyone.</p>
+        </div>
+      `,
+    });
+    logger.info({ email }, "email: verification code sent");
+  } catch (err) {
+    logger.error({ err, email }, "email: failed to send verification code");
+  }
+}
+
 export async function sendAdminPasswordResetEmail(email: string, resetLink: string): Promise<void> {
   try {
     await getClient().emails.send({
