@@ -9,7 +9,7 @@ import { useAuthLocale } from '@/hooks/useAuthLocale';
 export default function LoginPage() {
   const router       = useRouter();
   const searchParams = useSearchParams();
-  const { t, dir, isRTL } = useAuthLocale();
+  const { t, dir, isRTL, locale } = useAuthLocale();
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw]     = useState(false);
@@ -39,7 +39,8 @@ export default function LoginPage() {
       });
       const data = await res.json() as { ok?: boolean; error?: string };
       if (!res.ok) { setError(data.error ?? t.loginFailed); return; }
-      router.push(redirect);
+      const accountPath = locale === 'ar' ? '/account' : `/${locale}/account`;
+      router.push(redirect === '/account' ? accountPath : redirect);
     } catch {
       setError(t.networkError);
     } finally {

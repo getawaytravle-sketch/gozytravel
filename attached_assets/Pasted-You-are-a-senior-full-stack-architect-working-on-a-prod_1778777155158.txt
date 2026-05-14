@@ -1,0 +1,276 @@
+You are a senior full-stack architect working on a production travel platform called “Gozy Travel”.
+
+Tech stack:
+- Next.js 15 App Router
+- TypeScript
+- TailwindCSS
+- next-intl for translations
+- Express API
+- Replit deployment
+- Multi-language support (Arabic RTL + English LTR)
+- Admin dashboard
+- Customer dashboard
+- Travel booking platform using Travelpayouts APIs
+
+Your task is to FIX the dashboard localization + branding consistency issues professionally.
+
+==================================================
+MAIN ISSUES TO FIX
+==================================================
+
+1. CUSTOMER DASHBOARD LANGUAGE DOES NOT FOLLOW SITE LANGUAGE
+--------------------------------------------------
+
+Problem:
+When user changes language on the main website:
+- Arabic → dashboard still shows English
+- English → dashboard still shows Arabic sometimes
+
+Required Fix:
+- Dashboard MUST automatically inherit active locale from main website
+- Use next-intl locale routing everywhere
+- Preserve locale in all links and redirects
+
+Requirements:
+- /ar/account
+- /en/account
+- /ar/admin
+- /en/admin
+
+All dashboard pages must:
+- read locale from params
+- use translations from messages files
+- support RTL/LTR dynamically
+- never hardcode English labels
+
+==================================================
+
+2. ADD “BACK TO HOME” BUTTON INSIDE DASHBOARD
+--------------------------------------------------
+
+Inside BOTH:
+- customer dashboard
+- admin dashboard
+
+Add:
+- professional top navigation
+- logo
+- button/link back to homepage
+
+Examples:
+Arabic:
+← العودة للرئيسية
+
+English:
+← Back to Home
+
+Behavior:
+- preserve current locale
+- go to localized homepage
+
+Examples:
+/ ar /account → /ar
+/ en /admin → /en
+
+==================================================
+
+3. UNIFY LOGO ACROSS ENTIRE PLATFORM
+--------------------------------------------------
+
+Current problem:
+- homepage logo different
+- dashboard logo different
+- admin logo different
+
+Required:
+Create ONE global reusable logo component.
+
+Requirements:
+- same exact branding everywhere
+- same colors
+- same spacing
+- same typography
+- support dark/light backgrounds
+- responsive
+
+Create:
+components/common/GozyLogo.tsx
+
+Use this component globally in:
+- navbar
+- auth pages
+- customer dashboard
+- admin dashboard
+- footer
+- mobile menu
+
+Brand:
+Gozy Travel
+
+Style:
+- modern luxury travel startup
+- premium
+- aviation-inspired
+- clean SaaS look
+
+==================================================
+
+4. FULL I18N SUPPORT FOR DASHBOARDS
+--------------------------------------------------
+
+Translate EVERYTHING:
+- sidebar
+- buttons
+- forms
+- settings
+- notifications
+- loyalty
+- saved trips
+- profile
+- admin pages
+- analytics
+- users management
+- sign out
+- security
+- verification
+- reset password
+
+Files:
+messages/ar.json
+messages/en.json
+
+Do not leave any hardcoded English text.
+
+==================================================
+
+5. RTL/LTR FIXES
+--------------------------------------------------
+
+Arabic:
+- dir="rtl"
+- right aligned
+- Arabic fonts
+- correct spacing
+
+English:
+- dir="ltr"
+- left aligned
+
+Fix all broken layouts in dashboards.
+
+==================================================
+
+6. PROFESSIONAL DASHBOARD LAYOUT
+--------------------------------------------------
+
+Create a premium SaaS dashboard layout.
+
+Requirements:
+- fixed topbar
+- responsive sidebar
+- collapsible mobile menu
+- user avatar dropdown
+- notifications icon
+- language switcher
+- theme support
+- breadcrumbs
+- clean cards
+- analytics widgets
+
+Customer Dashboard Sections:
+- Profile
+- Bookings
+- Loyalty
+- Saved Trips
+- Favorites
+- Notifications
+- Security
+- Settings
+
+Admin Dashboard Sections:
+- Overview
+- Revenue
+- Commissions
+- Users
+- Admins
+- Loyalty Control
+- API Settings
+- Email Settings
+- Site Settings
+- Analytics
+- Travelpayouts
+- Security Logs
+
+==================================================
+
+7. LOCALE-AWARE NAVIGATION
+--------------------------------------------------
+
+Every navigation must preserve locale automatically.
+
+Examples:
+router.push(`/${locale}/account`)
+router.push(`/${locale}/admin`)
+router.push(`/${locale}`)
+
+Never redirect users to wrong locale.
+
+==================================================
+
+8. CREATE GLOBAL TRANSLATION HELPERS
+--------------------------------------------------
+
+Create reusable helpers:
+- locale switcher
+- RTL detection
+- translated navigation labels
+
+==================================================
+
+9. FIX AUTH REDIRECTS
+--------------------------------------------------
+
+After:
+- login
+- signup
+- password reset
+- verification
+
+User must remain inside SAME locale.
+
+Examples:
+Arabic login → /ar/account
+English login → /en/account
+
+==================================================
+
+10. FINAL CLEANUP
+--------------------------------------------------
+
+After fixes:
+- remove duplicate logo code
+- remove old dashboard navbar
+- remove hardcoded texts
+- remove inconsistent spacing/styles
+
+Ensure:
+- production-ready architecture
+- scalable localization
+- clean component structure
+- reusable layouts
+- SEO-safe locale routing
+
+==================================================
+OUTPUT REQUIRED
+==================================================
+
+1. Explain all files changed
+2. Show folder structure
+3. Provide final reusable architecture
+4. Ensure zero TypeScript errors
+5. Ensure mobile responsive
+6. Ensure no hydration mismatch
+7. Ensure professional UI/UX quality
+
+Do NOT use mock fixes.
+Implement production-grade solutions only.

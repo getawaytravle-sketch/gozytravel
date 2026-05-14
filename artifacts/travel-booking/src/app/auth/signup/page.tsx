@@ -19,7 +19,7 @@ const LOGO = (
 
 export default function SignupPage() {
   const router = useRouter();
-  const { t, dir } = useAuthLocale();
+  const { t, dir, locale } = useAuthLocale();
 
   const [step, setStep]     = useState<Step>('email');
   const [email, setEmail]   = useState('');
@@ -36,7 +36,7 @@ export default function SignupPage() {
 
   useEffect(() => {
     fetch('/api/auth/me', { credentials: 'include' })
-      .then(r => { if (r.ok) router.replace('/account'); })
+      .then(r => { if (r.ok) router.replace(locale === 'ar' ? '/account' : `/${locale}/account`); })
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [router]);
@@ -132,7 +132,7 @@ export default function SignupPage() {
       const data = await res.json() as { ok?: boolean; error?: string };
       if (!res.ok) { setError(data.error ?? t.signupFailed); return; }
       setStep('done');
-      setTimeout(() => router.push('/account'), 1600);
+      setTimeout(() => router.push(locale === 'ar' ? '/account' : `/${locale}/account`), 1600);
     } catch {
       setError(t.networkError);
     } finally { setSubmitting(false); }

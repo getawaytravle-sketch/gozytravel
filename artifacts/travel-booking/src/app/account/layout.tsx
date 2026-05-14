@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Metadata } from 'next';
+import { cookies } from 'next/headers';
 import '../globals.css';
 
 export const metadata: Metadata = {
@@ -7,10 +8,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function AccountLayout({ children }: { children: ReactNode }) {
+const RTL_LOCALES = ['ar'];
+
+export default async function AccountLayout({ children }: { children: ReactNode }) {
+  const locale = (await cookies()).get('NEXT_LOCALE')?.value ?? 'ar';
+  const isRTL = RTL_LOCALES.includes(locale);
   return (
-    <html lang="en" dir="ltr">
-      <body className="bg-slate-50 dark:bg-slate-950 min-h-screen antialiased">
+    <html lang={locale} dir={isRTL ? 'rtl' : 'ltr'}>
+      <body className="bg-slate-50 min-h-screen antialiased">
         {children}
       </body>
     </html>

@@ -82,6 +82,16 @@ const PUBLIC_ADMIN_ROUTES = new Set([
   '/admin/reset-password',
 ]);
 
+// Locale prefixes that can prefix /account (matches next-intl routing locales)
+const LOCALE_PREFIXES = ['ar', 'en', 'tr', 'fr', 'de', 'es', 'ru', 'zh'];
+
+function isAccountPath(pathname: string): boolean {
+  if (pathname === '/account' || pathname.startsWith('/account/')) return true;
+  return LOCALE_PREFIXES.some(
+    l => pathname === `/${l}/account` || pathname.startsWith(`/${l}/account/`),
+  );
+}
+
 // ── Middleware entry point ────────────────────────────────────────────────────
 
 export default async function middleware(request: NextRequest) {
@@ -105,8 +115,8 @@ export default async function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // ── Account route guard ───────────────────────────────────────────────────
-  if (pathname.startsWith('/account')) {
+  // ── Account route guard (root + all locale-prefixed variants) ─────────────
+  if (isAccountPath(pathname)) {
     const valid = await hasValidSession(request);
     if (!valid) {
       const loginUrl = new URL('/auth/login', request.url);
