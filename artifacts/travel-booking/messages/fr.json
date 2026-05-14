@@ -266,5 +266,17 @@
     "wind": "Vitesse du vent",
     "poweredBy": "Propulsé par OpenWeather",
     "feelsLike": "Ressenti"
+  },
+  "userMenu": {
+    "home": "Accueil",
+    "myProfile": "Mon profil",
+    "myBookings": "Mes réservations",
+    "loyaltyPoints": "Points de fidélité",
+    "savedTrips": "Voyages enregistrés",
+    "notifications": "Notifications",
+    "settings": "Paramètres",
+    "signOut": "Se déconnecter",
+    "traveller": "Voyageur",
+    "account": "Compte"
   }
 }

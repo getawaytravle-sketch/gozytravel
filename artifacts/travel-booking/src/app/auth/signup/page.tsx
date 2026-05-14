@@ -208,8 +208,8 @@ export default function SignupPage() {
           {step === 'email' && (
             <form onSubmit={sendCode} className="space-y-5">
               <div>
-                <h2 className="text-base font-bold text-white mb-1">Create your account</h2>
-                <p className="text-xs text-slate-500">We&apos;ll send a 6-digit code to verify your email.</p>
+                <h2 className="text-base font-bold text-white mb-1">{t.createAccountTitle}</h2>
+                <p className="text-xs text-slate-500">{t.createAccountDesc}</p>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
@@ -232,7 +232,7 @@ export default function SignupPage() {
               <button type="submit" disabled={submitting}
                 className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3 text-sm transition-all shadow-lg shadow-blue-600/25">
                 {submitting ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Mail className="w-4 h-4" />}
-                {submitting ? 'Sending code…' : 'Send Verification Code'}
+                {submitting ? t.sending : t.sendVerificationCode}
               </button>
               <p className="text-center text-sm text-slate-400">
                 {t.haveAccount}{' '}
@@ -249,16 +249,18 @@ export default function SignupPage() {
               <div>
                 <button type="button" onClick={() => { setStep('email'); setCode(['','','','','','']); setError(''); }}
                   className="flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-300 transition-colors mb-3">
-                  <ArrowLeft className="w-3.5 h-3.5" /> Change email
+                  <ArrowLeft className="w-3.5 h-3.5" /> {t.changeEmail}
                 </button>
-                <h2 className="text-base font-bold text-white mb-1">Check your inbox</h2>
+                <h2 className="text-base font-bold text-white mb-1">{t.checkInbox}</h2>
                 <p className="text-xs text-slate-500">
-                  We sent a 6-digit code to <span className="text-slate-300 font-medium">{email}</span>
+                  {t.codeSentTo.split('{email}')[0]}
+                  <span className="text-slate-300 font-medium">{email}</span>
+                  {t.codeSentTo.split('{email}')[1]}
                 </p>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-3 uppercase tracking-wider">
-                  Verification Code
+                  {t.verificationCode}
                 </label>
                 <div className="flex gap-2 justify-center" onPaste={handleCodePaste}>
                   {code.map((digit, i) => (
@@ -281,14 +283,14 @@ export default function SignupPage() {
               <button type="submit" disabled={submitting || code.join('').length < 6}
                 className="w-full flex items-center justify-center gap-2 rounded-xl bg-blue-600 hover:bg-blue-500 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold py-3 text-sm transition-all shadow-lg shadow-blue-600/25">
                 {submitting ? <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> : <Shield className="w-4 h-4" />}
-                {submitting ? 'Verifying…' : 'Verify Code'}
+                {submitting ? t.verifying : t.verifyCode}
               </button>
               <div className="text-center">
                 {resendSeconds > 0 ? (
-                  <p className="text-xs text-slate-500">Resend code in {resendSeconds}s</p>
+                  <p className="text-xs text-slate-500">{t.resendCodeIn.replace('{n}', String(resendSeconds))}</p>
                 ) : (
                   <button type="button" onClick={() => void sendCode()} className="text-xs text-blue-400 hover:text-blue-300 transition-colors">
-                    Resend code
+                    {t.resendCode}
                   </button>
                 )}
               </div>
@@ -299,8 +301,8 @@ export default function SignupPage() {
           {step === 'details' && (
             <form onSubmit={createAccount} className="space-y-4">
               <div>
-                <h2 className="text-base font-bold text-white mb-1">Almost there!</h2>
-                <p className="text-xs text-slate-500">Set your name and password to complete signup.</p>
+                <h2 className="text-base font-bold text-white mb-1">{t.almostThere}</h2>
+                <p className="text-xs text-slate-500">{t.completeSignupDesc}</p>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">

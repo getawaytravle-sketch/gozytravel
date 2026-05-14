@@ -266,5 +266,17 @@
     "wind": "Скорость ветра",
     "poweredBy": "Работает на OpenWeather",
     "feelsLike": "Ощущается"
+  },
+  "userMenu": {
+    "home": "Главная",
+    "myProfile": "Мой профиль",
+    "myBookings": "Мои бронирования",
+    "loyaltyPoints": "Баллы лояльности",
+    "savedTrips": "Сохранённые поездки",
+    "notifications": "Уведомления",
+    "settings": "Настройки",
+    "signOut": "Выйти",
+    "traveller": "Путешественник",
+    "account": "Аккаунт"
   }
 }

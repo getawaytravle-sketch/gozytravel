@@ -266,5 +266,17 @@
     "wind": "سرعة الرياح",
     "poweredBy": "مدعوم من OpenWeather",
     "feelsLike": "يبدو كأنه"
+  },
+  "userMenu": {
+    "home": "الصفحة الرئيسية",
+    "myProfile": "ملفي الشخصي",
+    "myBookings": "حجوزاتي",
+    "loyaltyPoints": "نقاط الولاء",
+    "savedTrips": "الرحلات المحفوظة",
+    "notifications": "الإشعارات",
+    "settings": "الإعدادات",
+    "signOut": "تسجيل الخروج",
+    "traveller": "مسافر",
+    "account": "الحساب"
   }
 }

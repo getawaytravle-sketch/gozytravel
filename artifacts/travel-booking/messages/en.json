@@ -266,5 +266,17 @@
     "wind": "Wind speed",
     "poweredBy": "Powered by OpenWeather",
     "feelsLike": "Feels like"
+  },
+  "userMenu": {
+    "home": "Home",
+    "myProfile": "My Profile",
+    "myBookings": "My Bookings",
+    "loyaltyPoints": "Loyalty Points",
+    "savedTrips": "Saved Trips",
+    "notifications": "Notifications",
+    "settings": "Settings",
+    "signOut": "Sign Out",
+    "traveller": "Traveller",
+    "account": "Account"
   }
 }

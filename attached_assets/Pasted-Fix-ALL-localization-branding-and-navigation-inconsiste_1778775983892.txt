@@ -1,0 +1,164 @@
+Fix ALL localization, branding, and navigation inconsistencies across the entire Gozy Travel platform.
+
+CURRENT ISSUES:
+- Mixed Arabic and English text in same UI
+- Dashboard only supports one language
+- User dropdown menu is not localized
+- Admin panel not fully translated
+- Navbar logo differs between pages
+- No quick navigation back to homepage
+- Some pages ignore RTL/LTR
+- Some placeholders remain English while page is Arabic
+
+GOAL:
+Create ONE unified multilingual architecture for the ENTIRE platform.
+
+====================================================
+1. FULL INTERNATIONALIZATION (i18n)
+====================================================
+
+Move ALL hardcoded text into translation files.
+
+NO hardcoded strings allowed.
+
+Translate:
+- Navbar
+- User dropdown
+- Dashboard
+- Admin panel
+- Auth pages
+- Forms
+- Buttons
+- Errors
+- Notifications
+- Search forms
+- Footer
+- Settings
+- Loyalty system
+- Booking pages
+
+Support:
+- Arabic RTL
+- English LTR
+- future languages
+
+Use proper locale namespaces:
+- common
+- auth
+- admin
+- dashboard
+- loyalty
+- booking
+- navigation
+
+====================================================
+2. LANGUAGE SYNCHRONIZATION
+====================================================
+
+When user changes language:
+- ENTIRE site updates instantly
+- Navbar updates
+- Dashboard updates
+- User menu updates
+- Admin updates
+- Metadata updates
+- Placeholders update
+- Validation messages update
+
+NO mixed-language UI.
+
+====================================================
+3. RTL/LTR FIXES
+====================================================
+
+Ensure:
+- Arabic = RTL
+- English = LTR
+
+Apply direction globally:
+- layouts
+- dropdowns
+- forms
+- sidebars
+- admin tables
+- charts
+
+Fix spacing/alignment issues.
+
+====================================================
+4. UNIFIED LOGO SYSTEM
+====================================================
+
+Current issue:
+Different logos appear across pages.
+
+Fix:
+- Use ONE global logo component
+- Same sizing
+- Same typography
+- Same spacing
+- Same icon
+- Same favicon
+- Same navbar branding
+
+Apply globally:
+- homepage
+- auth pages
+- dashboard
+- admin
+- footer
+- mobile nav
+
+Brand:
+Gozy Travel
+
+====================================================
+5. ADD HOME NAVIGATION
+====================================================
+
+Add:
+- "Home" button in user dropdown
+- Admin dashboard quick return to homepage
+- Breadcrumb navigation
+
+Examples:
+Home / Dashboard / Settings
+
+====================================================
+6. USER MENU LOCALIZATION
+====================================================
+
+Translate dropdown menu properly.
+
+Arabic:
+- ملفي الشخصي
+- حجوزاتي
+- نقاط الولاء
+- الرحلات المحفوظة
+- الإشعارات
+- الإعدادات
+- الصفحة الرئيسية
+- تسجيل الخروج
+
+English:
+- My Profile
+- My Bookings
+- Loyalty Points
+- Saved Trips
+- Notifications
+- Settings
+- Home
+- Sign Out
+
+====================================================
+7. ADMIN PANEL LOCALIZATION
+====================================================
+
+Translate ALL admin UI:
+- sidebar
+- charts
+- analytics
+- tables
+- filters
+- forms
+-

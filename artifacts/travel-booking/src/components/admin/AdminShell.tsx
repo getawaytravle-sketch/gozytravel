@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useAuthLocale } from '@/hooks/useAuthLocale';
+import { adminShellMessages } from '@/lib/adminShellMessages';
 import dynamic from 'next/dynamic';
 import {
   LayoutDashboard, TrendingUp, Users, ShieldCheck, Star, Trophy,
@@ -135,6 +137,8 @@ interface AdminShellProps {
 // ── Component ──────────────────────────────────────────────────────────────────
 
 export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
+  const { locale } = useAuthLocale();
+  const adminT = adminShellMessages[locale] ?? adminShellMessages['en']!;
   const [section, setSection]       = useState<AdminSection>('dashboard');
   const [collapsed, setCollapsed]   = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -180,7 +184,7 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
         {!collapsed && (
           <div className="min-w-0">
             <p className="text-sm font-bold text-white leading-tight truncate">Gozy Travel</p>
-            <p className="text-[10px] text-slate-500 font-medium">Admin Control Center</p>
+            <p className="text-[10px] text-slate-500 font-medium">{adminT.controlCenter}</p>
           </div>
         )}
       </div>
@@ -191,7 +195,7 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
           <div key={group.label}>
             {!collapsed && (
               <p className="text-[10px] font-semibold text-slate-600 uppercase tracking-widest px-2 mb-1.5">
-                {group.label}
+                {adminT.groups[group.label as keyof typeof adminT.groups] ?? group.label}
               </p>
             )}
             <div className="space-y-0.5">
@@ -212,7 +216,7 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
                     } ${collapsed ? 'justify-center' : ''}`}
                   >
                     <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-blue-400' : ''} ${isCritical ? 'text-red-400' : ''}`} />
-                    {!collapsed && <span className="flex-1 text-left truncate">{label}</span>}
+                    {!collapsed && <span className="flex-1 text-left truncate">{adminT.sections[id] ?? label}</span>}
                     {!collapsed && badgeVal > 0 && (
                       <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ml-auto shrink-0 ${
                         isCritical ? 'bg-red-500/20 text-red-400' :
@@ -241,31 +245,31 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
             <div className="min-w-0 flex-1">
               <p className="text-xs text-white font-medium truncate">{adminEmail}</p>
               <p className="text-[10px] text-slate-500 flex items-center gap-1">
-                <CircleDot className="w-2.5 h-2.5 text-emerald-500" />Online
+                <CircleDot className="w-2.5 h-2.5 text-emerald-500" />{adminT.online}
               </p>
             </div>
           </div>
         )}
         <a href="/" target="_blank" rel="noopener noreferrer"
           className={`flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] transition-colors ${collapsed ? 'justify-center' : ''}`}
-          title={collapsed ? 'View site' : undefined}
+          title={collapsed ? adminT.viewSite : undefined}
         >
           <ExternalLink className="w-4 h-4 shrink-0" />
-          {!collapsed && <span>View site</span>}
+          {!collapsed && <span>{adminT.viewSite}</span>}
         </a>
         <button
           onClick={onLogout}
           className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-red-400/80 hover:text-red-400 hover:bg-red-500/5 transition-colors ${collapsed ? 'justify-center' : ''}`}
-          title={collapsed ? 'Sign out' : undefined}
+          title={collapsed ? adminT.signOut : undefined}
         >
           <LogOut className="w-4 h-4 shrink-0" />
-          {!collapsed && <span>Sign out</span>}
+          {!collapsed && <span>{adminT.signOut}</span>}
         </button>
         <button
           onClick={() => setCollapsed(c => !c)}
           className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-slate-600 hover:text-slate-400 hover:bg-white/[0.04] transition-colors ${collapsed ? 'justify-center' : ''}`}
         >
-          {collapsed ? <ChevronRight className="w-4 h-4 shrink-0" /> : <><ChevronLeft className="w-4 h-4 shrink-0" /><span>Collapse</span></>}
+          {collapsed ? <ChevronRight className="w-4 h-4 shrink-0" /> : <><ChevronLeft className="w-4 h-4 shrink-0" /><span>{adminT.collapse}</span></>}
         </button>
       </div>
     </div>
@@ -311,7 +315,7 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-600" />
               <input
                 value={search} onChange={e => setSearch(e.target.value)}
-                placeholder="Search…"
+                placeholder={adminT.search}
                 className="bg-[#0f1117] border border-[#1e2030] text-sm text-slate-300 placeholder-slate-600 rounded-lg pl-8 pr-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-48 transition-all focus:w-64"
               />
             </div>

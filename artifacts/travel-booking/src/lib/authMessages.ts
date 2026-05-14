@@ -97,9 +97,21 @@ export type AuthMessages = {
   adminStrengthStrong: string;
   adminStrengthVeryStrong: string;
   adminPasswordsNoMatch: string;
+  createAccountTitle: string;
+  createAccountDesc: string;
+  changeEmail: string;
+  codeSentTo: string;
+  verificationCode: string;
+  sendVerificationCode: string;
+  verifying: string;
+  verifyCode: string;
+  resendCodeIn: string;
+  resendCode: string;
+  almostThere: string;
+  completeSignupDesc: string;
 };
 
-export const authMessages: Record<string, AuthMessages> = {
+export const authMessages: Record<string, Partial<AuthMessages>> = {
   en: {
     signIn: 'Sign In',
     signInSubtitle: 'Sign in to your travel account',
@@ -199,6 +211,18 @@ export const authMessages: Record<string, AuthMessages> = {
     adminStrengthStrong: 'Strong',
     adminStrengthVeryStrong: 'Very strong',
     adminPasswordsNoMatch: 'Passwords do not match',
+    createAccountTitle: 'Create your account',
+    createAccountDesc: "We'll send a 6-digit code to verify your email.",
+    changeEmail: 'Change email',
+    codeSentTo: 'We sent a 6-digit code to {email}',
+    verificationCode: 'Verification Code',
+    sendVerificationCode: 'Send Verification Code',
+    verifying: 'Verifying…',
+    verifyCode: 'Verify Code',
+    resendCodeIn: 'Resend code in {n}s',
+    resendCode: 'Resend code',
+    almostThere: 'Almost there!',
+    completeSignupDesc: 'Set your name and password to complete signup.',
   },
   ar: {
     signIn: 'تسجيل الدخول',
@@ -299,6 +323,18 @@ export const authMessages: Record<string, AuthMessages> = {
     adminStrengthStrong: 'قوي',
     adminStrengthVeryStrong: 'قوي جداً',
     adminPasswordsNoMatch: 'كلمتا المرور غير متطابقتين',
+    createAccountTitle: 'إنشاء حسابك',
+    createAccountDesc: 'سنرسل لك رمزاً مكوناً من 6 أرقام للتحقق من بريدك الإلكتروني.',
+    changeEmail: 'تغيير البريد',
+    codeSentTo: 'أرسلنا رمزاً مكوناً من 6 أرقام إلى {email}',
+    verificationCode: 'رمز التحقق',
+    sendVerificationCode: 'إرسال رمز التحقق',
+    verifying: 'جارٍ التحقق…',
+    verifyCode: 'تأكيد الرمز',
+    resendCodeIn: 'إعادة الإرسال خلال {n} ثانية',
+    resendCode: 'إعادة إرسال الرمز',
+    almostThere: 'اقتربت من الهدف!',
+    completeSignupDesc: 'حدد اسمك وكلمة مرورك لإكمال التسجيل.',
   },
   tr: {
     signIn: 'Giriş Yap',

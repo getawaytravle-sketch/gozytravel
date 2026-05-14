@@ -266,5 +266,17 @@
     "wind": "风速",
     "poweredBy": "由 OpenWeather 提供",
     "feelsLike": "体感温度"
+  },
+  "userMenu": {
+    "home": "首页",
+    "myProfile": "我的资料",
+    "myBookings": "我的预订",
+    "loyaltyPoints": "积分",
+    "savedTrips": "收藏的行程",
+    "notifications": "通知",
+    "settings": "设置",
+    "signOut": "退出登录",
+    "traveller": "旅行者",
+    "account": "账户"
   }
 }

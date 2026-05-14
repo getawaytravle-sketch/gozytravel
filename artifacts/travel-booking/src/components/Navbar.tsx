@@ -14,7 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {
   Moon, Sun, Menu, LogIn, User, BookOpen, Trophy, Heart,
-  Bell, Settings, LogOut, ChevronDown,
+  Bell, Settings, LogOut, ChevronDown, Home as HomeIcon,
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
@@ -65,6 +65,7 @@ const SOCIAL_LINKS = [
 ];
 
 function UserMenu({ user, onLogout }: { user: AuthUser; onLogout: () => void }) {
+  const t = useTranslations('userMenu');
   const initials = (user.name || user.email).slice(0, 2).toUpperCase();
   return (
     <DropdownMenu>
@@ -73,58 +74,65 @@ function UserMenu({ user, onLogout }: { user: AuthUser; onLogout: () => void }) 
           <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white text-[11px] font-bold shrink-0">
             {initials}
           </div>
-          <span className="max-w-[80px] truncate hidden sm:block">{user.name || 'Account'}</span>
+          <span className="max-w-[80px] truncate hidden sm:block">{user.name || t('account')}</span>
           <ChevronDown className="w-3 h-3 text-muted-foreground hidden sm:block" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
         <div className="px-3 py-2 border-b border-border">
-          <p className="text-sm font-semibold text-foreground truncate">{user.name || 'Traveller'}</p>
+          <p className="text-sm font-semibold text-foreground truncate">{user.name || t('traveller')}</p>
           <p className="text-xs text-muted-foreground truncate">{user.email}</p>
         </div>
         <DropdownMenuItem asChild>
           <a href="/account" className="flex items-center gap-2.5 cursor-pointer">
             <User className="w-4 h-4" />
-            My Profile
+            {t('myProfile')}
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a href="/account?tab=bookings" className="flex items-center gap-2.5 cursor-pointer">
             <BookOpen className="w-4 h-4" />
-            My Bookings
+            {t('myBookings')}
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a href="/account?tab=loyalty" className="flex items-center gap-2.5 cursor-pointer">
             <Trophy className="w-4 h-4" />
-            Loyalty Points
+            {t('loyaltyPoints')}
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a href="/account?tab=favorites" className="flex items-center gap-2.5 cursor-pointer">
             <Heart className="w-4 h-4" />
-            Saved Trips
+            {t('savedTrips')}
           </a>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <a href="/account?tab=notifications" className="flex items-center gap-2.5 cursor-pointer">
             <Bell className="w-4 h-4" />
-            Notifications
+            {t('notifications')}
           </a>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
-          <a href="/account?tab=security" className="flex items-center gap-2.5 cursor-pointer">
-            <Settings className="w-4 h-4" />
-            Settings
+          <a href="/" className="flex items-center gap-2.5 cursor-pointer">
+            <HomeIcon className="w-4 h-4" />
+            {t('home')}
           </a>
         </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href="/account?tab=security" className="flex items-center gap-2.5 cursor-pointer">
+            <Settings className="w-4 h-4" />
+            {t('settings')}
+          </a>
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={onLogout}
           className="flex items-center gap-2.5 cursor-pointer text-red-500 focus:text-red-500 focus:bg-red-50 dark:focus:bg-red-950/20"
         >
           <LogOut className="w-4 h-4" />
-          Sign Out
+          {t('signOut')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -134,6 +142,7 @@ function UserMenu({ user, onLogout }: { user: AuthUser; onLogout: () => void }) 
 export function Navbar() {
   const { theme, setTheme } = useTheme();
   const t = useTranslations('nav');
+  const tMenu = useTranslations('userMenu');
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const { user, checked, setUser } = useAuth();
@@ -258,15 +267,16 @@ export function Navbar() {
                           {(user.name || user.email).slice(0, 2).toUpperCase()}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-semibold truncate">{user.name || 'Traveller'}</p>
+                          <p className="text-sm font-semibold truncate">{user.name || tMenu('traveller')}</p>
                           <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                         </div>
                       </div>
                       {[
-                        { href: '/account', label: 'My Profile', icon: User },
-                        { href: '/account?tab=loyalty', label: 'Loyalty Points', icon: Trophy },
-                        { href: '/account?tab=favorites', label: 'Saved Trips', icon: Heart },
-                        { href: '/account?tab=security', label: 'Settings', icon: Settings },
+                        { href: '/account', label: tMenu('myProfile'), icon: User },
+                        { href: '/account?tab=loyalty', label: tMenu('loyaltyPoints'), icon: Trophy },
+                        { href: '/account?tab=favorites', label: tMenu('savedTrips'), icon: Heart },
+                        { href: '/', label: tMenu('home'), icon: HomeIcon },
+                        { href: '/account?tab=security', label: tMenu('settings'), icon: Settings },
                       ].map(({ href, label, icon: Icon }) => (
                         <a key={href} href={href}
                           className="flex items-center gap-2 py-2 text-sm font-medium text-foreground hover:text-primary transition-colors">
@@ -278,7 +288,7 @@ export function Navbar() {
                         onClick={handleLogout}
                         className="flex items-center gap-2 py-2 text-sm font-medium text-red-500 hover:text-red-600 transition-colors w-full">
                         <LogOut className="w-4 h-4" />
-                        Sign Out
+                        {tMenu('signOut')}
                       </button>
                     </>
                   ) : (

@@ -28,7 +28,7 @@ export function useAuthLocale(): {
 
   const isRTL = RTL_LOCALES.includes(locale);
   const dir = isRTL ? 'rtl' : 'ltr';
-  const t = authMessages[locale] ?? authMessages['en']!;
+  const t = { ...(authMessages['en']!), ...(authMessages[locale] ?? {}) } as AuthMessages;
 
   return { locale, isRTL, dir, t };
 }

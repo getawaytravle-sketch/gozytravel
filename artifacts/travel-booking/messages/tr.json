@@ -266,5 +266,17 @@
     "wind": "Rüzgar hızı",
     "poweredBy": "OpenWeather ile desteklenmektedir",
     "feelsLike": "Hissedilen"
+  },
+  "userMenu": {
+    "home": "Ana Sayfa",
+    "myProfile": "Profilim",
+    "myBookings": "Rezervasyonlarım",
+    "loyaltyPoints": "Sadakat Puanları",
+    "savedTrips": "Kaydedilen Geziler",
+    "notifications": "Bildirimler",
+    "settings": "Ayarlar",
+    "signOut": "Çıkış Yap",
+    "traveller": "Gezgin",
+    "account": "Hesap"
   }
 }
