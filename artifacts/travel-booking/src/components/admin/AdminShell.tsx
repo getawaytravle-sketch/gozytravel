@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAuthLocale } from '@/hooks/useAuthLocale';
 import { adminShellMessages } from '@/lib/adminShellMessages';
-import { GozyMark } from '@/components/GozyLogo';
+import { GozyLogo } from '@/components/GozyLogo';
 import dynamic from 'next/dynamic';
 import {
   LayoutDashboard, TrendingUp, Users, ShieldCheck, Star, Trophy,
@@ -199,12 +199,9 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className={`flex items-center gap-3 px-4 py-4 border-b border-[#1a1d28] shrink-0 ${collapsed ? 'justify-center' : ''}`}>
-        <GozyMark size={32} />
+        <GozyLogo height={36} priority />
         {!collapsed && (
-          <div className="min-w-0">
-            <p className="text-sm font-bold text-white leading-tight truncate">Gozy Travel</p>
-            <p className="text-[10px] text-slate-500 font-medium">{adminT.controlCenter}</p>
-          </div>
+          <p className="text-[10px] text-slate-500 font-medium truncate">{adminT.controlCenter}</p>
         )}
       </div>
 

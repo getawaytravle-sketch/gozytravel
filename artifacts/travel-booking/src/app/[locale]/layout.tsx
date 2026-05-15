@@ -39,8 +39,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
       'حجز طيران', 'فنادق', 'سفر', 'رحلات', 'طيران رخيص',
     ],
     icons: {
-      icon: '/favicon.svg',
-      shortcut: '/favicon.svg',
+      icon: [
+        { url: '/favicon.png', type: 'image/png' },
+      ],
+      shortcut: '/favicon.png',
+      apple: '/favicon.png',
     },
     openGraph: {
       siteName: 'Gozy Travel',
@@ -81,7 +84,7 @@ const travelAgencyJsonLd = {
   '@type': 'TravelAgency',
   name: 'Gozy Travel',
   url: BASE_URL,
-  logo: `${BASE_URL}/favicon.svg`,
+  logo: `${BASE_URL}/images/gozy-logo.png`,
   image: `${BASE_URL}/opengraph.jpg`,
   description: 'Premium travel booking platform for flights and hotels worldwide — Saudi Arabia, Gulf, and international destinations.',
   email: 'support@gozytravel.com',

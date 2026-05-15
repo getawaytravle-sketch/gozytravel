@@ -4,7 +4,7 @@ import { useState, useEffect, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock, Eye, EyeOff, AlertCircle, Info, ShieldCheck, Mail } from 'lucide-react';
 import { useAuthLocale } from '@/hooks/useAuthLocale';
-import { GozyMark } from '@/components/GozyLogo';
+import { GozyLogo } from '@/components/GozyLogo';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -82,12 +82,11 @@ export default function AdminLoginPage() {
         style={{ background: 'radial-gradient(circle, rgba(0,87,184,0.12) 0%, transparent 70%)' }} />
 
       <div className="w-full max-w-[380px] relative">
-        <div className="text-center mb-8">
-          <div className="inline-block mb-4" style={{ filter: 'drop-shadow(0 0 20px rgba(0,87,184,0.5))' }}>
-            <GozyMark size={48} />
+        <div className="text-center mb-8 flex flex-col items-center gap-2">
+          <div style={{ filter: 'drop-shadow(0 0 24px rgba(0,87,184,0.5))' }}>
+            <GozyLogo height={110} priority />
           </div>
-          <h1 className="text-xl font-bold text-white tracking-tight">Gozy Travel</h1>
-          <p className="text-[11px] text-slate-500 mt-1 tracking-widest uppercase font-semibold">{t.adminPortal}</p>
+          <p className="text-[11px] text-slate-500 tracking-widest uppercase font-semibold">{t.adminPortal}</p>
         </div>
 
         {timedOut && (
