@@ -14,13 +14,20 @@ function getLocaleFromCookie(): Locale {
   return raw && SUPPORTED.includes(raw) ? raw : 'ar';
 }
 
+function getInitialLocale(): Locale {
+  if (typeof document === 'undefined') return 'ar';
+  const docLang = document.documentElement.lang as Locale;
+  if (docLang && SUPPORTED.includes(docLang)) return docLang;
+  return getLocaleFromCookie();
+}
+
 export function useAuthLocale(): {
   locale: Locale;
   isRTL: boolean;
   dir: 'rtl' | 'ltr';
   t: AuthMessages;
 } {
-  const [locale, setLocale] = useState<Locale>('ar');
+  const [locale, setLocale] = useState<Locale>(getInitialLocale);
 
   useEffect(() => {
     setLocale(getLocaleFromCookie());

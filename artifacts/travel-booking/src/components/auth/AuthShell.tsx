@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { GozyLogo } from '@/components/GozyLogo';
+import { GozyMark } from '@/components/GozyLogo';
 
 interface AuthShellProps {
   subtitle?: string;
@@ -35,9 +35,7 @@ export function AuthShell({ subtitle, dir = 'ltr', children, footer }: AuthShell
       <div className="w-full max-w-sm relative">
         {/* Logo */}
         <div className="text-center mb-8 flex flex-col items-center gap-3">
-          <div style={{ filter: 'drop-shadow(0 0 18px rgba(0,87,184,0.4))' }}>
-            <GozyLogo height={100} priority />
-          </div>
+          <GozyMark size={90} priority />
           {subtitle && <p className="text-slate-400 text-sm">{subtitle}</p>}
         </div>
 

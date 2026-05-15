@@ -156,9 +156,9 @@ export default function LoyaltySection({ onNavigate: _ }: SectionProps) {
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-600" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-600" />
           <input value={search} onChange={e => setSearch(e.target.value)}
-            placeholder="Search members…" className={`${inputCls} pl-9`} />
+            placeholder="Search members…" className={`${inputCls} ps-9`} />
         </div>
         <select value={tierFilter} onChange={e => setTierFilter(e.target.value)}
           className="bg-[#080a0f] border border-[#1e2030] text-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 transition-colors">
