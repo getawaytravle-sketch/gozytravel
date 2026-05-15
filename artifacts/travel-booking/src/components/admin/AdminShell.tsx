@@ -48,8 +48,8 @@ const SectionMap: Record<AdminSection, ReturnType<typeof dynamic<SectionProps>>>
 
 // ── Nav config ─────────────────────────────────────────────────────────────────
 
-type NavItem = { id: AdminSection; label: string; icon: React.ElementType; badgeKey?: keyof Badges };
-type NavGroup = { label: string; items: NavItem[] };
+type NavItem = { id: AdminSection; icon: React.ElementType; badgeKey?: keyof Badges };
+type NavGroup = { groupKey: string; items: NavItem[] };
 
 interface Badges {
   users: number; pendingReviews: number; messages: number;
@@ -58,74 +58,61 @@ interface Badges {
 
 const NAV_GROUPS: NavGroup[] = [
   {
-    label: 'Core',
+    groupKey: 'Core',
     items: [
-      { id: 'dashboard',  label: 'Dashboard',  icon: LayoutDashboard },
-      { id: 'analytics',  label: 'Analytics',  icon: TrendingUp },
+      { id: 'dashboard',  icon: LayoutDashboard },
+      { id: 'analytics',  icon: TrendingUp },
     ],
   },
   {
-    label: 'Platform',
+    groupKey: 'Platform',
     items: [
-      { id: 'users',    label: 'Users',             icon: Users,       badgeKey: 'users' },
-      { id: 'roles',    label: 'Roles & Permissions', icon: ShieldCheck },
-      { id: 'reviews',  label: 'Reviews',            icon: Star,        badgeKey: 'pendingReviews' },
-      { id: 'loyalty',  label: 'Loyalty Program',    icon: Trophy },
+      { id: 'users',    icon: Users,       badgeKey: 'users' },
+      { id: 'roles',    icon: ShieldCheck },
+      { id: 'reviews',  icon: Star,        badgeKey: 'pendingReviews' },
+      { id: 'loyalty',  icon: Trophy },
     ],
   },
   {
-    label: 'Content',
+    groupKey: 'Content',
     items: [
-      { id: 'destinations', label: 'Destinations',     icon: MapPin,   badgeKey: 'destinations' },
-      { id: 'hotels',       label: 'Hotels',           icon: Hotel,    badgeKey: 'hotels' },
-      { id: 'deals',        label: 'Travel Deals',     icon: Tag },
-      { id: 'blog',         label: 'Blog / Articles',  icon: FileText },
-      { id: 'homepage',     label: 'Homepage Builder', icon: PanelTop },
+      { id: 'destinations', icon: MapPin,   badgeKey: 'destinations' },
+      { id: 'hotels',       icon: Hotel,    badgeKey: 'hotels' },
+      { id: 'deals',        icon: Tag },
+      { id: 'blog',         icon: FileText },
+      { id: 'homepage',     icon: PanelTop },
     ],
   },
   {
-    label: 'Marketing',
+    groupKey: 'Marketing',
     items: [
-      { id: 'affiliate',     label: 'Affiliate Tracking',     icon: Link2 },
-      { id: 'revenue',       label: 'Revenue & Commissions',  icon: DollarSign },
-      { id: 'newsletter',    label: 'Newsletter',             icon: Mail,          badgeKey: 'subscribers' },
-      { id: 'messages',      label: 'Contact Messages',       icon: MessageSquare, badgeKey: 'messages' },
-      { id: 'notifications', label: 'Notifications',          icon: Bell },
+      { id: 'affiliate',     icon: Link2 },
+      { id: 'revenue',       icon: DollarSign },
+      { id: 'newsletter',    icon: Mail,          badgeKey: 'subscribers' },
+      { id: 'messages',      icon: MessageSquare, badgeKey: 'messages' },
+      { id: 'notifications', icon: Bell },
     ],
   },
   {
-    label: 'Media & SEO',
+    groupKey: 'Media & SEO',
     items: [
-      { id: 'media', label: 'Media Library', icon: Images },
-      { id: 'seo',   label: 'SEO Manager',   icon: Globe },
+      { id: 'media', icon: Images },
+      { id: 'seo',   icon: Globe },
     ],
   },
   {
-    label: 'System',
+    groupKey: 'System',
     items: [
-      { id: 'localization', label: 'Localization',    icon: Globe },
-      { id: 'security',     label: 'Security Center', icon: ShieldAlert, badgeKey: 'suspiciousIps' },
-      { id: 'settings',     label: 'System Settings', icon: Settings },
-      { id: 'integrations', label: 'API Integrations', icon: Plug },
-      { id: 'logs',         label: 'Activity Logs',   icon: Activity },
-      { id: 'backup',       label: 'Backup & Recovery', icon: Database },
-      { id: 'branding',     label: 'Appearance',      icon: Palette },
+      { id: 'localization', icon: Globe },
+      { id: 'security',     icon: ShieldAlert, badgeKey: 'suspiciousIps' },
+      { id: 'settings',     icon: Settings },
+      { id: 'integrations', icon: Plug },
+      { id: 'logs',         icon: Activity },
+      { id: 'backup',       icon: Database },
+      { id: 'branding',     icon: Palette },
     ],
   },
 ];
-
-const SECTION_TITLES: Record<AdminSection, string> = {
-  dashboard: 'Dashboard', analytics: 'Analytics',
-  users: 'User Management', roles: 'Roles & Permissions', reviews: 'Reviews', loyalty: 'Loyalty Program',
-  destinations: 'Destinations Manager', hotels: 'Hotels Manager', deals: 'Travel Deals',
-  blog: 'Blog & Articles', homepage: 'Homepage Builder',
-  affiliate: 'Affiliate Tracking', revenue: 'Revenue & Commissions',
-  newsletter: 'Newsletter', messages: 'Contact Messages', notifications: 'Notifications',
-  media: 'Media Library', seo: 'SEO Manager',
-  localization: 'Localization', security: 'Security Center', settings: 'System Settings',
-  integrations: 'API Integrations', logs: 'Activity Logs', backup: 'Backup & Recovery',
-  branding: 'Appearance & Branding',
-};
 
 // ── Props ──────────────────────────────────────────────────────────────────────
 
@@ -137,7 +124,7 @@ interface AdminShellProps {
 // ── Component ──────────────────────────────────────────────────────────────────
 
 export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
-  const { locale } = useAuthLocale();
+  const { locale, dir, isRTL } = useAuthLocale();
   const adminT = adminShellMessages[locale] ?? adminShellMessages['en']!;
   const [section, setSection]       = useState<AdminSection>('dashboard');
   const [collapsed, setCollapsed]   = useState(false);
@@ -171,11 +158,16 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
   const navigateTo = (s: AdminSection) => { setSection(s); setMobileOpen(false); };
   const SectionComponent = SectionMap[section];
 
+  // Collapse/expand chevron flips in RTL
+  const CollapseIcon = isRTL
+    ? (collapsed ? ChevronLeft : ChevronRight)
+    : (collapsed ? ChevronRight : ChevronLeft);
+
   const sidebarContent = (
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className={`flex items-center gap-3 px-4 py-4 border-b border-[#1a1d28] shrink-0 ${collapsed ? 'justify-center' : ''}`}>
-        <svg width="32" height="32" viewBox="0 0 100 100" fill="none" className="shrink-0">
+        <svg width="32" height="32" viewBox="0 0 100 100" fill="none" className="shrink-0" aria-hidden="true">
           <rect width="100" height="100" rx="20" fill="#0057B8" />
           <path d="M 14 76 L 78 16 L 86 82 L 44 52 Z" fill="white" />
           <path d="M 14 76 L 44 52" stroke="white" strokeWidth="3.5" strokeOpacity="0.35" strokeLinecap="round" />
@@ -192,18 +184,19 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
       {/* Nav */}
       <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-5 scrollbar-thin">
         {NAV_GROUPS.map(group => (
-          <div key={group.label}>
+          <div key={group.groupKey}>
             {!collapsed && (
               <p className="text-[10px] font-semibold text-slate-600 uppercase tracking-widest px-2 mb-1.5">
-                {adminT.groups[group.label as keyof typeof adminT.groups] ?? group.label}
+                {adminT.groups[group.groupKey as keyof typeof adminT.groups] ?? group.groupKey}
               </p>
             )}
             <div className="space-y-0.5">
-              {group.items.map(({ id, label, icon: Icon, badgeKey }) => {
+              {group.items.map(({ id, icon: Icon, badgeKey }) => {
                 const badgeVal = badgeKey ? badges[badgeKey] : 0;
                 const isActive = section === id;
                 const isCritical = id === 'security' && badgeVal > 0;
                 const isPending = id === 'reviews' && badgeVal > 0;
+                const label = adminT.sections[id] ?? id;
                 return (
                   <button
                     key={id}
@@ -216,16 +209,16 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
                     } ${collapsed ? 'justify-center' : ''}`}
                   >
                     <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-blue-400' : ''} ${isCritical ? 'text-red-400' : ''}`} />
-                    {!collapsed && <span className="flex-1 text-left truncate">{adminT.sections[id] ?? label}</span>}
+                    {!collapsed && <span className="flex-1 text-start truncate">{label}</span>}
                     {!collapsed && badgeVal > 0 && (
-                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ml-auto shrink-0 ${
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ms-auto shrink-0 ${
                         isCritical ? 'bg-red-500/20 text-red-400' :
                         isPending ? 'bg-amber-500/20 text-amber-400' :
                         'bg-[#1e2030] text-slate-400'
                       }`}>{badgeVal}</span>
                     )}
                     {collapsed && badgeVal > 0 && (
-                      <span className="absolute top-0 right-0 w-1.5 h-1.5 bg-blue-500 rounded-full" />
+                      <span className="absolute top-0 end-0 w-1.5 h-1.5 bg-blue-500 rounded-full" />
                     )}
                   </button>
                 );
@@ -268,18 +261,20 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
         <button
           onClick={() => setCollapsed(c => !c)}
           className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm text-slate-600 hover:text-slate-400 hover:bg-white/[0.04] transition-colors ${collapsed ? 'justify-center' : ''}`}
+          title={collapsed ? adminT.expand : adminT.collapse}
         >
-          {collapsed ? <ChevronRight className="w-4 h-4 shrink-0" /> : <><ChevronLeft className="w-4 h-4 shrink-0" /><span>{adminT.collapse}</span></>}
+          <CollapseIcon className="w-4 h-4 shrink-0" />
+          {!collapsed && <span>{adminT.collapse}</span>}
         </button>
       </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#080a0f] flex" style={{ fontFamily: 'var(--font-plus-jakarta-sans, sans-serif)' }}>
+    <div className="min-h-screen bg-[#080a0f] flex" dir={dir} style={{ fontFamily: 'var(--font-plus-jakarta-sans, sans-serif)' }}>
       {/* Sidebar — desktop */}
       <aside
-        className={`hidden lg:flex flex-col shrink-0 bg-[#0c0d12] border-r border-[#1a1d28] transition-all duration-200 ${collapsed ? 'w-16' : 'w-[232px]'}`}
+        className={`hidden lg:flex flex-col shrink-0 bg-[#0c0d12] border-e border-[#1a1d28] transition-all duration-200 ${collapsed ? 'w-16' : 'w-[232px]'}`}
         style={{ height: '100vh', position: 'sticky', top: 0 }}
       >
         {sidebarContent}
@@ -289,8 +284,8 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
-          <aside className="relative w-64 bg-[#0c0d12] border-r border-[#1a1d28] flex flex-col h-full shadow-2xl">
-            <button onClick={() => setMobileOpen(false)} className="absolute top-3 right-3 text-slate-500 hover:text-slate-300 p-1">
+          <aside className="relative w-64 bg-[#0c0d12] border-e border-[#1a1d28] flex flex-col h-full shadow-2xl">
+            <button onClick={() => setMobileOpen(false)} className="absolute top-3 end-3 text-slate-500 hover:text-slate-300 p-1">
               <X className="w-5 h-5" />
             </button>
             {sidebarContent}
@@ -306,17 +301,17 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
             <Menu className="w-5 h-5" />
           </button>
           <div className="flex-1 flex items-center gap-3">
-            <div>
-              <h1 className="text-sm font-semibold text-white">{SECTION_TITLES[section]}</h1>
-            </div>
+            <h1 className="text-sm font-semibold text-white">
+              {adminT.sectionTitles[section] ?? adminT.sections[section] ?? section}
+            </h1>
           </div>
           <div className="flex items-center gap-2">
             <div className="relative hidden sm:block">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-600" />
+              <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-600" />
               <input
                 value={search} onChange={e => setSearch(e.target.value)}
                 placeholder={adminT.search}
-                className="bg-[#0f1117] border border-[#1e2030] text-sm text-slate-300 placeholder-slate-600 rounded-lg pl-8 pr-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-48 transition-all focus:w-64"
+                className="bg-[#0f1117] border border-[#1e2030] text-sm text-slate-300 placeholder-slate-600 rounded-lg ps-8 pe-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-48 transition-all focus:w-64"
               />
             </div>
             <button

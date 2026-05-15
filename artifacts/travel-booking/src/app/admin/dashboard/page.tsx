@@ -2,6 +2,9 @@
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import AdminShell from '@/components/admin/AdminShell';
+import { useAuthLocale } from '@/hooks/useAuthLocale';
+import { adminShellMessages } from '@/lib/adminShellMessages';
+import { GozyMark } from '@/components/GozyLogo';
 
 const INACTIVITY_MS = 30 * 60 * 1000;
 
@@ -9,6 +12,8 @@ export default function DashboardPage() {
   const [adminEmail, setAdminEmail] = useState('');
   const [ready, setReady]           = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { locale } = useAuthLocale();
+  const adminT = adminShellMessages[locale] ?? adminShellMessages['en']!;
 
   const logout = useCallback(async (reason?: string) => {
     try { await fetch('/api/admin/logout', { method: 'POST', credentials: 'include' }); } catch { /* ignore */ }
@@ -45,14 +50,9 @@ export default function DashboardPage() {
     return (
       <div className="min-h-screen bg-[#080a0f] flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
-          <svg width="40" height="40" viewBox="0 0 100 100" fill="none">
-            <rect width="100" height="100" rx="22" fill="#0057B8" />
-            <path d="M 14 76 L 78 16 L 86 82 L 44 52 Z" fill="white" />
-            <path d="M 14 76 L 44 52" stroke="white" strokeWidth="3.5" strokeOpacity="0.35" strokeLinecap="round" />
-            <path d="M 44 52 L 65 68 L 86 82 Z" fill="white" fillOpacity="0.45" />
-          </svg>
+          <GozyMark size={40} />
           <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-slate-500">Loading control center…</p>
+          <p className="text-sm text-slate-500">{adminT.loadingDashboard}</p>
         </div>
       </div>
     );
