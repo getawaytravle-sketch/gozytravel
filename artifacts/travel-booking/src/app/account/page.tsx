@@ -7,6 +7,7 @@ import {
   Mail, Globe, Calendar, CheckCircle, AlertCircle,
   Trash2, Star, Send, Edit3, Lock, Eye, EyeOff,
   Loader2, ChevronRight, ChevronLeft, MapPin, Plane,
+  BookOpen, Hotel, Package, X,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useAuthLocale } from '@/hooks/useAuthLocale';
@@ -24,8 +25,18 @@ interface Loyalty {
 }
 interface SavedSearch { id: number; type: string; label: string; params: Record<string, unknown>; createdAt: string; }
 interface Favorite { id: number; destinationSlug: string; createdAt: string; }
+interface Booking {
+  id: number; userId: number; bookingType: string; provider: string;
+  bookingReference: string; origin: string | null; destination: string;
+  departureDate: string | null; returnDate: string | null;
+  amount: string | null; currency: string; status: string;
+  passengerCount: number | null; cabinClass: string | null;
+  hotelName: string | null; nights: number | null;
+  metadata: string | null; createdAt: string; updatedAt: string;
+}
+interface BookingStats { total: number; upcoming: number; completed: number; canceled: number; }
 
-type Tab = 'profile' | 'loyalty' | 'searches' | 'favorites' | 'security';
+type Tab = 'profile' | 'bookings' | 'loyalty' | 'searches' | 'favorites' | 'security';
 
 const ROLE_BADGE: Record<string, string> = {
   customer:    'bg-slate-100 text-slate-600',
@@ -72,6 +83,10 @@ export default function AccountPage() {
   const destsPath   = locale === 'ar' ? '/destinations' : `/${locale}/destinations`;
 
   const [tab, setTab]           = useState<Tab>('profile');
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [bookingStats, setBookingStats] = useState<BookingStats>({ total: 0, upcoming: 0, completed: 0, canceled: 0 });
+  const [bookingFilter, setBookingFilter] = useState<'all' | 'upcoming' | 'past' | 'canceled'>('all');
+  const [detailBooking, setDetailBooking] = useState<Booking | null>(null);
   const [user, setUser]         = useState<UserProfile | null>(null);
   const [loyalty, setLoyalty]   = useState<Loyalty | null>(null);
   const [searches, setSearches] = useState<SavedSearch[]>([]);
@@ -108,11 +123,21 @@ export default function AccountPage() {
       apiFetch<Loyalty>('/api/user/loyalty').then(setLoyalty),
       apiFetch<SavedSearch[]>('/api/user/saved-searches').then(setSearches),
       apiFetch<Favorite[]>('/api/user/favorites').then(setFavorites),
+      apiFetch<{ bookings: Booking[]; stats: BookingStats }>('/api/bookings').then(d => {
+        setBookings(d.bookings); setBookingStats(d.stats);
+      }),
     ]);
     setLoading(false);
   }, [router, locale]);
 
   useEffect(() => { void loadData(); }, [loadData]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const t = new URLSearchParams(window.location.search).get('tab') as Tab;
+    const valid: Tab[] = ['profile', 'bookings', 'loyalty', 'searches', 'favorites', 'security'];
+    if (t && valid.includes(t)) setTab(t);
+  }, []);
 
   async function handleLogout() {
     await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {});
@@ -161,6 +186,15 @@ export default function AccountPage() {
     finally { setVerifySending(false); }
   }
 
+  async function handleCancelBooking(id: number) {
+    if (!confirm(at.cancelConfirm)) return;
+    try {
+      await apiFetch(`/api/bookings/${id}/cancel`, { method: 'PATCH' });
+      setBookings(prev => prev.map(b => b.id === id ? { ...b, status: 'canceled' } : b));
+      setBookingStats(prev => ({ ...prev, canceled: prev.canceled + 1, upcoming: Math.max(0, prev.upcoming - 1) }));
+    } catch { /* ignore */ }
+  }
+
   async function deleteSearch(id: number) {
     await apiFetch(`/api/user/saved-searches/${id}`, { method: 'DELETE' }).catch(() => {});
     setSearches(s => s.filter(x => x.id !== id));
@@ -180,12 +214,21 @@ export default function AccountPage() {
   }
 
   const navItems: { id: Tab; label: string; icon: React.ElementType }[] = [
-    { id: 'profile',   label: at.profile,       icon: User   },
-    { id: 'loyalty',   label: at.loyalty,        icon: Trophy },
-    { id: 'searches',  label: at.savedSearches,  icon: Search },
+    { id: 'profile',   label: at.profile,       icon: User     },
+    { id: 'bookings',  label: at.bookings,      icon: BookOpen },
+    { id: 'loyalty',   label: at.loyalty,       icon: Trophy },
+    { id: 'searches',  label: at.savedSearches, icon: Search },
     { id: 'favorites', label: at.favorites,      icon: Heart  },
     { id: 'security',  label: at.security,       icon: Shield },
   ];
+
+  const todayStr = new Date().toISOString().split('T')[0]!;
+  const filteredBookings = bookings.filter(b => {
+    if (bookingFilter === 'upcoming') return b.status !== 'canceled' && (!b.departureDate || b.departureDate >= todayStr);
+    if (bookingFilter === 'past')     return b.status !== 'canceled' && !!b.departureDate && b.departureDate < todayStr;
+    if (bookingFilter === 'canceled') return b.status === 'canceled';
+    return true;
+  });
 
   const tier     = loyalty?.tier ?? 'bronze';
   const tierNext = TIER_NEXT[tier] ?? TIER_NEXT['bronze']!;
@@ -506,6 +549,146 @@ export default function AccountPage() {
                 </ul>
               )}
             </div>
+          )}
+
+          {/* ── Bookings ── */}
+          {tab === 'bookings' && (
+            <>
+              {/* Stats */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {[
+                  { label: at.totalBookings,  value: bookingStats.total,     cls: 'text-slate-900'   },
+                  { label: at.upcomingTrips,  value: bookingStats.upcoming,  cls: 'text-blue-600'    },
+                  { label: at.completedTrips, value: bookingStats.completed, cls: 'text-emerald-600' },
+                  { label: at.canceledTrips,  value: bookingStats.canceled,  cls: 'text-red-500'     },
+                ].map(s => (
+                  <div key={s.label} className="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 text-center">
+                    <p className={`text-2xl font-black tabular-nums ${s.cls}`}>{s.value}</p>
+                    <p className="text-xs text-slate-400 mt-1 font-medium">{s.label}</p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Filter pills */}
+              <div className="flex gap-2 flex-wrap">
+                {(['all', 'upcoming', 'past', 'canceled'] as const).map(f => (
+                  <button key={f} onClick={() => setBookingFilter(f)}
+                    className={`px-4 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                      bookingFilter === f ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-600 hover:border-blue-300'
+                    }`}>
+                    {f === 'all' ? at.allTrips : f === 'upcoming' ? at.upcoming : f === 'past' ? at.past : at.canceled}
+                  </button>
+                ))}
+              </div>
+
+              {/* List */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                {filteredBookings.length === 0 ? (
+                  <div className="py-16 text-center">
+                    <BookOpen className="w-10 h-10 text-slate-300 mx-auto mb-3" />
+                    <p className="text-slate-500 font-medium text-sm">{at.noBookings}</p>
+                    <p className="text-slate-400 text-xs mt-1">{at.noBookingsDesc}</p>
+                  </div>
+                ) : (
+                  <ul className="divide-y divide-slate-100">
+                    {filteredBookings.map(b => {
+                      const TypeIcon = b.bookingType === 'hotel' ? Hotel : b.bookingType === 'package' ? Package : Plane;
+                      const statusLabel = ({ confirmed: at.statusConfirmed, pending: at.statusPending, canceled: at.statusCanceled, completed: at.statusCompleted } as Record<string, string>)[b.status] ?? b.status;
+                      const statusCls   = ({ confirmed: 'bg-emerald-100 text-emerald-700', pending: 'bg-amber-100 text-amber-700', canceled: 'bg-red-100 text-red-600', completed: 'bg-slate-100 text-slate-600' } as Record<string, string>)[b.status] ?? 'bg-slate-100 text-slate-500';
+                      const isUpcoming  = b.status !== 'canceled' && (!b.departureDate || b.departureDate >= todayStr);
+                      return (
+                        <li key={b.id} className="flex items-center gap-4 px-6 py-4 hover:bg-slate-50 transition-colors">
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${b.bookingType === 'hotel' ? 'bg-amber-50' : 'bg-blue-50'}`}>
+                            <TypeIcon className={`w-5 h-5 ${b.bookingType === 'hotel' ? 'text-amber-600' : 'text-blue-600'}`} />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <p className="text-sm font-semibold text-slate-800 truncate">
+                                {b.bookingType === 'hotel' ? (b.hotelName ?? b.destination) : `${b.origin ?? ''}${b.origin ? ' → ' : ''}${b.destination}`}
+                              </p>
+                              <span className={`text-xs px-2 py-0.5 rounded-full font-semibold shrink-0 ${statusCls}`}>{statusLabel}</span>
+                            </div>
+                            <div className="flex items-center gap-3 mt-0.5 text-xs text-slate-400 flex-wrap">
+                              <span className="font-mono">#{b.bookingReference}</span>
+                              {b.departureDate && <span>{b.departureDate}</span>}
+                              {b.amount && <span className="font-semibold text-slate-600">{b.currency} {Number(b.amount).toLocaleString()}</span>}
+                              <span className="capitalize">{b.provider}</span>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button onClick={() => setDetailBooking(b)} title={at.bookingDetails}
+                              className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                              <ChevronRight className={`w-4 h-4 ${isRTL ? 'rotate-180' : ''}`} />
+                            </button>
+                            {isUpcoming && (
+                              <button onClick={() => void handleCancelBooking(b.id)} title={at.cancelBooking}
+                                className="p-2 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors">
+                                <X className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+
+              {/* Detail modal */}
+              {detailBooking && (
+                <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+                  onClick={e => { if (e.target === e.currentTarget) setDetailBooking(null); }}>
+                  <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[85vh] overflow-y-auto" dir={dir}>
+                    <div className="flex items-center justify-between p-5 border-b border-slate-100 sticky top-0 bg-white">
+                      <h3 className="text-base font-bold text-slate-900">{at.bookingDetails}</h3>
+                      <button onClick={() => setDetailBooking(null)} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="p-5 space-y-0">
+                      {(() => {
+                        const bk = detailBooking;
+                        const DIcon = bk.bookingType === 'hotel' ? Hotel : bk.bookingType === 'package' ? Package : Plane;
+                        const dSL  = ({ confirmed: at.statusConfirmed, pending: at.statusPending, canceled: at.statusCanceled, completed: at.statusCompleted } as Record<string, string>)[bk.status] ?? bk.status;
+                        const dSC  = ({ confirmed: 'bg-emerald-100 text-emerald-700', pending: 'bg-amber-100 text-amber-700', canceled: 'bg-red-100 text-red-600', completed: 'bg-slate-100 text-slate-600' } as Record<string, string>)[bk.status] ?? 'bg-slate-100 text-slate-500';
+                        const rows: [string, string][] = [
+                          [at.bookingRef, `#${bk.bookingReference}`],
+                          [at.provider, bk.provider],
+                          ...(bk.origin ? [['Route', `${bk.origin} → ${bk.destination}`] as [string, string]] : [['Destination', bk.destination] as [string, string]]),
+                          ...(bk.hotelName ? [[at.hotelType, bk.hotelName] as [string, string]] : []),
+                          ...(bk.departureDate ? [['Departure', bk.departureDate] as [string, string]] : []),
+                          ...(bk.returnDate ? [['Return', bk.returnDate] as [string, string]] : []),
+                          ...(bk.nights ? [[at.nightsStay.replace('{n}', String(bk.nights)), ''] as [string, string]] : []),
+                          ...(bk.passengerCount && bk.passengerCount > 1 ? [[at.passengers, String(bk.passengerCount)] as [string, string]] : []),
+                          ...(bk.cabinClass ? [['Cabin', bk.cabinClass] as [string, string]] : []),
+                          ...(bk.amount ? [[at.totalSpent, `${bk.currency} ${Number(bk.amount).toLocaleString()}`] as [string, string]] : []),
+                          ['Booked on', fmt(bk.createdAt, locale)],
+                        ];
+                        return (
+                          <>
+                            <div className="flex items-center gap-3 pb-4 mb-1 border-b border-slate-100">
+                              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${bk.bookingType === 'hotel' ? 'bg-amber-50' : 'bg-blue-50'}`}>
+                                <DIcon className={`w-6 h-6 ${bk.bookingType === 'hotel' ? 'text-amber-600' : 'text-blue-600'}`} />
+                              </div>
+                              <div>
+                                <p className="text-sm font-bold text-slate-900 capitalize">{bk.bookingType}</p>
+                                <span className={`text-xs px-2 py-0.5 rounded-full font-semibold ${dSC}`}>{dSL}</span>
+                              </div>
+                            </div>
+                            {rows.map(([label, value]) => (
+                              <div key={label} className="flex justify-between text-sm py-2.5 border-b border-slate-50 last:border-0">
+                                <span className="text-slate-500">{label}</span>
+                                <span className="font-semibold text-slate-800 text-end ms-4">{value || '—'}</span>
+                              </div>
+                            ))}
+                          </>
+                        );
+                      })()}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
           {/* ── Security ── */}

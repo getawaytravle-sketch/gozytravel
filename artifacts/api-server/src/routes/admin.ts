@@ -21,6 +21,7 @@ import {
   auditLogsTable,
   loginAttemptsTable,
   integrationsTable,
+  bookingsTable,
 } from "@workspace/db";
 import { count, eq, desc, gte, lt, sql, and, isNotNull } from "drizzle-orm";
 
@@ -1119,6 +1120,39 @@ router.post("/admin/integrations/:id/test", requireAdmin, async (req: Request, r
   } catch (err) {
     logger.error({ err }, "admin/integrations test failed");
     res.status(500).json({ error: "Test failed." });
+  }
+});
+
+// ── Admin Booking Stats ─────────────────────────────────────────────────────
+
+router.get("/admin/bookings/stats", requireAdmin, async (_req: Request, res: Response): Promise<void> => {
+  try {
+    const td  = new Date().toISOString().split("T")[0]!;
+    const all = await db.select().from(bookingsTable);
+    const total     = all.length;
+    const upcoming  = all.filter(b => b.status !== "canceled" && (!b.departureDate || b.departureDate >= td)).length;
+    const completed = all.filter(b => b.status !== "canceled" && !!b.departureDate && b.departureDate < td).length;
+    const canceled  = all.filter(b => b.status === "canceled").length;
+    const revenue   = all.reduce((sum, b) => sum + (b.amount ? Number(b.amount) : 0), 0);
+    res.json({ total, upcoming, completed, canceled, revenue: revenue.toFixed(2) });
+  } catch (err) {
+    logger.error({ err }, "admin/bookings/stats failed");
+    res.status(500).json({ error: "Failed to load booking stats." });
+  }
+});
+
+router.get("/admin/bookings", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const limit  = Math.min(Number((req.query as Record<string, string>)["limit"]  ?? "50"),  200);
+  const offset = Number((req.query as Record<string, string>)["offset"] ?? "0");
+  try {
+    const rows = await db.select().from(bookingsTable)
+      .orderBy(desc(bookingsTable.createdAt))
+      .limit(limit)
+      .offset(offset);
+    res.json({ bookings: rows, limit, offset });
+  } catch (err) {
+    logger.error({ err }, "admin/bookings GET failed");
+    res.status(500).json({ error: "Failed to load bookings." });
   }
 });
 

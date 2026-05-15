@@ -16,6 +16,12 @@ export type AccountMessages = {
   failedPw: string; pwTooShort: string; accountSec: string;
   emailVerifOk: string; emailVerifNo: string; pwProtected: string;
   searchType: string; flightSearch: string; hotelSearch: string;
+  bookings: string; upcoming: string; past: string; canceled: string; allTrips: string;
+  noBookings: string; noBookingsDesc: string; bookingRef: string; provider: string; nightsStay: string;
+  hotelType: string; totalSpent: string; passengers: string;
+  statusConfirmed: string; statusPending: string; statusCanceled: string; statusCompleted: string;
+  cancelBooking: string; cancelConfirm: string; bookingDetails: string;
+  totalBookings: string; upcomingTrips: string; completedTrips: string; canceledTrips: string;
 };
 
 export const accountMessages: Record<string, Partial<AccountMessages>> = {
@@ -45,6 +51,13 @@ export const accountMessages: Record<string, Partial<AccountMessages>> = {
     accountSec: 'Account Security', emailVerifOk: 'Email address verified',
     emailVerifNo: 'Email address not yet verified', pwProtected: 'Password protected',
     searchType: 'search', flightSearch: 'flight search', hotelSearch: 'hotel search',
+    bookings: 'Bookings', upcoming: 'Upcoming', past: 'Past', canceled: 'Canceled', allTrips: 'All Trips',
+    noBookings: 'No bookings yet', noBookingsDesc: 'Book flights and hotels to see your history here.',
+    bookingRef: 'Booking Ref', provider: 'Provider', nightsStay: '{n} nights',
+    hotelType: 'Hotel', totalSpent: 'Total', passengers: 'Passengers',
+    statusConfirmed: 'Confirmed', statusPending: 'Pending', statusCanceled: 'Canceled', statusCompleted: 'Completed',
+    cancelBooking: 'Cancel booking', cancelConfirm: 'Cancel this booking?', bookingDetails: 'Booking Details',
+    totalBookings: 'Total', upcomingTrips: 'Upcoming', completedTrips: 'Completed', canceledTrips: 'Canceled',
   },
   ar: {
     profile: 'الملف الشخصي', loyalty: 'الولاء', savedSearches: 'البحوث المحفوظة', favorites: 'المفضلة', security: 'الأمان',
@@ -72,6 +85,13 @@ export const accountMessages: Record<string, Partial<AccountMessages>> = {
     accountSec: 'أمان الحساب', emailVerifOk: 'تم التحقق من البريد الإلكتروني',
     emailVerifNo: 'لم يتم التحقق من البريد الإلكتروني بعد', pwProtected: 'محمي بكلمة مرور',
     searchType: 'بحث', flightSearch: 'بحث عن رحلة', hotelSearch: 'بحث عن فندق',
+    bookings: 'الحجوزات', upcoming: 'القادمة', past: 'السابقة', canceled: 'الملغاة', allTrips: 'جميع الرحلات',
+    noBookings: 'لا توجد حجوزات بعد', noBookingsDesc: 'احجز رحلات وفنادق لرؤية تاريخ حجوزاتك هنا.',
+    bookingRef: 'رقم الحجز', provider: 'المزود', nightsStay: '{n} ليالٍ',
+    hotelType: 'فندق', totalSpent: 'الإجمالي', passengers: 'المسافرون',
+    statusConfirmed: 'مؤكد', statusPending: 'قيد الانتظار', statusCanceled: 'ملغى', statusCompleted: 'مكتمل',
+    cancelBooking: 'إلغاء الحجز', cancelConfirm: 'هل تريد إلغاء هذا الحجز؟', bookingDetails: 'تفاصيل الحجز',
+    totalBookings: 'الإجمالي', upcomingTrips: 'القادمة', completedTrips: 'المكتملة', canceledTrips: 'الملغاة',
   },
   tr: {
     profile: 'Profil', loyalty: 'Sadakat', savedSearches: 'Kayıtlı Aramalar', favorites: 'Favoriler', security: 'Güvenlik',

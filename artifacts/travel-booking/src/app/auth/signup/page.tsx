@@ -44,7 +44,7 @@ export default function SignupPage() {
   async function sendCode(e?: FormEvent) {
     e?.preventDefault();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      setError(t.networkError);
+      setError(t.invalidEmail);
       return;
     }
     setSubmitting(true);
@@ -90,7 +90,7 @@ export default function SignupPage() {
   async function verifyCode(e?: FormEvent) {
     e?.preventDefault();
     const codeStr = code.join('');
-    if (codeStr.length < 6) { setError(t.networkError); return; }
+    if (codeStr.length < 6) { setError(t.codeIncomplete); return; }
     setSubmitting(true);
     setError('');
     try {

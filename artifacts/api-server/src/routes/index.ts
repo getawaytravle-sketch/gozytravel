@@ -12,6 +12,7 @@ import reviewsRouter from "./reviews";
 import authRouter from "./auth";
 import userRouter from "./user";
 import affiliateRouter from "./affiliate";
+import bookingsRouter from "./bookings";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(reviewsRouter);
 router.use(authRouter);
 router.use(userRouter);
 router.use(affiliateRouter);
+router.use(bookingsRouter);
 
 export default router;

@@ -35,6 +35,8 @@ export type AuthMessages = {
   invalidResetLink: string;
   passwordsNoMatch: string;
   passwordTooShort: string;
+  invalidEmail: string;
+  codeIncomplete: string;
   newPassword: string;
   confirmPassword: string;
   repeatPasswordPlaceholder: string;
@@ -149,6 +151,8 @@ export const authMessages: Record<string, Partial<AuthMessages>> = {
     invalidResetLink: 'Invalid reset link. Please request a new one.',
     passwordsNoMatch: 'Passwords do not match.',
     passwordTooShort: 'Password must be at least 8 characters.',
+    invalidEmail: 'Enter a valid email address.',
+    codeIncomplete: 'Enter all 6 digits of the code.',
     newPassword: 'New Password',
     confirmPassword: 'Confirm Password',
     repeatPasswordPlaceholder: 'Repeat password',
@@ -261,6 +265,8 @@ export const authMessages: Record<string, Partial<AuthMessages>> = {
     invalidResetLink: 'رابط إعادة التعيين غير صالح. يرجى طلب رابط جديد.',
     passwordsNoMatch: 'كلمتا المرور غير متطابقتين.',
     passwordTooShort: 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.',
+    invalidEmail: 'أدخل عنوان بريد إلكتروني صالح.',
+    codeIncomplete: 'أدخل جميع الأرقام الستة للرمز.',
     newPassword: 'كلمة مرور جديدة',
     confirmPassword: 'تأكيد كلمة المرور',
     repeatPasswordPlaceholder: 'أعد كلمة المرور',
@@ -373,6 +379,8 @@ export const authMessages: Record<string, Partial<AuthMessages>> = {
     invalidResetLink: 'Geçersiz sıfırlama bağlantısı. Lütfen yeni bir tane isteyin.',
     passwordsNoMatch: 'Şifreler eşleşmiyor.',
     passwordTooShort: 'Şifre en az 8 karakter olmalıdır.',
+    invalidEmail: 'Geçerli bir e-posta adresi girin.',
+    codeIncomplete: 'Kodun tüm 6 rakamını girin.',
     newPassword: 'Yeni Şifre',
     confirmPassword: 'Şifreyi Onayla',
     repeatPasswordPlaceholder: 'Şifreyi tekrarlayın',
@@ -485,6 +493,8 @@ export const authMessages: Record<string, Partial<AuthMessages>> = {
     invalidResetLink: 'Lien de réinitialisation invalide. Veuillez en demander un nouveau.',
     passwordsNoMatch: 'Les mots de passe ne correspondent pas.',
     passwordTooShort: 'Le mot de passe doit comporter au moins 8 caractères.',
+    invalidEmail: 'Entrez une adresse e-mail valide.',
+    codeIncomplete: 'Entrez les 6 chiffres du code.',
     newPassword: 'Nouveau mot de passe',
     confirmPassword: 'Confirmer le mot de passe',
     repeatPasswordPlaceholder: 'Répétez le mot de passe',
@@ -597,6 +607,8 @@ export const authMessages: Record<string, Partial<AuthMessages>> = {
     invalidResetLink: 'Ungültiger Link. Bitte fordern Sie einen neuen an.',
     passwordsNoMatch: 'Passwörter stimmen nicht überein.',
     passwordTooShort: 'Das Passwort muss mindestens 8 Zeichen lang sein.',
+    invalidEmail: 'Gültige E-Mail-Adresse eingeben.',
+    codeIncomplete: 'Alle 6 Ziffern des Codes eingeben.',
     newPassword: 'Neues Passwort',
     confirmPassword: 'Passwort bestätigen',
     repeatPasswordPlaceholder: 'Passwort wiederholen',
@@ -709,6 +721,8 @@ export const authMessages: Record<string, Partial<AuthMessages>> = {
     invalidResetLink: 'Enlace inválido. Por favor solicita uno nuevo.',
     passwordsNoMatch: 'Las contraseñas no coinciden.',
     passwordTooShort: 'La contraseña debe tener al menos 8 caracteres.',
+    invalidEmail: 'Ingresa un correo electrónico válido.',
+    codeIncomplete: 'Ingresa los 6 dígitos del código.',
     newPassword: 'Nueva contraseña',
     confirmPassword: 'Confirmar contraseña',
     repeatPasswordPlaceholder: 'Repite la contraseña',
@@ -821,6 +835,8 @@ export const authMessages: Record<string, Partial<AuthMessages>> = {
     invalidResetLink: 'Неверная ссылка. Запросите новую.',
     passwordsNoMatch: 'Пароли не совпадают.',
     passwordTooShort: 'Пароль должен содержать не менее 8 символов.',
+    invalidEmail: 'Введите корректный адрес электронной почты.',
+    codeIncomplete: 'Введите все 6 цифр кода.',
     newPassword: 'Новый пароль',
     confirmPassword: 'Подтвердите пароль',
     repeatPasswordPlaceholder: 'Повторите пароль',
@@ -933,6 +949,8 @@ export const authMessages: Record<string, Partial<AuthMessages>> = {
     invalidResetLink: '无效的重置链接，请重新申请。',
     passwordsNoMatch: '两次密码不一致。',
     passwordTooShort: '密码至少需要 8 个字符。',
+    invalidEmail: '请输入有效的电子邮件地址。',
+    codeIncomplete: '请输入完整的6位验证码。',
     newPassword: '新密码',
     confirmPassword: '确认密码',
     repeatPasswordPlaceholder: '再次输入密码',
