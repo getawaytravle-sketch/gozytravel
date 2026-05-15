@@ -46,4 +46,3 @@ channel = "stable-25_05"
 [userenv]
 
 [userenv.shared]
-EMAIL_FROM = "support@gozytravel.com"
