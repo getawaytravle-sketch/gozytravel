@@ -1,7 +1,7 @@
 import { Resend } from "resend";
 import { logger } from "./logger";
 
-const FROM     = "Gozy Travel <noreply@gozytravel.com>";
+const FROM     = process.env["EMAIL_FROM"] ?? "Gozy Travel <noreply@gozytravel.com>";
 const BASE_URL = process.env["NEXT_PUBLIC_APP_URL"] ?? "https://gozytravel.com";
 
 function getClient(): Resend {
@@ -96,38 +96,50 @@ function fallback(url: string, rtl: boolean): string {
 export async function sendWelcomeEmail(
   email: string,
   name:  string,
-  verifyToken: string,
+  verifyToken?: string,
   locale?: string,
 ): Promise<void> {
-  const link = `${BASE_URL}/auth/verify-email?token=${verifyToken}`;
+  const link = verifyToken ? `${BASE_URL}/auth/verify-email?token=${verifyToken}` : undefined;
   const rtl  = isAr(locale);
 
-  const subjectEn = "Welcome to Gozy Travel — verify your email";
-  const subjectAr = "مرحباً بك في جوزي للسفر — تحقق من بريدك الإلكتروني";
+  const subjectEn = verifyToken ? "Welcome to Gozy Travel — verify your email" : "Welcome to Gozy Travel! 🌍";
+  const subjectAr = verifyToken ? "مرحباً بك في جوزي للسفر — تحقق من بريدك الإلكتروني" : "مرحباً بك في جوزي للسفر! 🌍";
 
   const contentEn = `
 <h1 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 8px;">Welcome, ${name || "traveler"}! 🌍</h1>
 <p style="color:#475569;font-size:14px;margin:0 0 4px;line-height:1.7;">
-  Your Gozy Travel account is ready. One last step — verify your email address to unlock flight search, hotel bookings, and your personal dashboard.
+  ${link
+    ? "Your Gozy Travel account is ready. One last step — verify your email address to unlock flight search, hotel bookings, and your personal dashboard."
+    : "Your Gozy Travel account is ready. Start searching for flights and hotels, and enjoy your personal travel dashboard."
+  }
 </p>
-${btn(link, "Verify Email Address", false)}
+${link ? btn(link, "Verify Email Address", false) : ""}
 ${divider()}
 <p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.6;">
-  This link expires in <strong>24 hours</strong>. If you didn't create an account, you can safely ignore this email.
+  ${link
+    ? "This link expires in <strong>24 hours</strong>. If you didn't create an account, you can safely ignore this email."
+    : "If you didn't create an account, please contact us at support@gozytravel.com."
+  }
 </p>
-${fallback(link, false)}`;
+${link ? fallback(link, false) : ""}`;
 
   const contentAr = `
 <h1 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 8px;">أهلاً وسهلاً، ${name || "مسافر"}! 🌍</h1>
 <p style="color:#475569;font-size:14px;margin:0 0 4px;line-height:1.9;">
-  تم إنشاء حسابك في جوزي للسفر بنجاح. خطوة أخيرة — تحقق من بريدك الإلكتروني لتفعيل حسابك والوصول إلى البحث عن رحلات جوية وحجوزات فندقية ولوحة التحكم الخاصة بك.
+  ${link
+    ? "تم إنشاء حسابك في جوزي للسفر بنجاح. خطوة أخيرة — تحقق من بريدك الإلكتروني لتفعيل حسابك والوصول إلى البحث عن رحلات جوية وحجوزات فندقية ولوحة التحكم الخاصة بك."
+    : "تم إنشاء حسابك في جوزي للسفر بنجاح. ابدأ الآن بالبحث عن رحلات جوية وفنادق، واستمتع بلوحة التحكم الخاصة بك."
+  }
 </p>
-${btn(link, "تحقق من عنوان البريد الإلكتروني", true)}
+${link ? btn(link, "تحقق من عنوان البريد الإلكتروني", true) : ""}
 ${divider()}
 <p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.7;">
-  ينتهي هذا الرابط خلال <strong>24 ساعة</strong>. إذا لم تقم بإنشاء حساب، يمكنك تجاهل هذه الرسالة بأمان.
+  ${link
+    ? "ينتهي هذا الرابط خلال <strong>24 ساعة</strong>. إذا لم تقم بإنشاء حساب، يمكنك تجاهل هذه الرسالة بأمان."
+    : "إذا لم تقم بإنشاء هذا الحساب، يرجى التواصل معنا على support@gozytravel.com."
+  }
 </p>
-${fallback(link, true)}`;
+${link ? fallback(link, true) : ""}`;
 
   try {
     await getClient().emails.send({
@@ -361,3 +373,6 @@ export async function sendAdminPasswordResetEmail(
     logger.error({ err, email }, "email: failed to send admin reset");
   }
 }
+
+// ── sendOTPEmail — canonical alias for sendVerificationCode ───────────────────
+export const sendOTPEmail = sendVerificationCode;

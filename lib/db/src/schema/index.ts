@@ -21,3 +21,4 @@ export * from "./integrations";
 export * from "./bookings";
 export * from "./loyaltySettings";
 export * from "./siteSettings";
+export * from "./signupCodes";

@@ -6,30 +6,16 @@ import { db } from "@workspace/db";
 import {
   usersTable, userLoyaltyTable,
   loginAttemptsTable, auditLogsTable, AUDIT_ACTIONS,
+  signupCodesTable,
 } from "@workspace/db";
-import { eq, and, gt, sql, desc } from "drizzle-orm";
+import { eq, and, gt, desc, sql } from "drizzle-orm";
 import { logger } from "../lib/logger";
 import {
   sendWelcomeEmail, sendVerificationEmail,
-  sendPasswordResetEmail, sendVerificationCode,
+  sendPasswordResetEmail, sendOTPEmail,
 } from "../lib/email";
 import { generateToken, requireUser } from "../lib/userSession";
 import { userLoginLimiter, resetUserLoginLimit } from "../lib/rateLimiter";
-
-// ── In-memory signup verification code store ──────────────────────────────────
-interface SignupCodeEntry {
-  hashedCode: string;
-  expiry:     number;
-  attempts:   number;
-  verified:   boolean;
-  locale?:    string;
-}
-const signupCodes = new Map<string, SignupCodeEntry>();
-
-setInterval(() => {
-  const now = Date.now();
-  for (const [k, v] of signupCodes) { if (v.expiry < now) signupCodes.delete(k); }
-}, 10 * 60 * 1000);
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -88,34 +74,48 @@ router.post("/auth/signup", authLimiter, async (req: Request, res: Response): Pr
   if (password.length < 8) { res.status(400).json({ error: "Password must be at least 8 characters." }); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { res.status(400).json({ error: "Invalid email address." }); return; }
 
-  const ip = getIp(req);
-  const ua = getUa(req);
+  const ip             = getIp(req);
+  const ua             = getUa(req);
+  const normalizedEmail = email.toLowerCase();
 
   try {
+    // ── Guard: OTP must be verified before account creation ─────────────────
+    const [codeEntry] = await db.select()
+      .from(signupCodesTable)
+      .where(and(
+        eq(signupCodesTable.email, normalizedEmail),
+        eq(signupCodesTable.verified, true),
+        gt(signupCodesTable.expiry, new Date()),
+      ))
+      .limit(1);
+    if (!codeEntry) {
+      res.status(403).json({ error: "Email not verified. Please complete OTP verification first." }); return;
+    }
+
     const existing = await db.select({ id: usersTable.id }).from(usersTable)
-      .where(eq(usersTable.email, email.toLowerCase())).limit(1);
+      .where(eq(usersTable.email, normalizedEmail)).limit(1);
     if (existing.length > 0) { res.status(409).json({ error: "An account with this email already exists." }); return; }
 
     const passwordHash = await bcrypt.hash(password, 12);
-    const verifyToken  = generateToken();
-    const verifyExpiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     const [user] = await db.insert(usersTable).values({
-      name: name?.trim() ?? "",
-      email: email.toLowerCase(),
+      name:          name?.trim() ?? "",
+      email:         normalizedEmail,
       passwordHash,
-      role: "customer",
-      locale: locale ?? "en",
-      emailVerified: false,
-      emailVerifyToken: verifyToken,
-      emailVerifyExpiry: verifyExpiry,
+      role:          "customer",
+      locale:        locale ?? codeEntry.locale ?? "ar",
+      emailVerified: true, // email was confirmed via OTP before this step
     }).returning({ id: usersTable.id, name: usersTable.name, email: usersTable.email, role: usersTable.role, locale: usersTable.locale });
 
     if (!user) { res.status(500).json({ error: "Registration failed." }); return; }
 
     await db.insert(userLoyaltyTable).values({ userId: user.id }).onConflictDoNothing();
 
-    void sendWelcomeEmail(user.email, user.name, verifyToken, user.locale ?? locale);
+    // Clean up the used OTP row
+    void db.delete(signupCodesTable).where(eq(signupCodesTable.email, normalizedEmail));
+
+    // Welcome email — no verify link needed (email already confirmed via OTP)
+    void sendWelcomeEmail(user.email, user.name, undefined, user.locale ?? locale);
 
     logAudit({ userId: user.id, email: user.email, action: AUDIT_ACTIONS.SIGNUP, ip, userAgent: ua });
 
@@ -126,7 +126,7 @@ router.post("/auth/signup", authLimiter, async (req: Request, res: Response): Pr
       req.session.email    = user!.email;
       res.status(201).json({
         ok: true,
-        user: { id: user!.id, name: user!.name, email: user!.email, role: user!.role, emailVerified: false },
+        user: { id: user!.id, name: user!.name, email: user!.email, role: user!.role, emailVerified: true },
       });
     });
   } catch (err) {
@@ -326,30 +326,42 @@ router.post("/auth/send-signup-code", authLimiter, async (req: Request, res: Res
 
   const normalizedEmail = email.toLowerCase();
 
-  const [existing] = await db.select({ id: usersTable.id })
-    .from(usersTable).where(eq(usersTable.email, normalizedEmail)).limit(1);
-  if (existing) { res.status(409).json({ error: "An account with this email already exists." }); return; }
+  try {
+    const [existing] = await db.select({ id: usersTable.id })
+      .from(usersTable).where(eq(usersTable.email, normalizedEmail)).limit(1);
+    if (existing) { res.status(409).json({ error: "An account with this email already exists." }); return; }
 
-  const existing_entry = signupCodes.get(normalizedEmail);
-  if (existing_entry && existing_entry.expiry - Date.now() > 9 * 60 * 1000) {
-    res.status(429).json({ error: "A code was recently sent. Please wait before requesting another." }); return;
-  }
-
-  const rawCode    = String(Math.floor(100000 + Math.random() * 900000));
-  const hashedCode = crypto.createHash("sha256").update(rawCode).digest("hex");
-  signupCodes.set(normalizedEmail, {
-    hashedCode, expiry: Date.now() + 10 * 60 * 1000, attempts: 0, verified: false, locale,
-  });
-
-  void (async () => {
-    try {
-      await sendVerificationCode(normalizedEmail, rawCode, locale);
-    } catch (err) {
-      logger.error({ err }, "auth/send-signup-code: failed to send email");
+    // Cooldown: reject if a code was sent within the last 60 seconds
+    const cooldownCutoff = new Date(Date.now() - 60 * 1000);
+    const [recent] = await db
+      .select({ createdAt: signupCodesTable.createdAt })
+      .from(signupCodesTable)
+      .where(and(
+        eq(signupCodesTable.email, normalizedEmail),
+        gt(signupCodesTable.createdAt, cooldownCutoff),
+        gt(signupCodesTable.expiry, new Date()),
+      ))
+      .limit(1);
+    if (recent) {
+      res.status(429).json({ error: "A code was recently sent. Please wait 60 seconds before requesting another." }); return;
     }
-  })();
 
-  res.json({ ok: true, message: "Verification code sent to your email." });
+    // Delete any old unverified codes for this email
+    await db.delete(signupCodesTable).where(eq(signupCodesTable.email, normalizedEmail));
+
+    const rawCode    = String(Math.floor(100000 + Math.random() * 900000));
+    const hashedCode = crypto.createHash("sha256").update(rawCode).digest("hex");
+    const expiry     = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
+
+    await db.insert(signupCodesTable).values({ email: normalizedEmail, hashedCode, expiry, locale });
+
+    void sendOTPEmail(normalizedEmail, rawCode, locale);
+
+    res.json({ ok: true, message: "Verification code sent to your email." });
+  } catch (err) {
+    logger.error({ err }, "auth/send-signup-code: failed");
+    res.status(500).json({ error: "Failed to send verification code. Please try again." });
+  }
 });
 
 // ── POST /api/auth/verify-signup-code ─────────────────────────────────────────
@@ -358,25 +370,47 @@ router.post("/auth/verify-signup-code", authLimiter, async (req: Request, res: R
   if (!email || !code) { res.status(400).json({ error: "Email and code are required." }); return; }
 
   const normalizedEmail = email.toLowerCase();
-  const entry = signupCodes.get(normalizedEmail);
 
-  if (!entry || entry.expiry < Date.now()) {
-    res.status(400).json({ error: "Verification code has expired. Please request a new one." }); return;
+  try {
+    const [entry] = await db
+      .select()
+      .from(signupCodesTable)
+      .where(and(
+        eq(signupCodesTable.email, normalizedEmail),
+        gt(signupCodesTable.expiry, new Date()),
+      ))
+      .orderBy(desc(signupCodesTable.createdAt))
+      .limit(1);
+
+    if (!entry) {
+      res.status(400).json({ error: "Verification code has expired. Please request a new one." }); return;
+    }
+
+    const newAttempts = entry.attempts + 1;
+
+    if (newAttempts > 5) {
+      await db.delete(signupCodesTable).where(eq(signupCodesTable.id, entry.id));
+      res.status(429).json({ error: "Too many incorrect attempts. Please request a new code." }); return;
+    }
+
+    const hashedInput = crypto.createHash("sha256").update(code.trim()).digest("hex");
+
+    if (hashedInput !== entry.hashedCode) {
+      await db.update(signupCodesTable)
+        .set({ attempts: newAttempts })
+        .where(eq(signupCodesTable.id, entry.id));
+      res.status(400).json({ error: `Invalid code. ${5 - newAttempts} attempt(s) remaining.` }); return;
+    }
+
+    await db.update(signupCodesTable)
+      .set({ verified: true })
+      .where(eq(signupCodesTable.id, entry.id));
+
+    res.json({ ok: true, message: "Email verified successfully." });
+  } catch (err) {
+    logger.error({ err }, "auth/verify-signup-code: failed");
+    res.status(500).json({ error: "Verification failed. Please try again." });
   }
-
-  entry.attempts++;
-  if (entry.attempts > 5) {
-    signupCodes.delete(normalizedEmail);
-    res.status(429).json({ error: "Too many incorrect attempts. Please request a new code." }); return;
-  }
-
-  const hashedInput = crypto.createHash("sha256").update(code.trim()).digest("hex");
-  if (hashedInput !== entry.hashedCode) {
-    res.status(400).json({ error: `Invalid code. ${5 - entry.attempts} attempt(s) remaining.` }); return;
-  }
-
-  entry.verified = true;
-  res.json({ ok: true, message: "Email verified successfully." });
 });
 
 // ── POST /api/auth/resend-verification ───────────────────────────────────────
