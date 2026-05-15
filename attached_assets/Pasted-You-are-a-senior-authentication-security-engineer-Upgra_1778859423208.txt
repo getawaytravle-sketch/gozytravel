@@ -1,0 +1,173 @@
+You are a senior authentication security engineer.
+
+Upgrade Gozy Travel authentication into a production-grade enterprise auth system.
+
+Current stack:
+- Next.js 15
+- PostgreSQL
+- Prisma
+- Express API
+- Multi-language platform
+
+==================================================
+MAIN GOAL
+==================================================
+
+Create a secure scalable authentication architecture.
+
+==================================================
+AUTH FEATURES
+==================================================
+
+1. EMAIL VERIFICATION
+--------------------------------
+
+Before account activation:
+- send OTP code
+- verify email ownership
+- prevent fake accounts
+
+Flow:
+1. User enters email
+2. Send verification code
+3. User verifies code
+4. THEN allow account creation
+
+==================================================
+
+2. PASSWORD RESET
+--------------------------------
+
+Add:
+- forgot password
+- reset password
+- secure token expiration
+- email reset links
+
+==================================================
+
+3. SESSION MANAGEMENT
+--------------------------------
+
+Use:
+- httpOnly cookies
+- secure cookies
+- sameSite protection
+
+Track:
+- device
+- IP
+- login history
+
+==================================================
+
+4. ROLE SYSTEM
+--------------------------------
+
+Roles:
+- customer
+- moderator
+- admin
+- super_admin
+
+Protect:
+- admin routes
+- dashboard routes
+- API routes
+
+==================================================
+
+5. ACCOUNT SECURITY
+--------------------------------
+
+Add:
+- login rate limiting
+- failed login tracking
+- temporary lockouts
+- suspicious activity logging
+
+==================================================
+
+6. EMAIL TEMPLATES
+--------------------------------
+
+Create branded Gozy Travel templates for:
+- verification
+- password reset
+- welcome email
+
+Support:
+- Arabic
+- English
+
+==================================================
+
+7. LOCALIZATION
+--------------------------------
+
+Auth pages must fully support:
+- Arabic RTL
+- English LTR
+
+Locale must persist after:
+- login
+- signup
+- logout
+- verification
+
+==================================================
+
+8. USER MENU
+--------------------------------
+
+After login:
+- stay on homepage
+- avatar dropdown menu
+- profile
+- bookings
+- loyalty
+- favorites
+- settings
+- logout
+
+==================================================
+
+9. ADMIN SECURITY
+--------------------------------
+
+Admin panel:
+- protected middleware
+- role-based access
+- audit logs
+- session expiration
+
+==================================================
+
+10. DATABASE
+--------------------------------
+
+Create/upgrade:
+- sessions
+- email_verifications
+- password_resets
+- audit_logs
+- login_attempts
+
+==================================================
+
+11. FINAL OUTPUT
+--------------------------------
+
+Provide:
+- architecture explanation
+- folder structure
+- middleware
+- auth flow
+- Prisma schema changes
+- API routes
+- reusable auth utilities
+
+Ensure:
+- zero hardcoded credentials
+- zero hydration mismatch
+- production-grade security

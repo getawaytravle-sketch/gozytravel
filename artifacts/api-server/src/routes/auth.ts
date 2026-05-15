@@ -5,37 +5,78 @@ import rateLimit from "express-rate-limit";
 import { db } from "@workspace/db";
 import {
   usersTable, userLoyaltyTable,
+  loginAttemptsTable, auditLogsTable, AUDIT_ACTIONS,
 } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { eq, and, gt, sql, desc } from "drizzle-orm";
 import { logger } from "../lib/logger";
-import { sendVerificationEmail, sendPasswordResetEmail } from "../lib/email";
+import {
+  sendWelcomeEmail, sendVerificationEmail,
+  sendPasswordResetEmail, sendVerificationCode,
+} from "../lib/email";
 import { generateToken, requireUser } from "../lib/userSession";
+import { userLoginLimiter, resetUserLoginLimit } from "../lib/rateLimiter";
 
 // ── In-memory signup verification code store ──────────────────────────────────
-// Each entry: { hashedCode, expiry, attempts }
-interface SignupCodeEntry { hashedCode: string; expiry: number; attempts: number; verified: boolean; }
+interface SignupCodeEntry {
+  hashedCode: string;
+  expiry:     number;
+  attempts:   number;
+  verified:   boolean;
+  locale?:    string;
+}
 const signupCodes = new Map<string, SignupCodeEntry>();
 
-// Cleanup stale entries every 10 minutes
 setInterval(() => {
   const now = Date.now();
   for (const [k, v] of signupCodes) { if (v.expiry < now) signupCodes.delete(k); }
 }, 10 * 60 * 1000);
 
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
 const router = Router();
 
+function getIp(req: Request): string {
+  return (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim()
+    ?? req.socket.remoteAddress
+    ?? "unknown";
+}
+
+function getUa(req: Request): string {
+  return (req.headers["user-agent"] as string | undefined) ?? "unknown";
+}
+
+function logAudit(opts: {
+  userId?:   number;
+  email?:    string;
+  action:    string;
+  ip?:       string;
+  userAgent?: string;
+  metadata?: Record<string, unknown>;
+}): void {
+  void db.insert(auditLogsTable).values({
+    userId:    opts.userId,
+    email:     opts.email,
+    action:    opts.action,
+    ip:        opts.ip,
+    userAgent: opts.userAgent,
+    metadata:  opts.metadata ? JSON.stringify(opts.metadata) : undefined,
+  }).catch(err => logger.error({ err }, "audit-log: insert failed"));
+}
+
+// ── General auth rate limiter (all non-login auth routes) ─────────────────────
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   message: { error: "Too many attempts. Please try again in 15 minutes." },
   standardHeaders: "draft-8",
   legacyHeaders: false,
-  keyGenerator: (req) =>
-    (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim()
-    ?? req.socket.remoteAddress
-    ?? "unknown",
+  keyGenerator: (req) => getIp(req),
   skip: (req) => req.method === "OPTIONS",
 });
+
+// ── Login lockout threshold ───────────────────────────────────────────────────
+const LOCKOUT_MAX    = 5;
+const LOCKOUT_WINDOW = 15 * 60 * 1000; // 15 min
 
 // ── POST /api/auth/signup ─────────────────────────────────────────────────────
 router.post("/auth/signup", authLimiter, async (req: Request, res: Response): Promise<void> => {
@@ -46,6 +87,9 @@ router.post("/auth/signup", authLimiter, async (req: Request, res: Response): Pr
   if (!email || !password) { res.status(400).json({ error: "Email and password are required." }); return; }
   if (password.length < 8) { res.status(400).json({ error: "Password must be at least 8 characters." }); return; }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { res.status(400).json({ error: "Invalid email address." }); return; }
+
+  const ip = getIp(req);
+  const ua = getUa(req);
 
   try {
     const existing = await db.select({ id: usersTable.id }).from(usersTable)
@@ -65,18 +109,25 @@ router.post("/auth/signup", authLimiter, async (req: Request, res: Response): Pr
       emailVerified: false,
       emailVerifyToken: verifyToken,
       emailVerifyExpiry: verifyExpiry,
-    }).returning({ id: usersTable.id, name: usersTable.name, email: usersTable.email, role: usersTable.role });
+    }).returning({ id: usersTable.id, name: usersTable.name, email: usersTable.email, role: usersTable.role, locale: usersTable.locale });
 
     if (!user) { res.status(500).json({ error: "Registration failed." }); return; }
+
     await db.insert(userLoyaltyTable).values({ userId: user.id }).onConflictDoNothing();
-    void sendVerificationEmail(user.email, user.name, verifyToken);
+
+    void sendWelcomeEmail(user.email, user.name, verifyToken, user.locale ?? locale);
+
+    logAudit({ userId: user.id, email: user.email, action: AUDIT_ACTIONS.SIGNUP, ip, userAgent: ua });
 
     req.session.regenerate((err) => {
       if (err) { res.status(500).json({ error: "Session error." }); return; }
       req.session.userId   = user!.id;
       req.session.userRole = user!.role;
       req.session.email    = user!.email;
-      res.status(201).json({ ok: true, user: { id: user!.id, name: user!.name, email: user!.email, role: user!.role, emailVerified: false } });
+      res.status(201).json({
+        ok: true,
+        user: { id: user!.id, name: user!.name, email: user!.email, role: user!.role, emailVerified: false },
+      });
     });
   } catch (err) {
     logger.error({ err }, "auth/signup: failed");
@@ -85,18 +136,62 @@ router.post("/auth/signup", authLimiter, async (req: Request, res: Response): Pr
 });
 
 // ── POST /api/auth/login ──────────────────────────────────────────────────────
-router.post("/auth/login", authLimiter, async (req: Request, res: Response): Promise<void> => {
+router.post("/auth/login", userLoginLimiter, async (req: Request, res: Response): Promise<void> => {
   const { email, password } = req.body as { email?: string; password?: string };
   if (!email || !password) { res.status(400).json({ error: "Email and password are required." }); return; }
 
+  const normalizedEmail = email.toLowerCase();
+  const ip  = getIp(req);
+  const ua  = getUa(req);
+
   try {
-    const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);
-    if (!user) { res.status(401).json({ error: "Invalid credentials." }); return; }
-    if (user.disabled) { res.status(403).json({ error: "Account disabled. Contact support." }); return; }
+    // ── Per-user lockout: count recent failures for this email ─────────────
+    const cutoff = new Date(Date.now() - LOCKOUT_WINDOW);
+    const [failRow] = await db
+      .select({ count: sql<number>`cast(count(*) as int)` })
+      .from(loginAttemptsTable)
+      .where(and(
+        eq(loginAttemptsTable.email, normalizedEmail),
+        eq(loginAttemptsTable.success, false),
+        gt(loginAttemptsTable.createdAt, cutoff),
+      ));
+    const failCount = failRow?.count ?? 0;
+
+    if (failCount >= LOCKOUT_MAX) {
+      logAudit({ email: normalizedEmail, action: AUDIT_ACTIONS.LOGIN_BLOCKED, ip, userAgent: ua, metadata: { failCount } });
+      res.status(429).json({ error: "Account temporarily locked due to too many failed login attempts. Please try again in 15 minutes." });
+      return;
+    }
+
+    // ── Credential check ───────────────────────────────────────────────────
+    const [user] = await db.select().from(usersTable).where(eq(usersTable.email, normalizedEmail)).limit(1);
+
+    if (!user) {
+      void db.insert(loginAttemptsTable).values({ email: normalizedEmail, ip, userAgent: ua, success: false, failReason: "user_not_found" });
+      logAudit({ email: normalizedEmail, action: AUDIT_ACTIONS.LOGIN_FAILED, ip, userAgent: ua, metadata: { reason: "user_not_found" } });
+      res.status(401).json({ error: "Invalid credentials." });
+      return;
+    }
+
+    if (user.disabled) {
+      logAudit({ userId: user.id, email: normalizedEmail, action: AUDIT_ACTIONS.LOGIN_BLOCKED, ip, userAgent: ua, metadata: { reason: "account_disabled" } });
+      res.status(403).json({ error: "Account disabled. Contact support." });
+      return;
+    }
 
     const valid = await bcrypt.compare(password, user.passwordHash);
-    if (!valid) { res.status(401).json({ error: "Invalid credentials." }); return; }
 
+    if (!valid) {
+      void db.insert(loginAttemptsTable).values({ email: normalizedEmail, userId: user.id, ip, userAgent: ua, success: false, failReason: "wrong_password" });
+      logAudit({ userId: user.id, email: normalizedEmail, action: AUDIT_ACTIONS.LOGIN_FAILED, ip, userAgent: ua });
+      res.status(401).json({ error: "Invalid credentials." });
+      return;
+    }
+
+    // ── Success ────────────────────────────────────────────────────────────
+    void resetUserLoginLimit(ip);
+    void db.insert(loginAttemptsTable).values({ email: normalizedEmail, userId: user.id, ip, userAgent: ua, success: true });
+    logAudit({ userId: user.id, email: normalizedEmail, action: AUDIT_ACTIONS.LOGIN_SUCCESS, ip, userAgent: ua });
     await db.update(usersTable).set({ lastLogin: new Date() }).where(eq(usersTable.id, user.id));
 
     req.session.regenerate((err) => {
@@ -114,7 +209,14 @@ router.post("/auth/login", authLimiter, async (req: Request, res: Response): Pro
 
 // ── POST /api/auth/logout ─────────────────────────────────────────────────────
 router.post("/auth/logout", (req: Request, res: Response): void => {
-  req.session.destroy(() => res.json({ ok: true }));
+  const userId = req.session.userId;
+  const email  = req.session.email;
+  const ip     = getIp(req);
+  const ua     = getUa(req);
+  req.session.destroy(() => {
+    if (userId) logAudit({ userId, email, action: AUDIT_ACTIONS.LOGOUT, ip, userAgent: ua });
+    res.json({ ok: true });
+  });
 });
 
 // ── GET /api/auth/me ──────────────────────────────────────────────────────────
@@ -133,18 +235,43 @@ router.get("/auth/me", requireUser, async (req: Request, res: Response): Promise
   }
 });
 
+// ── GET /api/auth/login-history ───────────────────────────────────────────────
+router.get("/auth/login-history", requireUser, async (req: Request, res: Response): Promise<void> => {
+  try {
+    const history = await db
+      .select({
+        id:        loginAttemptsTable.id,
+        ip:        loginAttemptsTable.ip,
+        userAgent: loginAttemptsTable.userAgent,
+        success:   loginAttemptsTable.success,
+        createdAt: loginAttemptsTable.createdAt,
+      })
+      .from(loginAttemptsTable)
+      .where(eq(loginAttemptsTable.userId, req.session.userId!))
+      .orderBy(desc(loginAttemptsTable.createdAt))
+      .limit(20);
+    res.json(history);
+  } catch (err) {
+    logger.error({ err }, "auth/login-history: failed");
+    res.status(500).json({ error: "Failed to load login history." });
+  }
+});
+
 // ── POST /api/auth/forgot-password ───────────────────────────────────────────
 router.post("/auth/forgot-password", authLimiter, async (req: Request, res: Response): Promise<void> => {
   const { email } = req.body as { email?: string };
   res.json({ ok: true, message: "If this email exists, a reset link has been sent." });
   if (!email) return;
+  const ip = getIp(req);
+  const ua = getUa(req);
   try {
     const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);
     if (!user || user.disabled) return;
     const token  = generateToken();
     const expiry = new Date(Date.now() + 60 * 60 * 1000);
     await db.update(usersTable).set({ passwordResetToken: token, passwordResetExpiry: expiry }).where(eq(usersTable.id, user.id));
-    void sendPasswordResetEmail(user.email, user.name, token);
+    void sendPasswordResetEmail(user.email, user.name, token, user.locale);
+    logAudit({ userId: user.id, email: user.email, action: AUDIT_ACTIONS.PASSWORD_RESET_REQUESTED, ip, userAgent: ua });
   } catch (err) { logger.error({ err }, "auth/forgot-password: failed"); }
 });
 
@@ -153,6 +280,8 @@ router.post("/auth/reset-password", authLimiter, async (req: Request, res: Respo
   const { token, password } = req.body as { token?: string; password?: string };
   if (!token || !password) { res.status(400).json({ error: "Token and password are required." }); return; }
   if (password.length < 8) { res.status(400).json({ error: "Password must be at least 8 characters." }); return; }
+  const ip = getIp(req);
+  const ua = getUa(req);
   try {
     const [user] = await db.select().from(usersTable).where(eq(usersTable.passwordResetToken, token)).limit(1);
     if (!user || !user.passwordResetExpiry || user.passwordResetExpiry < new Date()) {
@@ -160,6 +289,7 @@ router.post("/auth/reset-password", authLimiter, async (req: Request, res: Respo
     }
     const passwordHash = await bcrypt.hash(password, 12);
     await db.update(usersTable).set({ passwordHash, passwordResetToken: null, passwordResetExpiry: null }).where(eq(usersTable.id, user.id));
+    logAudit({ userId: user.id, email: user.email, action: AUDIT_ACTIONS.PASSWORD_RESET_COMPLETED, ip, userAgent: ua });
     res.json({ ok: true, message: "Password updated. Please sign in." });
   } catch (err) {
     logger.error({ err }, "auth/reset-password: failed");
@@ -171,12 +301,15 @@ router.post("/auth/reset-password", authLimiter, async (req: Request, res: Respo
 router.post("/auth/verify-email", async (req: Request, res: Response): Promise<void> => {
   const { token } = req.body as { token?: string };
   if (!token) { res.status(400).json({ error: "Token required." }); return; }
+  const ip = getIp(req);
+  const ua = getUa(req);
   try {
     const [user] = await db.select().from(usersTable).where(eq(usersTable.emailVerifyToken, token)).limit(1);
     if (!user || !user.emailVerifyExpiry || user.emailVerifyExpiry < new Date()) {
       res.status(400).json({ error: "Verification link is invalid or has expired." }); return;
     }
     await db.update(usersTable).set({ emailVerified: true, emailVerifyToken: null, emailVerifyExpiry: null }).where(eq(usersTable.id, user.id));
+    logAudit({ userId: user.id, email: user.email, action: AUDIT_ACTIONS.EMAIL_VERIFIED, ip, userAgent: ua });
     res.json({ ok: true, message: "Email verified successfully!" });
   } catch (err) {
     logger.error({ err }, "auth/verify-email: failed");
@@ -186,19 +319,17 @@ router.post("/auth/verify-email", async (req: Request, res: Response): Promise<v
 
 // ── POST /api/auth/send-signup-code ──────────────────────────────────────────
 router.post("/auth/send-signup-code", authLimiter, async (req: Request, res: Response): Promise<void> => {
-  const { email } = req.body as { email?: string };
+  const { email, locale } = req.body as { email?: string; locale?: string };
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     res.status(400).json({ error: "Valid email is required." }); return;
   }
 
   const normalizedEmail = email.toLowerCase();
 
-  // Check if email already registered
   const [existing] = await db.select({ id: usersTable.id })
     .from(usersTable).where(eq(usersTable.email, normalizedEmail)).limit(1);
   if (existing) { res.status(409).json({ error: "An account with this email already exists." }); return; }
 
-  // Rate-limit: don't resend if a valid non-expired code exists and was sent < 60s ago
   const existing_entry = signupCodes.get(normalizedEmail);
   if (existing_entry && existing_entry.expiry - Date.now() > 9 * 60 * 1000) {
     res.status(429).json({ error: "A code was recently sent. Please wait before requesting another." }); return;
@@ -206,13 +337,13 @@ router.post("/auth/send-signup-code", authLimiter, async (req: Request, res: Res
 
   const rawCode    = String(Math.floor(100000 + Math.random() * 900000));
   const hashedCode = crypto.createHash("sha256").update(rawCode).digest("hex");
-  signupCodes.set(normalizedEmail, { hashedCode, expiry: Date.now() + 10 * 60 * 1000, attempts: 0, verified: false });
+  signupCodes.set(normalizedEmail, {
+    hashedCode, expiry: Date.now() + 10 * 60 * 1000, attempts: 0, verified: false, locale,
+  });
 
-  // Fire-and-forget: send the code via email
   void (async () => {
     try {
-      const { sendVerificationCode } = await import("../lib/email");
-      await sendVerificationCode(normalizedEmail, rawCode);
+      await sendVerificationCode(normalizedEmail, rawCode, locale);
     } catch (err) {
       logger.error({ err }, "auth/send-signup-code: failed to send email");
     }
@@ -257,7 +388,7 @@ router.post("/auth/resend-verification", requireUser, async (req: Request, res: 
     const token  = generateToken();
     const expiry = new Date(Date.now() + 24 * 60 * 60 * 1000);
     await db.update(usersTable).set({ emailVerifyToken: token, emailVerifyExpiry: expiry }).where(eq(usersTable.id, user.id));
-    void sendVerificationEmail(user.email, user.name, token);
+    void sendVerificationEmail(user.email, user.name, token, user.locale);
     res.json({ ok: true, message: "Verification email sent." });
   } catch (err) {
     logger.error({ err }, "auth/resend-verification: failed");

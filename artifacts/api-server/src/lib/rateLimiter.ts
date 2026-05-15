@@ -31,6 +31,11 @@ export const LIMITS = {
     max:              Number(process.env["RL_ADMIN_MAX"]         ?? 5),
     message:          "Too many login attempts. Please try again in 15 minutes.",
   },
+  userLogin: {
+    windowMs:         Number(process.env["RL_USER_LOGIN_WINDOW_MS"] ?? 15 * 60 * 1000),
+    max:              Number(process.env["RL_USER_LOGIN_MAX"]        ?? 10),
+    message:          "Too many login attempts. Please try again in 15 minutes.",
+  },
   contact: {
     windowMs:         Number(process.env["RL_CONTACT_WINDOW_MS"] ?? 15 * 60 * 1000),
     max:              Number(process.env["RL_CONTACT_MAX"]        ?? 5),
@@ -233,13 +238,11 @@ function onLimitReached(
   const ratio = info.totalHits / info.limit;
 
   if (ratio >= 3) {
-    // 3× over limit = suspicious burst
     logger.warn(
       { limiter: limiterName, ip, path: req.path, hits: info.totalHits, limit: info.limit },
       "rate-limiter: SUSPICIOUS BURST — client is 3× over limit",
     );
   } else if (info.totalHits === info.limit + 1 || info.totalHits % 10 === 0) {
-    // First violation, then every 10th attempt after
     logger.warn(
       { limiter: limiterName, ip, path: req.path, hits: info.totalHits, limit: info.limit },
       "rate-limiter: limit reached",
@@ -260,7 +263,7 @@ function buildLimiter(
     windowMs,
     limit: max,
     message: { error: message },
-    standardHeaders: "draft-8",   // Retry-After, RateLimit-* headers (RFC 9110)
+    standardHeaders: "draft-8",
     legacyHeaders: false,
     store,
     keyGenerator: (req) =>
@@ -283,16 +286,18 @@ function buildLimiter(
 
 // ── Named limiters (import these in route files) ──────────────────────────────
 
-// Keep store references directly so resetLoginLimit can reach them without
-// relying on the (private) .store property of RateLimitRequestHandler.
-const adminLoginStore = new PgRateLimitStore("adminLogin", LIMITS.adminLogin.windowMs);
-const contactStore    = new PgRateLimitStore("contact",    LIMITS.contact.windowMs);
-const newsletterStore = new PgRateLimitStore("newsletter", LIMITS.newsletter.windowMs);
-const reviewsStore    = new PgRateLimitStore("reviews",    LIMITS.reviews.windowMs);
-const apiStore        = new PgRateLimitStore("api",        LIMITS.api.windowMs);
+const adminLoginStore  = new PgRateLimitStore("adminLogin",  LIMITS.adminLogin.windowMs);
+const userLoginStore   = new PgRateLimitStore("userLogin",   LIMITS.userLogin.windowMs);
+const contactStore     = new PgRateLimitStore("contact",     LIMITS.contact.windowMs);
+const newsletterStore  = new PgRateLimitStore("newsletter",  LIMITS.newsletter.windowMs);
+const reviewsStore     = new PgRateLimitStore("reviews",     LIMITS.reviews.windowMs);
+const apiStore         = new PgRateLimitStore("api",         LIMITS.api.windowMs);
 
 /** POST /api/admin/login — 5 attempts per 15 min per IP */
 export const adminLoginLimiter = buildLimiter("adminLogin", { store: adminLoginStore });
+
+/** POST /api/auth/login — 10 attempts per 15 min per IP (DB-backed) */
+export const userLoginLimiter = buildLimiter("userLogin", { store: userLoginStore });
 
 /** POST /api/contact — 5 messages per 15 min per IP */
 export const contactLimiter = buildLimiter("contact", { store: contactStore });
@@ -306,11 +311,12 @@ export const reviewsLimiter = buildLimiter("reviews", { store: reviewsStore });
 /** Global API — 120 requests per minute per IP (applied in app.ts) */
 export const apiLimiter = buildLimiter("api", { store: apiStore });
 
-/** Reset a key after successful login (clear brute-force state for that IP) */
+/** Reset admin login limit after successful login */
 export async function resetLoginLimit(ip: string): Promise<void> {
-  try {
-    await adminLoginStore.resetKey(ip);
-  } catch {
-    // Non-fatal — best-effort only
-  }
+  try { await adminLoginStore.resetKey(ip); } catch { /* non-fatal */ }
+}
+
+/** Reset user login limit after successful login */
+export async function resetUserLoginLimit(ip: string): Promise<void> {
+  try { await userLoginStore.resetKey(ip); } catch { /* non-fatal */ }
 }
