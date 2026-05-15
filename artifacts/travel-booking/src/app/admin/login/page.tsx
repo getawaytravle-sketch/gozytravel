@@ -4,6 +4,7 @@ import { useState, useEffect, type FormEvent } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock, Eye, EyeOff, AlertCircle, Info, ShieldCheck, Mail } from 'lucide-react';
 import { useAuthLocale } from '@/hooks/useAuthLocale';
+import { GozyMark } from '@/components/GozyLogo';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -82,12 +83,9 @@ export default function AdminLoginPage() {
 
       <div className="w-full max-w-[380px] relative">
         <div className="text-center mb-8">
-          <svg width="48" height="48" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" className="mb-4" style={{ filter: 'drop-shadow(0 0 20px rgba(0,87,184,0.5))' }}>
-            <rect width="100" height="100" rx="22" fill="#0057B8" />
-            <path d="M 14 76 L 78 16 L 86 82 L 44 52 Z" fill="white" />
-            <path d="M 14 76 L 44 52" stroke="white" strokeWidth="3.5" strokeOpacity="0.35" strokeLinecap="round" />
-            <path d="M 44 52 L 65 68 L 86 82 Z" fill="white" fillOpacity="0.45" />
-          </svg>
+          <div className="inline-block mb-4" style={{ filter: 'drop-shadow(0 0 20px rgba(0,87,184,0.5))' }}>
+            <GozyMark size={48} />
+          </div>
           <h1 className="text-xl font-bold text-white tracking-tight">Gozy Travel</h1>
           <p className="text-[11px] text-slate-500 mt-1 tracking-widest uppercase font-semibold">{t.adminPortal}</p>
         </div>
@@ -125,16 +123,16 @@ export default function AdminLoginPage() {
                 {t.adminEmailLabel}
               </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
+                <Mail className="absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
                 <input
                   type="email"
                   value={email}
                   onChange={e => setEmail(e.target.value)}
-                  placeholder="example@example.com"
+                  placeholder={t.emailPlaceholder}
                   required
                   autoFocus
                   autoComplete="email"
-                  className="w-full pl-10 pr-3 py-2.5 text-sm text-white rounded-xl transition-all placeholder:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                  className="w-full ps-10 pe-3 py-2.5 text-sm text-white rounded-xl transition-all placeholder:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                   style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
                 />
               </div>
@@ -151,7 +149,7 @@ export default function AdminLoginPage() {
                 </a>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
+                <Lock className="absolute start-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-600" />
                 <input
                   type={showPw ? 'text' : 'password'}
                   value={password}
@@ -159,14 +157,14 @@ export default function AdminLoginPage() {
                   placeholder="••••••••"
                   required
                   autoComplete="current-password"
-                  className="w-full pl-10 pr-10 py-2.5 text-sm text-white rounded-xl transition-all placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                  className="w-full ps-10 pe-10 py-2.5 text-sm text-white rounded-xl transition-all placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                   style={{ background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)' }}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPw(v => !v)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-400 transition-colors"
-                  aria-label={showPw ? 'Hide password' : 'Show password'}
+                  className="absolute end-3.5 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-400 transition-colors"
+                  aria-label={showPw ? t.password : t.password}
                 >
                   {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
