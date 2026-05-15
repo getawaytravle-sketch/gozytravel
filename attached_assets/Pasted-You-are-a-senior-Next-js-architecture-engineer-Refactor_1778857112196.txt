@@ -1,0 +1,170 @@
+You are a senior Next.js architecture engineer.
+
+Refactor the entire Gozy Travel platform into ONE unified architecture.
+
+Current stack:
+- Next.js 15 App Router
+- TypeScript
+- TailwindCSS
+- next-intl
+- Express API
+
+==================================================
+MAIN GOAL
+==================================================
+
+Unify:
+- homepage
+- customer dashboard
+- admin dashboard
+- auth pages
+- profile pages
+
+into ONE shared architecture.
+
+==================================================
+REQUIREMENTS
+==================================================
+
+1. SHARED ROOT LAYOUT
+--------------------------------
+
+Create ONE global layout system.
+
+All pages must inherit:
+- locale
+- direction
+- navbar
+- theme
+- logo
+- auth state
+
+Use nested layouts correctly.
+
+==================================================
+
+2. FULL LOCALE ROUTING
+--------------------------------
+
+Implement proper locale routes:
+
+/ar
+/en
+/ar/account
+/en/account
+/ar/admin
+/en/admin
+
+Locale must persist globally.
+
+==================================================
+
+3. GLOBAL NAVBAR
+--------------------------------
+
+Create ONE reusable navbar component.
+
+Used everywhere:
+- homepage
+- dashboard
+- admin
+- profile
+- auth pages
+
+Navbar must:
+- preserve locale
+- preserve auth state
+- preserve RTL/LTR
+
+==================================================
+
+4. GLOBAL LOGO COMPONENT
+--------------------------------
+
+Create:
+components/common/GozyLogo.tsx
+
+Use same logo everywhere.
+
+==================================================
+
+5. RTL/LTR ENGINE
+--------------------------------
+
+Arabic:
+- RTL
+
+English:
+- LTR
+
+Apply globally using:
+dir={locale === 'ar' ? 'rtl' : 'ltr'}
+
+==================================================
+
+6. TRANSLATION CLEANUP
+--------------------------------
+
+Remove ALL hardcoded text.
+
+Use:
+messages/ar.json
+messages/en.json
+
+for everything.
+
+==================================================
+
+7. DASHBOARD UNIFICATION
+--------------------------------
+
+Dashboard must visually match homepage.
+
+Use same:
+- colors
+- spacing
+- typography
+- shadows
+- components
+
+==================================================
+
+8. SHARED COMPONENTS
+--------------------------------
+
+Create reusable:
+- buttons
+- cards
+- forms
+- inputs
+- dropdowns
+- modals
+
+==================================================
+
+9. AUTH CONSISTENCY
+--------------------------------
+
+After login/signup:
+- preserve locale
+- preserve theme
+- preserve session
+
+==================================================
+
+10. FINAL OUTPUT
+--------------------------------
+
+Provide:
+- new folder structure
+- architecture explanation
+- reusable layout system
+- reusable localization strategy
+- all changed files
+
+Ensure:
+- no hydration mismatch
+- no duplicate layouts
+- no duplicate navbars
+- no duplicate logos
+- production-grade architecture
