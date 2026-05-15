@@ -21,7 +21,7 @@ const MOCK_DEALS: Deal[] = [
 
 function toast(msg: string) {
   const el = document.createElement('div');
-  el.className = 'fixed top-4 right-4 z-50 bg-[#0f1117] border border-[#1e2030] text-white text-sm px-4 py-2.5 rounded-xl shadow-xl';
+  el.className = 'fixed top-4 right-4 z-50 bg-white border border-slate-200 text-slate-900 text-sm px-4 py-2.5 rounded-xl shadow-xl';
   el.textContent = msg;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2500);
@@ -61,17 +61,17 @@ export default function TravelDeals({ onNavigate: _ }: SectionProps) {
                 -{deal.discount}%
               </span>
             </div>
-            <h4 className="text-sm font-semibold text-white mb-1">{deal.title}</h4>
+            <h4 className="text-sm font-semibold text-slate-900 mb-1">{deal.title}</h4>
             <p className="text-xs text-slate-500 mb-3">{deal.destination}</p>
             <div className="flex items-baseline gap-2 mb-3">
-              <span className="text-lg font-bold text-white">${deal.salePrice}</span>
+              <span className="text-lg font-bold text-slate-900">${deal.salePrice}</span>
               <span className="text-xs text-slate-600 line-through">${deal.originalPrice}</span>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-4">
               <Calendar className="w-3 h-3" />
               Expires {new Date(deal.expiresAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}
             </div>
-            <div className="flex items-center gap-2 pt-3 border-t border-[#1e2030]">
+            <div className="flex items-center gap-2 pt-3 border-t border-slate-200">
               <button onClick={() => toggleActive(deal.id)}
                 className={`flex-1 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                   deal.active

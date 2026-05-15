@@ -103,22 +103,32 @@ export const LOCALE_NAMES: Record<string, string> = {
   ru: '🇷🇺 Russian', zh: '🇨🇳 Chinese',
 };
 
+// ── Chart tooltip style ──────────────────────────────────────────────────────────
+export const chartTooltipStyle = {
+  background: '#ffffff',
+  border: '1px solid #e2e8f0',
+  borderRadius: 8,
+  color: '#1e293b',
+  fontSize: 12,
+  boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)',
+};
+
 // ── Shared class names ──────────────────────────────────────────────────────────
 
-export const cardCls   = 'bg-[#0f1117] border border-[#1e2030] rounded-xl';
-export const inputCls  = 'bg-[#080a0f] border border-[#1e2030] text-white placeholder-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-colors w-full';
-export const selectCls = 'bg-[#080a0f] border border-[#1e2030] text-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 transition-colors';
+export const cardCls   = 'bg-white border border-slate-200 rounded-xl shadow-sm';
+export const inputCls  = 'bg-white border border-slate-200 text-slate-900 placeholder-slate-400 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-colors w-full';
+export const selectCls = 'bg-white border border-slate-200 text-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500 transition-colors';
 export const btnPrimary = 'bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 disabled:opacity-50';
-export const btnGhost  = 'text-slate-400 hover:text-white hover:bg-white/5 px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2';
-export const btnDanger = 'bg-red-500/10 hover:bg-red-500/20 text-red-400 px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2';
+export const btnGhost  = 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2';
+export const btnDanger = 'bg-red-50 hover:bg-red-100 text-red-600 px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2';
 
 export const badge = {
-  green:  'bg-emerald-500/10 text-emerald-400 text-xs px-2 py-0.5 rounded-full font-medium',
-  red:    'bg-red-500/10 text-red-400 text-xs px-2 py-0.5 rounded-full font-medium',
-  amber:  'bg-amber-500/10 text-amber-400 text-xs px-2 py-0.5 rounded-full font-medium',
-  blue:   'bg-blue-500/10 text-blue-400 text-xs px-2 py-0.5 rounded-full font-medium',
-  purple: 'bg-purple-500/10 text-purple-400 text-xs px-2 py-0.5 rounded-full font-medium',
-  slate:  'bg-slate-500/10 text-slate-400 text-xs px-2 py-0.5 rounded-full font-medium',
+  green:  'bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-medium',
+  red:    'bg-red-100 text-red-600 text-xs px-2 py-0.5 rounded-full font-medium',
+  amber:  'bg-amber-100 text-amber-700 text-xs px-2 py-0.5 rounded-full font-medium',
+  blue:   'bg-blue-100 text-blue-700 text-xs px-2 py-0.5 rounded-full font-medium',
+  purple: 'bg-purple-100 text-purple-700 text-xs px-2 py-0.5 rounded-full font-medium',
+  slate:  'bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded-full font-medium',
 };
 
 // ── Shared UI components (re-exported from adminComponents.tsx) ─────────────────

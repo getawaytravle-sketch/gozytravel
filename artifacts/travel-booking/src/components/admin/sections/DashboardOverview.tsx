@@ -65,7 +65,7 @@ export default function DashboardOverview({ onNavigate }: SectionProps) {
         <div className={`xl:col-span-2 ${cardCls} p-5`}>
           <div className="flex items-center justify-between mb-5">
             <div>
-              <h3 className="text-sm font-semibold text-white">Visitor Trend</h3>
+              <h3 className="text-sm font-semibold text-slate-900">Visitor Trend</h3>
               <p className="text-xs text-slate-500 mt-0.5">Last 14 days · {analytics.month.toLocaleString()} this month</p>
             </div>
             <span className={`text-xs font-medium ${analytics.growth >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
@@ -75,12 +75,12 @@ export default function DashboardOverview({ onNavigate }: SectionProps) {
           <div className="h-52">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -24 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e2030" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                 <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#475569' }} tickLine={false} axisLine={false} />
                 <YAxis tick={{ fontSize: 10, fill: '#475569' }} tickLine={false} axisLine={false} allowDecimals={false} />
                 <Tooltip
-                  contentStyle={{ background: '#0f1117', border: '1px solid #1e2030', borderRadius: 8, color: '#e2e8f0', fontSize: 12 }}
-                  itemStyle={{ color: '#60a5fa' }} labelStyle={{ color: '#64748b' }}
+                  contentStyle={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: 8, color: '#1e293b', fontSize: 12 }}
+                  itemStyle={{ color: '#60a5fa' }} labelStyle={{ color: '#94a3b8' }}
                 />
                 <Line type="monotone" dataKey="count" stroke="#3b82f6" strokeWidth={2} dot={false} activeDot={{ r: 4, fill: '#3b82f6', strokeWidth: 0 }} />
               </LineChart>
@@ -90,17 +90,17 @@ export default function DashboardOverview({ onNavigate }: SectionProps) {
 
         {/* Recent activity */}
         <div className={`${cardCls} overflow-hidden`}>
-          <div className="flex items-center justify-between px-5 py-4 border-b border-[#1e2030]">
-            <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
               <Activity className="w-4 h-4 text-slate-500" />Recent Activity
             </h3>
           </div>
-          <div className="divide-y divide-[#1a1d28]">
+          <div className="divide-y divide-slate-200">
             {auditLog.slice(0, 7).map((entry, i) => (
-              <div key={i} className="px-4 py-3 hover:bg-white/[0.02] transition-colors">
+              <div key={i} className="px-4 py-3 hover:bg-slate-50 transition-colors">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-slate-300 truncate">{entry.action.replace(/_/g, ' ')}</p>
+                    <p className="text-xs font-medium text-slate-700 truncate">{entry.action.replace(/_/g, ' ')}</p>
                     <p className="text-[10px] text-slate-600 truncate">{entry.email}</p>
                   </div>
                   <span className="text-[10px] text-slate-600 shrink-0 mt-0.5">{fmtShort(entry.ts)}</span>
@@ -108,7 +108,7 @@ export default function DashboardOverview({ onNavigate }: SectionProps) {
               </div>
             ))}
           </div>
-          <div className="px-4 py-3 border-t border-[#1e2030]">
+          <div className="px-4 py-3 border-t border-slate-200">
             <button onClick={() => onNavigate('logs')} className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 transition-colors">
               View all logs <ArrowRight className="w-3 h-3" />
             </button>
@@ -125,9 +125,9 @@ export default function DashboardOverview({ onNavigate }: SectionProps) {
           { label: 'Hotels Listed', value: stats.hotels, onClick: () => onNavigate('hotels') },
         ].map(({ label, value, onClick }) => (
           <button key={label} onClick={onClick}
-            className={`${cardCls} p-4 text-left group hover:border-[#2a2d40] transition-colors`}>
-            <p className="text-[10px] text-slate-600 uppercase tracking-widest font-semibold">{label}</p>
-            <p className="text-xl font-bold text-white mt-2">{typeof value === 'number' ? value.toLocaleString() : value}</p>
+            className={`${cardCls} p-4 text-left group hover:border-slate-300 transition-colors`}>
+            <p className="text-[10px] text-slate-500 uppercase tracking-widest font-semibold">{label}</p>
+            <p className="text-xl font-bold text-slate-900 mt-2">{typeof value === 'number' ? value.toLocaleString() : value}</p>
             <p className="text-[10px] text-blue-500 mt-2 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
               View details <ArrowRight className="w-2.5 h-2.5" />
             </p>
@@ -137,7 +137,7 @@ export default function DashboardOverview({ onNavigate }: SectionProps) {
 
       {/* Platform info */}
       <div className={`${cardCls} p-5`}>
-        <h3 className="text-sm font-semibold text-white mb-4">Platform Overview</h3>
+        <h3 className="text-sm font-semibold text-slate-900 mb-4">Platform Overview</h3>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { label: 'Languages', value: '8 (AR, EN, TR, FR, DE, ES, RU, ZH)', color: 'text-blue-400' },
@@ -145,8 +145,8 @@ export default function DashboardOverview({ onNavigate }: SectionProps) {
             { label: 'This Week', value: `${(stats.visitorsWeek ?? 0).toLocaleString()} visitors`, color: 'text-purple-400' },
             { label: 'Affiliate Program', value: 'Travelpayouts ready', color: 'text-amber-400' },
           ].map(({ label, value, color }) => (
-            <div key={label} className="bg-[#0c0d12] rounded-lg p-3">
-              <p className="text-[10px] text-slate-600 uppercase tracking-wider font-semibold">{label}</p>
+            <div key={label} className="bg-slate-50 rounded-lg p-3">
+              <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">{label}</p>
               <p className={`text-sm font-semibold ${color} mt-1`}>{value}</p>
             </div>
           ))}

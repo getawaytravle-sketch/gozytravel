@@ -24,7 +24,7 @@ export default function DestinationsSection({ onNavigate: _ }: SectionProps) {
 
   function toast(msg: string) {
     const el = document.createElement('div');
-    el.className = 'fixed top-4 right-4 z-50 bg-[#0f1117] border border-[#1e2030] text-white text-sm px-4 py-2.5 rounded-xl shadow-xl';
+    el.className = 'fixed top-4 right-4 z-50 bg-white border border-slate-200 text-slate-900 text-sm px-4 py-2.5 rounded-xl shadow-xl';
     el.textContent = msg;
     document.body.appendChild(el);
     setTimeout(() => el.remove(), 2500);
@@ -58,7 +58,7 @@ export default function DestinationsSection({ onNavigate: _ }: SectionProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#1e2030]">
+                <tr className="border-b border-slate-200">
                   {['Destination', 'Slug', 'Country', 'Flight Price', 'Status', 'Actions'].map(h => (
                     <th key={h} className="px-4 py-3 text-left text-[10px] font-semibold text-slate-600 uppercase tracking-widest whitespace-nowrap">{h}</th>
                   ))}
@@ -66,7 +66,7 @@ export default function DestinationsSection({ onNavigate: _ }: SectionProps) {
               </thead>
               <tbody>
                 {filtered.map(dest => (
-                  <tr key={dest.id} className="border-b border-[#1a1d28] hover:bg-white/[0.02] transition-colors">
+                  <tr key={dest.id} className="border-b border-slate-200 hover:bg-slate-50 transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-lg bg-blue-600/10 border border-blue-500/20 flex items-center justify-center">
@@ -76,7 +76,7 @@ export default function DestinationsSection({ onNavigate: _ }: SectionProps) {
                       </div>
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-slate-500">{dest.slug}</td>
-                    <td className="px-4 py-3 text-slate-300">{dest.country}</td>
+                    <td className="px-4 py-3 text-slate-700">{dest.country}</td>
                     <td className="px-4 py-3">
                       <span className="text-sm font-semibold text-emerald-400">
                         {dest.flightPrice.toLocaleString()} {dest.currency}

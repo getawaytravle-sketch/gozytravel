@@ -1,0 +1,300 @@
+You are working on the Gozy Travel platform.
+
+IMPORTANT:
+- Do NOT use mock data anymore.
+- Remove all fake/demo/static placeholder content.
+- Everything must become real, dynamic, database-driven, and production-ready.
+- Keep full responsiveness for desktop/mobile/tablet.
+- Preserve current routing/authentication logic unless explicitly changed.
+
+==================================================
+PRIMARY ISSUES TO FIX
+==================================================
+
+1) GLOBAL BRANDING + LOGO
+--------------------------------
+Problems:
+- Logo is too small across all pages.
+- Different logos appear between homepage, user dashboard, admin dashboard, login pages.
+- Branding is inconsistent.
+
+Tasks:
+- Use ONE unified Gozy Travel logo everywhere.
+- Replace all old logos/assets.
+- Create a shared reusable Logo component.
+- Increase logo size globally:
+  - Header logo height desktop: 52px–64px
+  - Mobile: 40px–48px
+- Ensure sharp rendering on retina displays.
+- Keep aspect ratio correct.
+- Use transparent PNG/SVG version only.
+- Apply same branding on:
+  - Homepage
+  - Login/Register
+  - User Dashboard
+  - Admin Dashboard
+  - Footer
+  - Emails
+  - Mobile navigation
+  - Loading screens
+
+==================================================
+2) REMOVE DARK MODE FROM ADMIN
+==================================================
+
+Problems:
+- Admin dashboard still uses dark mode.
+- Appearance inconsistent with public website.
+
+Tasks:
+- Convert admin dashboard completely to LIGHT MODE.
+- Remove dark backgrounds.
+- Use same design language as main website.
+- Colors:
+  - Primary blue
+  - White backgrounds
+  - Light gray borders
+  - Clean shadows
+- Ensure accessibility and contrast.
+
+Admin UI should feel:
+- premium
+- modern
+- airline/travel style
+- clean SaaS dashboard
+
+==================================================
+3) FULL LANGUAGE SYSTEM FIX
+==================================================
+
+Problems:
+- Arabic/English mixed together.
+- Admin language switcher not working.
+- Some pages stay English.
+- Some labels hardcoded.
+
+Tasks:
+- Implement FULL i18n system.
+- NO hardcoded text.
+- ALL pages must support:
+  - Arabic
+  - English
+- Language switcher must work instantly.
+- Persist selected language using:
+  - localStorage
+  - user profile preference
+- Apply language everywhere:
+  - homepage
+  - auth pages
+  - user dashboard
+  - admin dashboard
+  - notifications
+  - forms
+  - API settings
+  - loyalty system
+  - emails
+
+Arabic requirements:
+- RTL layout
+- Proper alignment
+- Arabic fonts
+
+English requirements:
+- LTR layout
+
+==================================================
+4) ADMIN CONTROL OVER LOYALTY PROGRAM
+==================================================
+
+Problems:
+- Cannot disable loyalty program.
+- No admin controls.
+
+Tasks:
+Create full loyalty management system inside admin panel.
+
+Admin features:
+- Enable/Disable loyalty system globally
+- Change earning rates
+- Edit loyalty rules
+- Set welcome bonus
+- Set redemption rules
+- Enable/Disable points expiration
+- View loyalty users
+- View point transactions
+- Manually adjust points
+- Suspend abuse/fraud accounts
+
+Frontend behavior:
+- If loyalty disabled:
+  - Hide loyalty menu from users
+  - Hide loyalty widgets
+  - Hide earning messages
+- Must update instantly.
+
+Store settings in database.
+
+==================================================
+5) REAL API MANAGEMENT SYSTEM
+==================================================
+
+Problems:
+- Cannot add/remove APIs.
+- Current integrations partially static/mock.
+
+Tasks:
+Create REAL dynamic API integration manager.
+
+Admin should be able to:
+- Add API provider
+- Edit API credentials
+- Delete provider
+- Enable/Disable provider
+- Test connection
+- See status:
+  - connected
+  - failed
+  - pending
+
+Supported integrations architecture:
+- Flights APIs
+- Hotels APIs
+- Email APIs
+- Analytics APIs
+- Affiliate APIs
+- Payment APIs
+
+Requirements:
+- Secure encrypted credential storage
+- Environment-safe handling
+- Validation before save
+- Proper error handling
+- Database driven
+- NO hardcoded API cards
+
+==================================================
+6) REMOVE MOCK DATA COMPLETELY
+==================================================
+
+Tasks:
+Remove all:
+- fake bookings
+- fake analytics
+- fake reviews
+- fake revenue
+- fake charts
+- demo counters
+- placeholder users
+- static dashboard numbers
+
+Replace with:
+REAL DATABASE DATA ONLY
+
+If no data exists:
+- show empty states
+- show onboarding UI
+- show “No data available”
+
+Never show fake values again.
+
+==================================================
+7) REAL USER BOOKINGS
+==================================================
+
+Problems:
+- User cannot see real booking history.
+
+Tasks:
+Create real booking history system.
+
+User dashboard must show:
+- Flight bookings
+- Hotel bookings
+- Booking status
+- Payment status
+- Booking dates
+- Confirmation codes
+- Cancellation status
+
+Requirements:
+- Pull from real DB
+- Proper pagination
+- Filters
+- Search
+- Responsive cards/tables
+
+==================================================
+8) AUTHENTICATION + EMAIL VERIFICATION
+==================================================
+
+Requirements:
+- Email verification mandatory before account activation
+- Real verification emails
+- Prevent fake email registrations
+- Resend verification support
+- Expiration handling
+- Rate limiting
+- Secure token system
+
+After login:
+- User stays on homepage
+- Clicking avatar opens dropdown menu
+- Dropdown localized fully
+
+==================================================
+9) ADMIN SETTINGS SYSTEM
+==================================================
+
+Create centralized settings system.
+
+Admin must control:
+- Loyalty system
+- APIs
+- Languages
+- Branding
+- Email settings
+- Homepage sections
+- Theme settings
+- SEO settings
+- Maintenance mode
+
+All settings stored in DB.
+
+==================================================
+10) CODE QUALITY REFACTOR
+==================================================
+
+Requirements:
+- Remove duplicated components
+- Create reusable UI components
+- Centralize translations
+- Centralize theme config
+- Clean folder structure
+- Production-ready architecture
+
+==================================================
+11) FINAL REQUIREMENTS
+==================================================
+
+IMPORTANT:
+- NO MOCK DATA
+- NO HARDCODED TEXT
+- NO MIXED RTL/LTR ISSUES
+- NO DARK MODE IN ADMIN
+- NO STATIC API CARDS
+- NO DIFFERENT LOGOS
+
+Everything must be:
+- real
+- dynamic
+- scalable
+- multilingual
+- database-driven
+- production-ready
+
+After finishing:
+1. List all changed files
+2. List all new database tables
+3. List all removed mock systems
+4. Explain remaining issues if any
+5. Explain how to manage APIs and loyalty from admin

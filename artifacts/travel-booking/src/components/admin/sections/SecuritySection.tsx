@@ -46,14 +46,14 @@ export default function SecuritySection({ onNavigate: _ }: SectionProps) {
       {/* Suspicious IPs */}
       {data.suspiciousIps.length > 0 && (
         <div className={`${cardCls} overflow-hidden`}>
-          <div className="flex items-center gap-2 px-5 py-4 border-b border-[#1e2030]">
+          <div className="flex items-center gap-2 px-5 py-4 border-b border-slate-200">
             <AlertTriangle className="w-4 h-4 text-amber-400" />
-            <h3 className="text-sm font-semibold text-white">Suspicious IPs</h3>
+            <h3 className="text-sm font-semibold text-slate-900">Suspicious IPs</h3>
             <span className={badge.red}>{data.suspiciousIps.length} flagged</span>
           </div>
-          <div className="divide-y divide-[#1a1d28]">
+          <div className="divide-y divide-slate-200">
             {data.suspiciousIps.map((ip, i) => (
-              <div key={i} className="flex items-center justify-between px-5 py-3 hover:bg-white/[0.02]">
+              <div key={i} className="flex items-center justify-between px-5 py-3 hover:bg-slate-50">
                 <div className="flex items-center gap-3">
                   <Globe className="w-3.5 h-3.5 text-red-400" />
                   <span className="text-sm font-mono text-slate-200">{ip.ip}</span>
@@ -72,9 +72,9 @@ export default function SecuritySection({ onNavigate: _ }: SectionProps) {
 
       {/* Audit log */}
       <div className={`${cardCls} overflow-hidden`}>
-        <div className="flex items-center gap-2 px-5 py-4 border-b border-[#1e2030]">
+        <div className="flex items-center gap-2 px-5 py-4 border-b border-slate-200">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <h3 className="text-sm font-semibold text-white">Admin Audit Log</h3>
+          <h3 className="text-sm font-semibold text-slate-900">Admin Audit Log</h3>
           <span className="text-xs text-slate-600 ml-auto">{data.auditLog.length} events</span>
         </div>
         {data.auditLog.length === 0 ? (
@@ -83,7 +83,7 @@ export default function SecuritySection({ onNavigate: _ }: SectionProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#1e2030]">
+                <tr className="border-b border-slate-200">
                   {['Action', 'Admin', 'IP Address', 'Browser', 'Time'].map(h => (
                     <th key={h} className="px-4 py-3 text-left text-[10px] font-semibold text-slate-600 uppercase tracking-widest whitespace-nowrap">{h}</th>
                   ))}
@@ -93,9 +93,9 @@ export default function SecuritySection({ onNavigate: _ }: SectionProps) {
                 {data.auditLog.slice(0, 50).map((entry, i) => {
                   const { label, cls } = actionStyle(entry.action);
                   return (
-                    <tr key={i} className="border-b border-[#1a1d28] hover:bg-white/[0.02] transition-colors">
+                    <tr key={i} className="border-b border-slate-200 hover:bg-slate-50 transition-colors">
                       <td className="px-4 py-3"><span className={cls}>{label}</span></td>
-                      <td className="px-4 py-3 text-slate-300 text-xs truncate max-w-[160px]">{entry.email}</td>
+                      <td className="px-4 py-3 text-slate-700 text-xs truncate max-w-[160px]">{entry.email}</td>
                       <td className="px-4 py-3 text-slate-400 font-mono text-xs">{entry.ip}</td>
                       <td className="px-4 py-3 text-slate-500 text-xs truncate max-w-[200px]">
                         {entry.userAgent.split(' ').slice(0, 3).join(' ')}

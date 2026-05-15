@@ -21,7 +21,7 @@ const MOCK_ARTICLES: Article[] = [
 
 function toast(msg: string) {
   const el = document.createElement('div');
-  el.className = 'fixed top-4 right-4 z-50 bg-[#0f1117] border border-[#1e2030] text-white text-sm px-4 py-2.5 rounded-xl shadow-xl';
+  el.className = 'fixed top-4 right-4 z-50 bg-white border border-slate-200 text-slate-900 text-sm px-4 py-2.5 rounded-xl shadow-xl';
   el.textContent = msg;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2500);
@@ -65,11 +65,11 @@ export default function BlogSection({ onNavigate: _ }: SectionProps) {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-600" />
           <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search articles…" className={`${inputCls} pl-9`} />
         </div>
-        <div className="flex gap-1 p-1 bg-[#080a0f] border border-[#1e2030] rounded-lg">
+        <div className="flex gap-1 p-1 bg-slate-50 border border-slate-200 rounded-lg">
           {(['all','published','draft','scheduled'] as const).map(f => (
             <button key={f} onClick={() => setFilter(f)}
               className={`px-3 py-1 rounded-md text-xs font-medium capitalize transition-colors ${
-                filter === f ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-300'
+                filter === f ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-700'
               }`}>{f}</button>
           ))}
         </div>
@@ -80,7 +80,7 @@ export default function BlogSection({ onNavigate: _ }: SectionProps) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-[#1e2030]">
+              <tr className="border-b border-slate-200">
                 {['Title', 'Category', 'Status', 'Views', 'Published', 'Actions'].map(h => (
                   <th key={h} className="px-4 py-3 text-left text-[10px] font-semibold text-slate-600 uppercase tracking-widest whitespace-nowrap">{h}</th>
                 ))}
@@ -88,7 +88,7 @@ export default function BlogSection({ onNavigate: _ }: SectionProps) {
             </thead>
             <tbody>
               {filtered.map(a => (
-                <tr key={a.id} className="border-b border-[#1a1d28] hover:bg-white/[0.02] transition-colors">
+                <tr key={a.id} className="border-b border-slate-200 hover:bg-slate-50 transition-colors">
                   <td className="px-4 py-4 min-w-[200px]">
                     <p className="text-sm font-medium text-slate-200 truncate max-w-[280px]">{a.title}</p>
                     <p className="text-xs text-slate-500 truncate max-w-[280px] mt-0.5">{a.excerpt}</p>

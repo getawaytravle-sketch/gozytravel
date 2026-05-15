@@ -86,7 +86,7 @@ export default function SettingsSection({ onNavigate: _ }: SectionProps) {
             {adminEmail[0]?.toUpperCase()}
           </div>
           <div>
-            <p className="text-sm font-semibold text-white">{adminEmail}</p>
+            <p className="text-sm font-semibold text-slate-900">{adminEmail}</p>
             <div className="flex items-center gap-1 mt-0.5">
               <ShieldCheck className="w-3 h-3 text-emerald-400" />
               <span className={badge.green}>Super Admin</span>
@@ -99,7 +99,7 @@ export default function SettingsSection({ onNavigate: _ }: SectionProps) {
       <div className={`${cardCls} p-5`}>
         <div className="flex items-center gap-2 mb-5">
           <Lock className="w-4 h-4 text-slate-400" />
-          <h3 className="text-sm font-semibold text-white">Change Password</h3>
+          <h3 className="text-sm font-semibold text-slate-900">Change Password</h3>
         </div>
         <form onSubmit={e => void handlePwChange(e)} className="space-y-3">
           <input type="password" placeholder="Current password" value={pwCur} onChange={e => setPwCur(e.target.value)}
@@ -143,7 +143,7 @@ export default function SettingsSection({ onNavigate: _ }: SectionProps) {
       <div className={`${cardCls} p-5`}>
         <div className="flex items-center gap-2 mb-5">
           <Mail className="w-4 h-4 text-slate-400" />
-          <h3 className="text-sm font-semibold text-white">Change Email</h3>
+          <h3 className="text-sm font-semibold text-slate-900">Change Email</h3>
         </div>
         <form onSubmit={e => void handleEmailChange(e)} className="space-y-3">
           <input type="password" placeholder="Current password to confirm" value={emPw} onChange={e => setEmPw(e.target.value)}
@@ -164,9 +164,9 @@ export default function SettingsSection({ onNavigate: _ }: SectionProps) {
 
       {/* Login history */}
       <div className={`${cardCls} overflow-hidden`}>
-        <div className="flex items-center gap-2 px-5 py-4 border-b border-[#1e2030]">
+        <div className="flex items-center gap-2 px-5 py-4 border-b border-slate-200">
           <History className="w-4 h-4 text-slate-400" />
-          <h3 className="text-sm font-semibold text-white">Login History</h3>
+          <h3 className="text-sm font-semibold text-slate-900">Login History</h3>
         </div>
         {histLoading ? (
           <div className="flex items-center justify-center h-24">
@@ -175,9 +175,9 @@ export default function SettingsSection({ onNavigate: _ }: SectionProps) {
         ) : history.length === 0 ? (
           <div className="px-5 py-8 text-center text-sm text-slate-500">No login history yet.</div>
         ) : (
-          <div className="divide-y divide-[#1a1d28]">
+          <div className="divide-y divide-slate-200">
             {history.slice(0, 10).map((h, i) => (
-              <div key={i} className="flex items-center justify-between px-5 py-3 hover:bg-white/[0.02]">
+              <div key={i} className="flex items-center justify-between px-5 py-3 hover:bg-slate-50">
                 <div className="flex items-center gap-2">
                   <span className={h.action === 'login_success' ? badge.green : badge.red}>
                     {h.action === 'login_success' ? 'Success' : 'Failed'}

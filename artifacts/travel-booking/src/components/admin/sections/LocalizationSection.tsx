@@ -71,7 +71,7 @@ export default function LocalizationSection({ onNavigate: _ }: SectionProps) {
               className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all border ${
                 selectedLocale === l.code
                   ? 'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] border-transparent'
+                  : 'text-slate-400 hover:text-slate-900 hover:bg-slate-100 border-transparent'
               }`}>
               <span>{l.flag}</span>
               <span>{l.label}</span>
@@ -83,37 +83,37 @@ export default function LocalizationSection({ onNavigate: _ }: SectionProps) {
 
       {/* Translation editor */}
       <div className={`${cardCls} overflow-hidden`}>
-        <div className="flex items-center gap-3 px-5 py-4 border-b border-[#1e2030]">
+        <div className="flex items-center gap-3 px-5 py-4 border-b border-slate-200">
           <Globe className="w-4 h-4 text-slate-400" />
-          <h3 className="text-sm font-semibold text-white">
+          <h3 className="text-sm font-semibold text-slate-900">
             {locale.flag} {locale.label} Translations
           </h3>
           <div className="relative ml-auto">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-600" />
             <input value={search} onChange={e => setSearch(e.target.value)}
-              placeholder="Search keys…" className="bg-[#080a0f] border border-[#1e2030] text-white placeholder-slate-600 rounded-lg pl-9 pr-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-48" />
+              placeholder="Search keys…" className="bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 rounded-lg pl-9 pr-3 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-48" />
           </div>
         </div>
-        <div className="divide-y divide-[#1a1d28]">
-          <div className="grid grid-cols-3 px-5 py-2 bg-[#0c0d12] text-[10px] font-semibold text-slate-600 uppercase tracking-widest">
+        <div className="divide-y divide-slate-200">
+          <div className="grid grid-cols-3 px-5 py-2 bg-slate-50 text-[10px] font-semibold text-slate-600 uppercase tracking-widest">
             <span>Key</span>
             <span>English (Reference)</span>
             <span>{locale.flag} {locale.label}</span>
           </div>
           {filtered.map((k, i) => (
-            <div key={k.key} className="grid grid-cols-3 px-5 py-3 gap-3 hover:bg-white/[0.02] items-center">
+            <div key={k.key} className="grid grid-cols-3 px-5 py-3 gap-3 hover:bg-slate-50 items-center">
               <span className="text-xs font-mono text-slate-500">{k.key}</span>
               <span className="text-xs text-slate-400">{k.en}</span>
               <input
                 value={(k as Record<string,string>)[selectedLocale] ?? ''}
                 onChange={e => updateKey(i, e.target.value)}
                 dir={locale.dir}
-                className="bg-[#080a0f] border border-[#1e2030] text-white text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-full"
+                className="bg-slate-50 border border-slate-200 text-slate-900 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-full"
               />
             </div>
           ))}
         </div>
-        <div className="px-5 py-3 border-t border-[#1e2030] flex items-center justify-between">
+        <div className="px-5 py-3 border-t border-slate-200 flex items-center justify-between">
           <p className="text-xs text-slate-600">Showing {filtered.length} of {keys.length} translation keys</p>
           <button className="text-xs text-blue-400 hover:text-blue-300 transition-colors">Export JSON ↗</button>
         </div>

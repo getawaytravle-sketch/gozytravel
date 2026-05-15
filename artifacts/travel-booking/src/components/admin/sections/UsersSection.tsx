@@ -100,7 +100,7 @@ export default function UsersSection({ onNavigate: _ }: SectionProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#1e2030]">
+                <tr className="border-b border-slate-200">
                   {['User', 'Role', 'Status', 'Verified', 'Last Login', 'Joined', 'Actions'].map(h => (
                     <th key={h} className="px-4 py-3 text-start text-[10px] font-semibold text-slate-600 uppercase tracking-widest whitespace-nowrap">{h}</th>
                   ))}
@@ -108,7 +108,7 @@ export default function UsersSection({ onNavigate: _ }: SectionProps) {
               </thead>
               <tbody>
                 {filtered.map(user => (
-                  <tr key={user.id} className={`border-b border-[#1a1d28] hover:bg-white/[0.02] transition-colors ${user.disabled ? 'opacity-50' : ''}`}>
+                  <tr key={user.id} className={`border-b border-slate-200 hover:bg-slate-50 transition-colors ${user.disabled ? 'opacity-50' : ''}`}>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-blue-600/20 border border-blue-500/20 flex items-center justify-center text-xs font-bold text-blue-400 shrink-0">

@@ -25,7 +25,7 @@ const MOCK_MEDIA: MediaItem[] = [
 
 function toast(msg: string) {
   const el = document.createElement('div');
-  el.className = 'fixed top-4 right-4 z-50 bg-[#0f1117] border border-[#1e2030] text-white text-sm px-4 py-2.5 rounded-xl shadow-xl';
+  el.className = 'fixed top-4 right-4 z-50 bg-white border border-slate-200 text-slate-900 text-sm px-4 py-2.5 rounded-xl shadow-xl';
   el.textContent = msg;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2500);
@@ -68,13 +68,13 @@ export default function MediaLibrary({ onNavigate: _ }: SectionProps) {
           {CATEGORIES.map(c => (
             <button key={c} onClick={() => setCategory(c)}
               className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                category === c ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'
+                category === c ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
               }`}>{c}</button>
           ))}
         </div>
         <div className="flex gap-1 ml-auto">
-          <button onClick={() => setView('grid')} className={`p-1.5 rounded-lg transition-colors ${view === 'grid' ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'}`}><Grid3X3 className="w-4 h-4" /></button>
-          <button onClick={() => setView('list')} className={`p-1.5 rounded-lg transition-colors ${view === 'list' ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-300 hover:bg-white/5'}`}><List className="w-4 h-4" /></button>
+          <button onClick={() => setView('grid')} className={`p-1.5 rounded-lg transition-colors ${view === 'grid' ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'}`}><Grid3X3 className="w-4 h-4" /></button>
+          <button onClick={() => setView('list')} className={`p-1.5 rounded-lg transition-colors ${view === 'list' ? 'bg-blue-600 text-white' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'}`}><List className="w-4 h-4" /></button>
         </div>
       </div>
 
@@ -84,8 +84,8 @@ export default function MediaLibrary({ onNavigate: _ }: SectionProps) {
           {filtered.map(item => (
             <div key={item.id}
               onClick={() => setSelected(selected === item.id ? null : item.id)}
-              className={`${cardCls} overflow-hidden cursor-pointer transition-all hover:border-[#2a2d40] ${selected === item.id ? 'border-blue-500/50 ring-1 ring-blue-500/30' : ''}`}>
-              <div className="aspect-square bg-[#0c0d12] overflow-hidden">
+              className={`${cardCls} overflow-hidden cursor-pointer transition-all hover:border-slate-300 ${selected === item.id ? 'border-blue-500/50 ring-1 ring-blue-500/30' : ''}`}>
+              <div className="aspect-square bg-slate-50 overflow-hidden">
                 {item.url.startsWith('http') ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={item.url} alt={item.name} className="w-full h-full object-cover" loading="lazy" />
@@ -122,7 +122,7 @@ export default function MediaLibrary({ onNavigate: _ }: SectionProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#1e2030]">
+                <tr className="border-b border-slate-200">
                   {['File', 'Category', 'Dimensions', 'Size', 'Uploaded', 'Actions'].map(h => (
                     <th key={h} className="px-4 py-3 text-left text-[10px] font-semibold text-slate-600 uppercase tracking-widest">{h}</th>
                   ))}
@@ -130,16 +130,16 @@ export default function MediaLibrary({ onNavigate: _ }: SectionProps) {
               </thead>
               <tbody>
                 {filtered.map(item => (
-                  <tr key={item.id} className="border-b border-[#1a1d28] hover:bg-white/[0.02]">
+                  <tr key={item.id} className="border-b border-slate-200 hover:bg-slate-50">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded overflow-hidden bg-[#1e2030] shrink-0">
+                        <div className="w-8 h-8 rounded overflow-hidden bg-slate-100 shrink-0">
                           {item.url.startsWith('http') && (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={item.url} alt="" className="w-full h-full object-cover" loading="lazy" />
                           )}
                         </div>
-                        <span className="text-xs text-slate-300 truncate max-w-[200px]">{item.name}</span>
+                        <span className="text-xs text-slate-600 truncate max-w-[200px]">{item.name}</span>
                       </div>
                     </td>
                     <td className="px-4 py-3"><span className={badge.blue}>{item.category}</span></td>

@@ -64,13 +64,13 @@ export default function ReviewsSection({ onNavigate: _ }: SectionProps) {
             key={id}
             onClick={() => setFilter(id)}
             className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${
-              filter === id ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-slate-200 hover:bg-white/5'
+              filter === id ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             {label}
             {count > 0 && (
               <span className={`text-xs px-1.5 py-0.5 rounded-full ${
-                filter === id ? 'bg-white/20 text-white' : 'bg-[#1e2030] text-slate-400'
+                filter === id ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'
               }`}>{count}</span>
             )}
           </button>
@@ -86,12 +86,12 @@ export default function ReviewsSection({ onNavigate: _ }: SectionProps) {
             <div key={review.id} className={`${cardCls} p-5`}>
               <div className="flex items-start justify-between gap-4">
                 <div className="flex items-start gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-[#1e2030] flex items-center justify-center text-sm font-bold text-slate-300 shrink-0">
+                  <div className="w-9 h-9 rounded-full bg-slate-200 flex items-center justify-center text-sm font-bold text-slate-600 shrink-0">
                     {review.userName[0]?.toUpperCase()}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm font-semibold text-white">{review.userName}</p>
+                      <p className="text-sm font-semibold text-slate-900">{review.userName}</p>
                       <StarRow rating={review.rating} />
                       <span className={`${review.type === 'hotel' ? badge.blue : badge.purple}`}>
                         {review.type}
@@ -105,7 +105,7 @@ export default function ReviewsSection({ onNavigate: _ }: SectionProps) {
                       </span>
                     </div>
                     <p className="text-sm font-medium text-slate-200 mt-2">{review.title}</p>
-                    <p className="text-sm text-slate-400 mt-1 line-clamp-2">{review.text}</p>
+                    <p className="text-sm text-slate-500 mt-1 line-clamp-2">{review.text}</p>
                     <div className="flex items-center gap-4 mt-2 text-xs text-slate-600">
                       <span>Target: {review.targetId}</span>
                       <span>Helpful: {review.helpful}</span>
@@ -136,7 +136,7 @@ export default function ReviewsSection({ onNavigate: _ }: SectionProps) {
                   <button
                     onClick={() => void moderate(review.id, review.status === 'approved' ? 'rejected' : 'approved')}
                     disabled={updating === review.id}
-                    className="shrink-0 text-xs text-slate-600 hover:text-slate-400 px-2 py-1 rounded-lg hover:bg-white/5 transition-colors"
+                    className="shrink-0 text-xs text-slate-600 hover:text-slate-400 px-2 py-1 rounded-lg hover:bg-slate-100 transition-colors"
                   >
                     <Filter className="w-3 h-3" />
                   </button>

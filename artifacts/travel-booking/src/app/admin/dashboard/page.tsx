@@ -48,10 +48,10 @@ export default function DashboardPage() {
 
   if (!ready) {
     return (
-      <div className="min-h-screen bg-[#080a0f] flex items-center justify-center">
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <GozyMark size={40} />
-          <div className="w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
           <p className="text-sm text-slate-500">{adminT.loadingDashboard}</p>
         </div>
       </div>

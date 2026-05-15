@@ -22,6 +22,8 @@ import {
   loginAttemptsTable,
   integrationsTable,
   bookingsTable,
+  loyaltySettingsTable,
+  siteSettingsTable,
 } from "@workspace/db";
 import { count, eq, desc, gte, lt, sql, and, isNotNull } from "drizzle-orm";
 
@@ -216,8 +218,8 @@ router.get("/admin/stats", requireAdmin, async (_req: Request, res: Response): P
     res.json({
       subscribers:    subCount?.count      ?? 0,
       messages:       msgCount?.count      ?? 0,
-      destinations:   12,
-      hotels:         18,
+      destinations:   18,
+      hotels:         8,
       reviews:        reviewsApproved?.count ?? 0,
       pendingReviews: reviewsPending?.count  ?? 0,
       visitorsToday:  visitorsToday?.count   ?? 0,
@@ -1122,6 +1124,102 @@ router.post("/admin/integrations/:id/test", requireAdmin, async (req: Request, r
     res.status(500).json({ error: "Test failed." });
   }
 });
+
+// ── Loyalty Settings ────────────────────────────────────────────────────────
+
+router.get("/admin/loyalty/settings", requireAdmin, async (_req: Request, res: Response): Promise<void> => {
+  try {
+    const [row] = await db.select().from(loyaltySettingsTable).limit(1);
+    if (!row) {
+      // Return defaults if no row exists
+      res.json({
+        enabled: true, hotelEarnRate: 10, flightEarnRate: 5, destinationEarnRate: 2,
+        welcomeBonus: 100, redemptionRate: 100, pointsExpiration: false,
+        expirationDays: 365, minRedemption: 500,
+      });
+      return;
+    }
+    res.json(row);
+  } catch (err) {
+    logger.error({ err }, "admin/loyalty/settings GET: failed");
+    res.status(500).json({ error: "Failed to load loyalty settings." });
+  }
+});
+
+router.put("/admin/loyalty/settings", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const {
+    enabled, hotelEarnRate, flightEarnRate, destinationEarnRate,
+    welcomeBonus, redemptionRate, pointsExpiration, expirationDays, minRedemption,
+  } = req.body as {
+    enabled?: boolean; hotelEarnRate?: number; flightEarnRate?: number; destinationEarnRate?: number;
+    welcomeBonus?: number; redemptionRate?: number; pointsExpiration?: boolean;
+    expirationDays?: number; minRedemption?: number;
+  };
+  try {
+    const [existing] = await db.select().from(loyaltySettingsTable).limit(1);
+    const updates = {
+      ...(enabled !== undefined && { enabled }),
+      ...(hotelEarnRate !== undefined && { hotelEarnRate }),
+      ...(flightEarnRate !== undefined && { flightEarnRate }),
+      ...(destinationEarnRate !== undefined && { destinationEarnRate }),
+      ...(welcomeBonus !== undefined && { welcomeBonus }),
+      ...(redemptionRate !== undefined && { redemptionRate }),
+      ...(pointsExpiration !== undefined && { pointsExpiration }),
+      ...(expirationDays !== undefined && { expirationDays }),
+      ...(minRedemption !== undefined && { minRedemption }),
+      updatedAt: new Date(),
+    };
+    if (existing) {
+      await db.update(loyaltySettingsTable).set(updates).where(eq(loyaltySettingsTable.id, existing.id));
+    } else {
+      await db.insert(loyaltySettingsTable).values({ ...updates });
+    }
+    const [row] = await db.select().from(loyaltySettingsTable).limit(1);
+    const adminUsers = readJSON<AdminUser>(ADMIN_USERS_FILE);
+    const adminUser  = adminUsers.find(u => u.id === req.session.adminId);
+    audit(adminUser?.email ?? "admin", `loyalty_settings_update enabled=${enabled}`, req);
+    res.json(row);
+  } catch (err) {
+    logger.error({ err }, "admin/loyalty/settings PUT: failed");
+    res.status(500).json({ error: "Failed to update loyalty settings." });
+  }
+});
+
+// ── Site Settings ────────────────────────────────────────────────────────────
+
+router.get("/admin/site-settings", requireAdmin, async (_req: Request, res: Response): Promise<void> => {
+  try {
+    const rows = await db.select().from(siteSettingsTable);
+    const settings: Record<string, string> = {};
+    for (const row of rows) settings[row.key] = row.value;
+    res.json(settings);
+  } catch (err) {
+    logger.error({ err }, "admin/site-settings GET: failed");
+    res.status(500).json({ error: "Failed to load site settings." });
+  }
+});
+
+router.put("/admin/site-settings", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const updates = req.body as Record<string, string>;
+  if (!updates || typeof updates !== "object") {
+    res.status(400).json({ error: "Body must be a key-value object." });
+    return;
+  }
+  try {
+    for (const [key, value] of Object.entries(updates)) {
+      await db.insert(siteSettingsTable)
+        .values({ key, value, updatedAt: new Date() })
+        .onConflictDoUpdate({ target: siteSettingsTable.key, set: { value, updatedAt: new Date() } });
+    }
+    res.json({ ok: true });
+  } catch (err) {
+    logger.error({ err }, "admin/site-settings PUT: failed");
+    res.status(500).json({ error: "Failed to update site settings." });
+  }
+});
+
+// ── GET /api/loyalty/settings — public endpoint for user-facing checks ────────
+// (accessible without admin auth so the frontend can check if loyalty is enabled)
 
 // ── Admin Booking Stats ─────────────────────────────────────────────────────
 

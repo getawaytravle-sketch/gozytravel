@@ -55,11 +55,11 @@ export default function NotificationsSection({ onNavigate: _ }: SectionProps) {
       <div className={`${cardCls} p-5`}>
         <div className="flex items-center gap-2 mb-4">
           <Mail className="w-4 h-4 text-slate-400" />
-          <h3 className="text-sm font-semibold text-white">Notification Email</h3>
+          <h3 className="text-sm font-semibold text-slate-900">Notification Email</h3>
         </div>
         <input
           value={emailAddr} onChange={e => setEmailAddr(e.target.value)}
-          className="bg-[#080a0f] border border-[#1e2030] text-white placeholder-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-full max-w-sm"
+          className="bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-full max-w-sm"
           placeholder="admin@gozytravel.com"
         />
         <p className="text-xs text-slate-500 mt-2">Admin email notifications will be sent to this address via Resend.</p>
@@ -67,18 +67,18 @@ export default function NotificationsSection({ onNavigate: _ }: SectionProps) {
 
       {/* Notification matrix */}
       <div className={`${cardCls} overflow-hidden`}>
-        <div className="grid grid-cols-[1fr,80px,80px] px-5 py-3 border-b border-[#1e2030] text-[10px] font-semibold text-slate-600 uppercase tracking-widest">
+        <div className="grid grid-cols-[1fr,80px,80px] px-5 py-3 border-b border-slate-200 text-[10px] font-semibold text-slate-600 uppercase tracking-widest">
           <span>Event</span>
           <span className="text-center flex items-center justify-center gap-1"><Mail className="w-3 h-3" />Email</span>
           <span className="text-center flex items-center justify-center gap-1"><Bell className="w-3 h-3" />Push</span>
         </div>
-        <div className="divide-y divide-[#1a1d28]">
+        <div className="divide-y divide-slate-200">
           {settings.map(s => {
             const Icon = ICON_MAP[s.id] ?? Bell;
             return (
-              <div key={s.id} className="grid grid-cols-[1fr,80px,80px] px-5 py-4 hover:bg-white/[0.02] items-center">
+              <div key={s.id} className="grid grid-cols-[1fr,80px,80px] px-5 py-4 hover:bg-slate-50 items-center">
                 <div className="flex items-center gap-3">
-                  <div className="w-7 h-7 rounded-lg bg-[#1e2030] flex items-center justify-center shrink-0">
+                  <div className="w-7 h-7 rounded-lg bg-slate-100 flex items-center justify-center shrink-0">
                     <Icon className="w-3.5 h-3.5 text-slate-500" />
                   </div>
                   <div>
@@ -89,7 +89,7 @@ export default function NotificationsSection({ onNavigate: _ }: SectionProps) {
                 <div className="flex justify-center">
                   <button
                     onClick={() => toggle(s.id, 'email')}
-                    className={`w-9 h-5 rounded-full transition-colors relative ${s.email ? 'bg-blue-600' : 'bg-[#1e2030]'}`}
+                    className={`w-9 h-5 rounded-full transition-colors relative ${s.email ? 'bg-blue-600' : 'bg-slate-200'}`}
                   >
                     <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${s.email ? 'translate-x-4' : 'translate-x-0.5'}`} />
                   </button>
@@ -97,7 +97,7 @@ export default function NotificationsSection({ onNavigate: _ }: SectionProps) {
                 <div className="flex justify-center">
                   <button
                     onClick={() => toggle(s.id, 'push')}
-                    className={`w-9 h-5 rounded-full transition-colors relative ${s.push ? 'bg-blue-600' : 'bg-[#1e2030]'}`}
+                    className={`w-9 h-5 rounded-full transition-colors relative ${s.push ? 'bg-blue-600' : 'bg-slate-200'}`}
                   >
                     <span className={`absolute top-0.5 w-4 h-4 rounded-full bg-white transition-transform ${s.push ? 'translate-x-4' : 'translate-x-0.5'}`} />
                   </button>

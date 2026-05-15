@@ -50,7 +50,7 @@ export default function SystemSettings({ onNavigate: _ }: SectionProps) {
       <div className={`${cardCls} p-5`}>
         <div className="flex items-center gap-2 mb-5">
           <Globe className="w-4 h-4 text-slate-400" />
-          <h3 className="text-sm font-semibold text-white">Site Identity</h3>
+          <h3 className="text-sm font-semibold text-slate-900">Site Identity</h3>
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
@@ -76,13 +76,13 @@ export default function SystemSettings({ onNavigate: _ }: SectionProps) {
       <div className={`${cardCls} p-5`}>
         <div className="flex items-center gap-2 mb-5">
           <DollarSign className="w-4 h-4 text-slate-400" />
-          <h3 className="text-sm font-semibold text-white">Regional Settings</h3>
+          <h3 className="text-sm font-semibold text-slate-900">Regional Settings</h3>
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="text-xs text-slate-500 font-medium mb-1 block">Default Language</label>
             <select value={config.defaultLocale} onChange={e => update('defaultLocale', e.target.value)}
-              className="bg-[#080a0f] border border-[#1e2030] text-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-full">
+              className="bg-slate-50 border border-slate-200 text-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-full">
               {[['ar','🇸🇦 Arabic'],['en','🇬🇧 English'],['tr','🇹🇷 Turkish'],['fr','🇫🇷 French'],['de','🇩🇪 German'],['es','🇪🇸 Spanish'],['ru','🇷🇺 Russian'],['zh','🇨🇳 Chinese']].map(([code,label]) => (
                 <option key={code} value={code}>{label}</option>
               ))}
@@ -91,7 +91,7 @@ export default function SystemSettings({ onNavigate: _ }: SectionProps) {
           <div>
             <label className="text-xs text-slate-500 font-medium mb-1 block">Default Currency</label>
             <select value={config.defaultCurrency} onChange={e => update('defaultCurrency', e.target.value)}
-              className="bg-[#080a0f] border border-[#1e2030] text-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-full">
+              className="bg-slate-50 border border-slate-200 text-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-full">
               {['USD','EUR','GBP','SAR','AED','TRY'].map(c => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
@@ -110,7 +110,7 @@ export default function SystemSettings({ onNavigate: _ }: SectionProps) {
       <div className={`${cardCls} p-5`}>
         <div className="flex items-center gap-2 mb-5">
           <Smartphone className="w-4 h-4 text-slate-400" />
-          <h3 className="text-sm font-semibold text-white">Social Media Handles</h3>
+          <h3 className="text-sm font-semibold text-slate-900">Social Media Handles</h3>
         </div>
         <div className="grid sm:grid-cols-3 gap-4">
           {[
@@ -130,17 +130,17 @@ export default function SystemSettings({ onNavigate: _ }: SectionProps) {
       <div className={`${cardCls} p-5 ${config.maintenanceMode ? 'border-amber-500/30' : ''}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${config.maintenanceMode ? 'bg-amber-500/10' : 'bg-[#1e2030]'}`}>
+            <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${config.maintenanceMode ? 'bg-amber-100' : 'bg-slate-100'}`}>
               <AlertTriangle className={`w-4 h-4 ${config.maintenanceMode ? 'text-amber-400' : 'text-slate-600'}`} />
             </div>
             <div>
-              <p className="text-sm font-semibold text-white">Maintenance Mode</p>
+              <p className="text-sm font-semibold text-slate-900">Maintenance Mode</p>
               <p className="text-xs text-slate-500 mt-0.5">Temporarily disable the site for visitors</p>
             </div>
           </div>
           <button
             onClick={() => update('maintenanceMode', !config.maintenanceMode)}
-            className={`w-11 h-6 rounded-full transition-colors relative shrink-0 ${config.maintenanceMode ? 'bg-amber-500' : 'bg-[#1e2030]'}`}
+            className={`w-11 h-6 rounded-full transition-colors relative shrink-0 ${config.maintenanceMode ? 'bg-amber-500' : 'bg-slate-200'}`}
           >
             <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-transform ${config.maintenanceMode ? 'translate-x-5' : 'translate-x-0.5'}`} />
           </button>

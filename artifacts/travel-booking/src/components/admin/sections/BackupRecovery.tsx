@@ -20,7 +20,7 @@ const MOCK_BACKUPS: Backup[] = [
 
 function toast(msg: string) {
   const el = document.createElement('div');
-  el.className = 'fixed top-4 right-4 z-50 bg-[#0f1117] border border-[#1e2030] text-white text-sm px-4 py-2.5 rounded-xl shadow-xl';
+  el.className = 'fixed top-4 right-4 z-50 bg-white border border-slate-200 text-slate-900 text-sm px-4 py-2.5 rounded-xl shadow-xl';
   el.textContent = msg;
   document.body.appendChild(el);
   setTimeout(() => el.remove(), 2500);
@@ -70,7 +70,7 @@ export default function BackupRecovery({ onNavigate: _ }: SectionProps) {
             <CheckCircle className="w-4 h-4 text-emerald-400" />
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Last Backup</p>
           </div>
-          <p className="text-sm font-semibold text-white">Today, 02:00 AM</p>
+          <p className="text-sm font-semibold text-slate-900">Today, 02:00 AM</p>
           <p className="text-xs text-slate-500 mt-0.5">Full backup · 48.3 MB</p>
         </div>
         <div className={`${cardCls} p-4`}>
@@ -78,7 +78,7 @@ export default function BackupRecovery({ onNavigate: _ }: SectionProps) {
             <Clock className="w-4 h-4 text-blue-400" />
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Next Scheduled</p>
           </div>
-          <p className="text-sm font-semibold text-white">Tomorrow, 02:00 AM</p>
+          <p className="text-sm font-semibold text-slate-900">Tomorrow, 02:00 AM</p>
           <p className="text-xs text-slate-500 mt-0.5">Automatic full backup</p>
         </div>
         <div className={`${cardCls} p-4`}>
@@ -86,7 +86,7 @@ export default function BackupRecovery({ onNavigate: _ }: SectionProps) {
             <HardDrive className="w-4 h-4 text-purple-400" />
             <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Storage Used</p>
           </div>
-          <p className="text-sm font-semibold text-white">152.6 MB</p>
+          <p className="text-sm font-semibold text-slate-900">152.6 MB</p>
           <p className="text-xs text-slate-500 mt-0.5">5 backups · 1 GB limit</p>
         </div>
       </div>
@@ -95,21 +95,21 @@ export default function BackupRecovery({ onNavigate: _ }: SectionProps) {
       <div className={`${cardCls} p-5`}>
         <div className="flex items-center gap-2 mb-5">
           <Shield className="w-4 h-4 text-slate-400" />
-          <h3 className="text-sm font-semibold text-white">Automatic Backup Schedule</h3>
+          <h3 className="text-sm font-semibold text-slate-900">Automatic Backup Schedule</h3>
         </div>
         <div className="flex flex-wrap items-center gap-6">
           <label className="flex items-center gap-3 cursor-pointer">
             <button
               onClick={() => setAutoBackup(!autoBackup)}
-              className={`w-11 h-6 rounded-full transition-colors relative shrink-0 ${autoBackup ? 'bg-emerald-500' : 'bg-[#1e2030]'}`}
+              className={`w-11 h-6 rounded-full transition-colors relative shrink-0 ${autoBackup ? 'bg-emerald-500' : 'bg-slate-200'}`}
             >
               <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white transition-transform ${autoBackup ? 'translate-x-5' : 'translate-x-0.5'}`} />
             </button>
-            <span className="text-sm text-slate-300">Enable automatic backups</span>
+            <span className="text-sm text-slate-700">Enable automatic backups</span>
           </label>
           {autoBackup && (
             <select value={schedule} onChange={e => setSchedule(e.target.value)}
-              className="bg-[#080a0f] border border-[#1e2030] text-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40">
+              className="bg-slate-50 border border-slate-200 text-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40">
               <option value="hourly">Every hour</option>
               <option value="daily">Daily at 2 AM</option>
               <option value="weekly">Weekly on Sunday</option>
@@ -120,14 +120,14 @@ export default function BackupRecovery({ onNavigate: _ }: SectionProps) {
 
       {/* Backup list */}
       <div className={`${cardCls} overflow-hidden`}>
-        <div className="px-5 py-4 border-b border-[#1e2030] flex items-center justify-between">
-          <h3 className="text-sm font-semibold text-white">Backup History</h3>
+        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-slate-900">Backup History</h3>
           <span className="text-xs text-slate-500">{backups.length} backups</span>
         </div>
-        <div className="divide-y divide-[#1a1d28]">
+        <div className="divide-y divide-slate-200">
           {backups.map(b => (
-            <div key={b.id} className="flex items-center gap-4 px-5 py-4 hover:bg-white/[0.02] transition-colors">
-              <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${b.type === 'full' ? 'bg-blue-600/10' : 'bg-[#1e2030]'}`}>
+            <div key={b.id} className="flex items-center gap-4 px-5 py-4 hover:bg-slate-50 transition-colors">
+              <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${b.type === 'full' ? 'bg-blue-100' : 'bg-slate-100'}`}>
                 <Database className={`w-4 h-4 ${b.type === 'full' ? 'text-blue-400' : 'text-slate-500'}`} />
               </div>
               <div className="flex-1 min-w-0">

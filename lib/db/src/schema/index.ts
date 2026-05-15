@@ -19,3 +19,5 @@ export * from "./userLoyalty";
 export * from "./users";
 export * from "./integrations";
 export * from "./bookings";
+export * from "./loyaltySettings";
+export * from "./siteSettings";

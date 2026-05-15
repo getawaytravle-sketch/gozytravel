@@ -63,22 +63,22 @@ export default function HomepageBuilder({ onNavigate: _ }: SectionProps) {
       <div className={`${cardCls} p-5`}>
         <div className="flex items-center gap-2 mb-4">
           <Edit3 className="w-4 h-4 text-slate-400" />
-          <h3 className="text-sm font-semibold text-white">Hero Settings</h3>
+          <h3 className="text-sm font-semibold text-slate-900">Hero Settings</h3>
         </div>
         <div className="space-y-3">
           <div>
             <label className="text-xs text-slate-500 font-medium mb-1 block">Headline</label>
             <input defaultValue="Find Your Perfect Journey"
-              className="bg-[#080a0f] border border-[#1e2030] text-white placeholder-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-full" />
+              className="bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-full" />
           </div>
           <div>
             <label className="text-xs text-slate-500 font-medium mb-1 block">Subtitle</label>
             <input defaultValue="Best flight and hotel deals worldwide — book now"
-              className="bg-[#080a0f] border border-[#1e2030] text-white placeholder-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-full" />
+              className="bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-full" />
           </div>
           <div>
             <label className="text-xs text-slate-500 font-medium mb-1 block">Default Tab</label>
-            <select className="bg-[#080a0f] border border-[#1e2030] text-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40">
+            <select className="bg-slate-50 border border-slate-200 text-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40">
               <option>Flights</option>
               <option>Hotels</option>
             </select>
@@ -112,10 +112,10 @@ export default function HomepageBuilder({ onNavigate: _ }: SectionProps) {
             }}
             className={`${cardCls} p-4 flex items-center gap-4 cursor-grab active:cursor-grabbing transition-all ${
               !section.enabled ? 'opacity-50' : ''
-            } ${dragging === section.id ? 'border-blue-500/40 bg-blue-500/5' : 'hover:border-[#2a2d40]'}`}
+            } ${dragging === section.id ? 'border-blue-500/40 bg-blue-500/5' : 'hover:border-slate-300'}`}
           >
             <GripVertical className="w-4 h-4 text-slate-700 shrink-0" />
-            <div className="w-7 h-7 rounded-lg bg-[#1e2030] flex items-center justify-center text-sm font-bold text-slate-500 shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-slate-200 flex items-center justify-center text-sm font-bold text-slate-500 shrink-0">
               {i + 1}
             </div>
             <div className="flex-1 min-w-0">
@@ -130,7 +130,7 @@ export default function HomepageBuilder({ onNavigate: _ }: SectionProps) {
               className={`p-2 rounded-lg transition-colors ${
                 section.enabled
                   ? 'text-emerald-400 hover:bg-emerald-500/10'
-                  : 'text-slate-600 hover:text-slate-400 hover:bg-white/5'
+                  : 'text-slate-600 hover:text-slate-400 hover:bg-slate-100'
               }`}
             >
               {section.enabled ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}

@@ -66,7 +66,7 @@ export default function SeoManager({ onNavigate: _ }: SectionProps) {
               className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-all text-left ${
                 selectedPage === path
                   ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] border border-transparent'
+                  : 'text-slate-400 hover:text-slate-900 hover:bg-slate-100 border border-transparent'
               }`}
             >
               <FileText className="w-3.5 h-3.5 shrink-0" />
@@ -78,7 +78,7 @@ export default function SeoManager({ onNavigate: _ }: SectionProps) {
         {/* Meta editor */}
         <div className="lg:col-span-3 space-y-4">
           <div className={`${cardCls} p-5 space-y-4`}>
-            <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
               <Search className="w-4 h-4 text-slate-400" />Meta Tags — {selectedPage}
             </h3>
 
@@ -102,7 +102,7 @@ export default function SeoManager({ onNavigate: _ }: SectionProps) {
               </div>
               <textarea value={current.description} onChange={e => update('description', e.target.value)}
                 placeholder="Meta description…" rows={3}
-                className="bg-[#080a0f] border border-[#1e2030] text-white placeholder-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 w-full resize-none" />
+                className="bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500/40 focus:border-blue-500/40 w-full resize-none" />
             </div>
 
             <div>
@@ -114,7 +114,7 @@ export default function SeoManager({ onNavigate: _ }: SectionProps) {
 
           {/* Open Graph */}
           <div className={`${cardCls} p-5 space-y-4`}>
-            <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2">
               <Link className="w-4 h-4 text-slate-400" />Open Graph Settings
             </h3>
             <div>
@@ -126,7 +126,7 @@ export default function SeoManager({ onNavigate: _ }: SectionProps) {
 
           {/* SERP preview */}
           <div className={`${cardCls} p-5`}>
-            <h3 className="text-sm font-semibold text-white flex items-center gap-2 mb-4">
+            <h3 className="text-sm font-semibold text-slate-900 flex items-center gap-2 mb-4">
               <Eye className="w-4 h-4 text-slate-400" />Google SERP Preview
             </h3>
             <div className="bg-white rounded-lg p-4 max-w-lg">

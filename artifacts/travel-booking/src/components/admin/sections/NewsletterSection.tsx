@@ -50,9 +50,9 @@ export default function NewsletterSection({ onNavigate: _ }: SectionProps) {
           <p className="text-[10px] font-semibold text-slate-600 uppercase tracking-widest mb-3">By Language</p>
           <div className="flex flex-wrap gap-2">
             {Object.entries(byLocale).sort((a, b) => b[1] - a[1]).map(([locale, count]) => (
-              <div key={locale} className="flex items-center gap-1.5 bg-[#080a0f] border border-[#1e2030] rounded-lg px-2.5 py-1.5">
+              <div key={locale} className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
                 <Globe className="w-3 h-3 text-slate-600" />
-                <span className="text-xs text-slate-300">{LOCALE_NAMES[locale] ?? locale}</span>
+                <span className="text-xs text-slate-600">{LOCALE_NAMES[locale] ?? locale}</span>
                 <span className="text-xs font-bold text-blue-400">{count}</span>
               </div>
             ))}
@@ -77,7 +77,7 @@ export default function NewsletterSection({ onNavigate: _ }: SectionProps) {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-[#1e2030]">
+                <tr className="border-b border-slate-200">
                   {['Email', 'Language', 'Subscribed'].map(h => (
                     <th key={h} className="px-4 py-3 text-left text-[10px] font-semibold text-slate-600 uppercase tracking-widest">{h}</th>
                   ))}
@@ -85,7 +85,7 @@ export default function NewsletterSection({ onNavigate: _ }: SectionProps) {
               </thead>
               <tbody>
                 {filtered.map((s, i) => (
-                  <tr key={i} className="border-b border-[#1a1d28] hover:bg-white/[0.02] transition-colors">
+                  <tr key={i} className="border-b border-slate-200 hover:bg-slate-50 transition-colors">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="w-7 h-7 rounded-full bg-blue-600/20 border border-blue-500/20 flex items-center justify-center text-xs font-bold text-blue-400 shrink-0">
