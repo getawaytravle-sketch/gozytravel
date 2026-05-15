@@ -17,3 +17,4 @@ export * from "./searches";
 export * from "./userActivity";
 export * from "./userLoyalty";
 export * from "./users";
+export * from "./integrations";

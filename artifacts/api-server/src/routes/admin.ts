@@ -20,6 +20,7 @@ import {
   userLoyaltyTable,
   auditLogsTable,
   loginAttemptsTable,
+  integrationsTable,
 } from "@workspace/db";
 import { count, eq, desc, gte, lt, sql, and, isNotNull } from "drizzle-orm";
 
@@ -869,6 +870,255 @@ router.post("/admin/loyalty/:userId/adjust", requireAdmin, async (req: Request, 
   } catch (err) {
     logger.error({ err }, "admin/loyalty adjust: failed");
     res.status(500).json({ error: "Failed to adjust points." });
+  }
+});
+
+// ── Encryption helpers (AES-256-GCM, key from SESSION_SECRET) ────────────────
+const ENC_ALG = "aes-256-gcm";
+const ENC_KEY  = crypto.createHash("sha256")
+  .update(process.env["SESSION_SECRET"] ?? "gozy-integration-enc-fallback")
+  .digest(); // 32 bytes
+
+function encryptField(plain: string): string {
+  const iv      = crypto.randomBytes(16);
+  const cipher  = crypto.createCipheriv(ENC_ALG, ENC_KEY, iv);
+  const enc     = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
+  const tag     = cipher.getAuthTag();
+  return `${iv.toString("hex")}:${tag.toString("hex")}:${enc.toString("hex")}`;
+}
+
+function decryptField(stored: string): string {
+  const [ivH, tagH, encH] = stored.split(":");
+  if (!ivH || !tagH || !encH) throw new Error("Invalid encrypted payload");
+  const decipher = crypto.createDecipheriv(ENC_ALG, ENC_KEY, Buffer.from(ivH, "hex"));
+  decipher.setAuthTag(Buffer.from(tagH, "hex"));
+  return Buffer.concat([decipher.update(Buffer.from(encH, "hex")), decipher.final()]).toString("utf8");
+}
+
+function maskKey(plain: string): string {
+  return plain.length <= 4 ? "••••" : "••••••••••••" + plain.slice(-4);
+}
+
+function safeDecrypt(val: string | null): string | null {
+  if (!val) return null;
+  try { return decryptField(val); } catch { return null; }
+}
+
+function safeEncrypt(val: string | null | undefined): string | null {
+  if (!val?.trim()) return null;
+  return encryptField(val.trim());
+}
+
+function maskIntegrationRow(row: typeof integrationsTable.$inferSelect) {
+  const rawKey    = safeDecrypt(row.apiKey);
+  const rawSecret = safeDecrypt(row.apiSecret);
+  return {
+    id:              row.id,
+    name:            row.name,
+    type:            row.type,
+    category:        row.category,
+    description:     row.description,
+    icon:            row.icon,
+    apiKeyMasked:    rawKey    ? maskKey(rawKey)    : null,
+    apiSecretMasked: rawSecret ? maskKey(rawSecret) : null,
+    baseUrl:         row.baseUrl,
+    extraConfig:     row.extraConfig,
+    status:          row.status,
+    enabled:         row.enabled,
+    lastTestedAt:    row.lastTestedAt?.toISOString()  ?? null,
+    lastTestResult:  row.lastTestResult,
+    createdAt:       row.createdAt.toISOString(),
+    updatedAt:       row.updatedAt.toISOString(),
+  };
+}
+
+async function runConnectionTest(
+  type: string,
+  apiKey: string | null,
+  baseUrl: string | null,
+): Promise<{ ok: boolean; message: string }> {
+  try {
+    const sig = AbortSignal.timeout(8000);
+    if (type === "openweather") {
+      if (!apiKey) return { ok: false, message: "API key required" };
+      const r = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=London&appid=${apiKey}`, { signal: sig });
+      if (r.ok) return { ok: true, message: "Connected — weather data received" };
+      const b = await r.json().catch(() => ({})) as { message?: string };
+      return { ok: false, message: `Error ${r.status}: ${b.message ?? r.statusText}` };
+    }
+    if (type === "travelpayouts") {
+      if (!apiKey) return { ok: false, message: "API token required" };
+      const r = await fetch(
+        `https://api.travelpayouts.com/v2/prices/month-matrix?currency=usd&origin=DXB&destination=LON&show_to_affiliates=true&token=${apiKey}`,
+        { signal: sig },
+      );
+      if (r.ok) return { ok: true, message: "Connected — Travelpayouts API accessible" };
+      return { ok: false, message: `Error ${r.status}: ${r.statusText}` };
+    }
+    if (type === "resend") {
+      if (!apiKey) return { ok: false, message: "API key required" };
+      const r = await fetch("https://api.resend.com/domains", {
+        headers: { Authorization: `Bearer ${apiKey}` }, signal: sig,
+      });
+      if (r.ok) return { ok: true, message: "Connected — Resend API accessible" };
+      return { ok: false, message: `Error ${r.status}: ${r.statusText}` };
+    }
+    if (type === "stripe") {
+      if (!apiKey) return { ok: false, message: "Secret key required" };
+      const r = await fetch("https://api.stripe.com/v1/account", {
+        headers: { Authorization: `Bearer ${apiKey}` }, signal: sig,
+      });
+      if (r.ok) return { ok: true, message: "Connected — Stripe account verified" };
+      return { ok: false, message: `Error ${r.status}: ${r.statusText}` };
+    }
+    if (type === "mapbox") {
+      if (!apiKey) return { ok: false, message: "Access token required" };
+      const r = await fetch(`https://api.mapbox.com/tokens/v2?access_token=${apiKey}`, { signal: sig });
+      if (r.ok) return { ok: true, message: "Connected — Mapbox token valid" };
+      return { ok: false, message: `Error ${r.status}: ${r.statusText}` };
+    }
+    if (type === "google_analytics") {
+      return { ok: true, message: "GA4 configured — measurement ID saved" };
+    }
+    if (baseUrl) {
+      const r = await fetch(baseUrl, { signal: sig });
+      if (r.status < 500) return { ok: true, message: `Reached endpoint — ${r.status} ${r.statusText}` };
+      return { ok: false, message: `Error ${r.status}: ${r.statusText}` };
+    }
+    return { ok: false, message: "Nothing to test — provide an API key or base URL" };
+  } catch (err) {
+    return { ok: false, message: err instanceof Error ? err.message : "Connection failed" };
+  }
+}
+
+// ── Integrations CRUD ─────────────────────────────────────────────────────────
+
+router.get("/admin/integrations", requireAdmin, async (_req: Request, res: Response): Promise<void> => {
+  try {
+    const rows = await db.select().from(integrationsTable).orderBy(desc(integrationsTable.createdAt));
+    res.json(rows.map(maskIntegrationRow));
+  } catch (err) {
+    logger.error({ err }, "admin/integrations GET failed");
+    res.status(500).json({ error: "Failed to load integrations." });
+  }
+});
+
+router.post("/admin/integrations", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const { name, type, category, description, icon, apiKey, apiSecret, baseUrl, extraConfig } =
+    req.body as Record<string, string | undefined>;
+  if (!name?.trim() || !type?.trim()) {
+    res.status(400).json({ error: "name and type are required." });
+    return;
+  }
+  try {
+    const [row] = await db.insert(integrationsTable).values({
+      name:        name.trim(),
+      type:        type.trim(),
+      category:    (category ?? "custom").trim(),
+      description: description?.trim() ?? null,
+      icon:        icon?.trim() || "🔌",
+      apiKey:      safeEncrypt(apiKey),
+      apiSecret:   safeEncrypt(apiSecret),
+      baseUrl:     baseUrl?.trim() || null,
+      extraConfig: extraConfig ?? null,
+    }).returning();
+    const adminUsers = readJSON<AdminUser>(ADMIN_USERS_FILE);
+    const adminUser  = adminUsers.find(u => u.id === req.session.adminId);
+    audit(adminUser?.email ?? "admin", `integration_create name=${name} type=${type}`, req);
+    res.json(maskIntegrationRow(row!));
+  } catch (err) {
+    logger.error({ err }, "admin/integrations POST failed");
+    res.status(500).json({ error: "Failed to create integration." });
+  }
+});
+
+router.put("/admin/integrations/:id", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const id = Number(req.params["id"]);
+  if (!id || isNaN(id)) { res.status(400).json({ error: "Invalid ID." }); return; }
+  const body = req.body as Record<string, unknown>;
+  try {
+    const patch: Partial<typeof integrationsTable.$inferInsert> = { updatedAt: new Date() };
+    if (typeof body["name"]        === "string") patch.name        = body["name"].trim();
+    if (typeof body["type"]        === "string") patch.type        = body["type"].trim();
+    if (typeof body["category"]    === "string") patch.category    = body["category"].trim();
+    if (typeof body["description"] === "string") patch.description = body["description"].trim() || null;
+    if (typeof body["icon"]        === "string") patch.icon        = body["icon"].trim() || "🔌";
+    if (typeof body["baseUrl"]     === "string") patch.baseUrl     = body["baseUrl"].trim() || null;
+    if (typeof body["extraConfig"] === "string") patch.extraConfig = body["extraConfig"] || null;
+    if (body["enabled"] !== undefined)           patch.enabled     = Boolean(body["enabled"]);
+    // Only re-encrypt if a new plaintext value was provided (not bullets placeholder)
+    const newKey    = typeof body["apiKey"]    === "string" ? body["apiKey"]    : "";
+    const newSecret = typeof body["apiSecret"] === "string" ? body["apiSecret"] : "";
+    if (newKey    && !newKey.includes("•"))    patch.apiKey    = safeEncrypt(newKey);
+    if (newSecret && !newSecret.includes("•")) patch.apiSecret = safeEncrypt(newSecret);
+
+    const [row] = await db.update(integrationsTable).set(patch)
+      .where(eq(integrationsTable.id, id)).returning();
+    if (!row) { res.status(404).json({ error: "Integration not found." }); return; }
+    const adminUsers = readJSON<AdminUser>(ADMIN_USERS_FILE);
+    const adminUser  = adminUsers.find(u => u.id === req.session.adminId);
+    audit(adminUser?.email ?? "admin", `integration_update id=${id} name=${row.name}`, req);
+    res.json(maskIntegrationRow(row));
+  } catch (err) {
+    logger.error({ err }, "admin/integrations PUT failed");
+    res.status(500).json({ error: "Failed to update integration." });
+  }
+});
+
+router.delete("/admin/integrations/:id", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const id = Number(req.params["id"]);
+  if (!id || isNaN(id)) { res.status(400).json({ error: "Invalid ID." }); return; }
+  try {
+    const [row] = await db.delete(integrationsTable).where(eq(integrationsTable.id, id)).returning();
+    if (!row) { res.status(404).json({ error: "Not found." }); return; }
+    const adminUsers = readJSON<AdminUser>(ADMIN_USERS_FILE);
+    const adminUser  = adminUsers.find(u => u.id === req.session.adminId);
+    audit(adminUser?.email ?? "admin", `integration_delete id=${id} name=${row.name}`, req);
+    res.json({ ok: true });
+  } catch (err) {
+    logger.error({ err }, "admin/integrations DELETE failed");
+    res.status(500).json({ error: "Failed to delete integration." });
+  }
+});
+
+router.post("/admin/integrations/:id/toggle", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const id = Number(req.params["id"]);
+  if (!id || isNaN(id)) { res.status(400).json({ error: "Invalid ID." }); return; }
+  try {
+    const [current] = await db.select({ enabled: integrationsTable.enabled })
+      .from(integrationsTable).where(eq(integrationsTable.id, id)).limit(1);
+    if (!current) { res.status(404).json({ error: "Not found." }); return; }
+    const [row] = await db.update(integrationsTable)
+      .set({ enabled: !current.enabled, updatedAt: new Date() })
+      .where(eq(integrationsTable.id, id)).returning();
+    res.json(maskIntegrationRow(row!));
+  } catch (err) {
+    logger.error({ err }, "admin/integrations toggle failed");
+    res.status(500).json({ error: "Failed to toggle." });
+  }
+});
+
+router.post("/admin/integrations/:id/test", requireAdmin, async (req: Request, res: Response): Promise<void> => {
+  const id = Number(req.params["id"]);
+  if (!id || isNaN(id)) { res.status(400).json({ error: "Invalid ID." }); return; }
+  try {
+    const [row] = await db.select().from(integrationsTable)
+      .where(eq(integrationsTable.id, id)).limit(1);
+    if (!row) { res.status(404).json({ error: "Not found." }); return; }
+    const rawKey = safeDecrypt(row.apiKey);
+    const result = await runConnectionTest(row.type, rawKey, row.baseUrl);
+    const newStatus = result.ok ? "active" : "error";
+    await db.update(integrationsTable).set({
+      status: newStatus, lastTestedAt: new Date(),
+      lastTestResult: result.message, updatedAt: new Date(),
+    }).where(eq(integrationsTable.id, id));
+    const adminUsers = readJSON<AdminUser>(ADMIN_USERS_FILE);
+    const adminUser  = adminUsers.find(u => u.id === req.session.adminId);
+    audit(adminUser?.email ?? "admin", `integration_test id=${id} name=${row.name} ok=${result.ok}`, req);
+    res.json({ ok: result.ok, message: result.message, status: newStatus });
+  } catch (err) {
+    logger.error({ err }, "admin/integrations test failed");
+    res.status(500).json({ error: "Test failed." });
   }
 });
 
