@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useAuthLocale } from '@/hooks/useAuthLocale';
 import { adminShellMessages } from '@/lib/adminShellMessages';
+import { GozyMark } from '@/components/GozyLogo';
 import dynamic from 'next/dynamic';
 import {
   LayoutDashboard, TrendingUp, Users, ShieldCheck, Star, Trophy,
@@ -11,7 +12,7 @@ import {
   Images, Globe, ShieldAlert, Settings, Plug,
   Activity, Database, Palette, LogOut, ExternalLink,
   RefreshCw, Menu, X, ChevronLeft, ChevronRight, Search,
-  CircleDot,
+  CircleDot, Languages, ChevronDown,
 } from 'lucide-react';
 import type { AdminSection, SectionProps, Stats } from './adminTypes';
 import { SectionLoader } from './adminTypes';
@@ -45,6 +46,19 @@ const SectionMap: Record<AdminSection, ReturnType<typeof dynamic<SectionProps>>>
   backup:        dynamic(() => import('./sections/BackupRecovery'), { loading: () => <SectionLoader /> }),
   branding:      dynamic(() => import('./sections/AppearanceBranding'), { loading: () => <SectionLoader /> }),
 };
+
+// ── Locale options ─────────────────────────────────────────────────────────────
+
+const LOCALE_OPTIONS = [
+  { code: 'ar', label: 'العربية' },
+  { code: 'en', label: 'English' },
+  { code: 'tr', label: 'Türkçe' },
+  { code: 'fr', label: 'Français' },
+  { code: 'de', label: 'Deutsch' },
+  { code: 'es', label: 'Español' },
+  { code: 'ru', label: 'Русский' },
+  { code: 'zh', label: '中文' },
+] as const;
 
 // ── Nav config ─────────────────────────────────────────────────────────────────
 
@@ -129,8 +143,10 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
   const [section, setSection]       = useState<AdminSection>('dashboard');
   const [collapsed, setCollapsed]   = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [showLangMenu, setShowLangMenu] = useState(false);
   const [badges, setBadges]         = useState<Badges>({ users: 0, pendingReviews: 0, messages: 0, subscribers: 0, suspiciousIps: 0, hotels: 0, destinations: 0 });
   const [search, setSearch]         = useState('');
+  const langMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetch('/api/admin/stats', { credentials: 'include' })
@@ -155,10 +171,26 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
       .catch(() => {});
   }, []);
 
+  // Close language menu when clicking outside
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (langMenuRef.current && !langMenuRef.current.contains(e.target as Node)) {
+        setShowLangMenu(false);
+      }
+    }
+    if (showLangMenu) document.addEventListener('mousedown', handleClick);
+    return () => document.removeEventListener('mousedown', handleClick);
+  }, [showLangMenu]);
+
+  function switchLocale(newLocale: string) {
+    document.cookie = `NEXT_LOCALE=${newLocale}; path=/; max-age=31536000; SameSite=Lax`;
+    setShowLangMenu(false);
+    window.location.reload();
+  }
+
   const navigateTo = (s: AdminSection) => { setSection(s); setMobileOpen(false); };
   const SectionComponent = SectionMap[section];
 
-  // Collapse/expand chevron flips in RTL
   const CollapseIcon = isRTL
     ? (collapsed ? ChevronLeft : ChevronRight)
     : (collapsed ? ChevronRight : ChevronLeft);
@@ -167,12 +199,7 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className={`flex items-center gap-3 px-4 py-4 border-b border-[#1a1d28] shrink-0 ${collapsed ? 'justify-center' : ''}`}>
-        <svg width="32" height="32" viewBox="0 0 100 100" fill="none" className="shrink-0" aria-hidden="true">
-          <rect width="100" height="100" rx="20" fill="#0057B8" />
-          <path d="M 14 76 L 78 16 L 86 82 L 44 52 Z" fill="white" />
-          <path d="M 14 76 L 44 52" stroke="white" strokeWidth="3.5" strokeOpacity="0.35" strokeLinecap="round" />
-          <path d="M 44 52 L 65 68 L 86 82 Z" fill="white" fillOpacity="0.45" />
-        </svg>
+        <GozyMark size={32} />
         {!collapsed && (
           <div className="min-w-0">
             <p className="text-sm font-bold text-white leading-tight truncate">Gozy Travel</p>
@@ -306,6 +333,7 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
             </h1>
           </div>
           <div className="flex items-center gap-2">
+            {/* Search */}
             <div className="relative hidden sm:block">
               <Search className="absolute start-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-600" />
               <input
@@ -314,6 +342,40 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
                 className="bg-[#0f1117] border border-[#1e2030] text-sm text-slate-300 placeholder-slate-600 rounded-lg ps-8 pe-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-blue-500/40 w-48 transition-all focus:w-64"
               />
             </div>
+
+            {/* Language switcher */}
+            <div className="relative" ref={langMenuRef}>
+              <button
+                onClick={() => setShowLangMenu(v => !v)}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs text-slate-400 hover:text-slate-200 hover:bg-white/[0.04] border border-[#1e2030] hover:border-[#2a2d40] transition-all"
+                title="Switch language"
+              >
+                <Languages className="w-3.5 h-3.5" />
+                <span className="uppercase font-mono tracking-wider">{locale}</span>
+                <ChevronDown className={`w-3 h-3 transition-transform ${showLangMenu ? 'rotate-180' : ''}`} />
+              </button>
+              {showLangMenu && (
+                <div className="absolute end-0 top-full mt-1.5 w-40 bg-[#0c0d12] border border-[#1e2030] rounded-xl shadow-2xl z-50 overflow-hidden py-1">
+                  {LOCALE_OPTIONS.map(({ code, label }) => (
+                    <button
+                      key={code}
+                      onClick={() => switchLocale(code)}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 text-xs transition-colors ${
+                        locale === code
+                          ? 'text-blue-400 bg-blue-500/10'
+                          : 'text-slate-400 hover:text-slate-200 hover:bg-white/[0.04]'
+                      }`}
+                    >
+                      <span className="font-mono text-[10px] text-slate-600 w-6 shrink-0 uppercase">{code}</span>
+                      <span>{label}</span>
+                      {locale === code && <span className="ms-auto w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0" />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Refresh */}
             <button
               onClick={() => {
                 fetch('/api/admin/stats', { credentials: 'include' })
@@ -329,6 +391,8 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
             >
               <RefreshCw className="w-4 h-4" />
             </button>
+
+            {/* Avatar */}
             <div className="w-7 h-7 rounded-full bg-blue-600 flex items-center justify-center text-white text-xs font-bold shrink-0 cursor-default" title={adminEmail}>
               {adminEmail[0]?.toUpperCase()}
             </div>

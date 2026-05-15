@@ -5,6 +5,13 @@ import { Users, Search, UserCheck, UserX, Shield, ChevronDown } from 'lucide-rea
 import type { AdminUser, SectionProps } from '../adminTypes';
 import { apiFetch, fmtShort, cardCls, inputCls, selectCls, badge, SectionEmpty, SectionLoader, SectionHeader } from '../adminTypes';
 
+const ROLES = [
+  { value: 'customer',   label: 'Customer' },
+  { value: 'moderator',  label: 'Moderator' },
+  { value: 'admin',      label: 'Admin' },
+  { value: 'super_admin', label: 'Super Admin' },
+] as const;
+
 export default function UsersSection({ onNavigate: _ }: SectionProps) {
   const [users, setUsers]           = useState<AdminUser[]>([]);
   const [total, setTotal]           = useState(0);
@@ -49,9 +56,10 @@ export default function UsersSection({ onNavigate: _ }: SectionProps) {
   );
 
   const roleBadge = (role: string) => {
-    if (role === 'admin') return badge.red;
-    if (role === 'moderator') return badge.purple;
-    if (role === 'customer') return badge.blue;
+    if (role === 'super_admin') return badge.red;
+    if (role === 'admin')       return badge.purple;
+    if (role === 'moderator')   return badge.blue;
+    if (role === 'customer')    return badge.slate;
     return badge.slate;
   };
 
@@ -65,21 +73,19 @@ export default function UsersSection({ onNavigate: _ }: SectionProps) {
       {/* Filters */}
       <div className={`${cardCls} p-4 flex flex-wrap items-center gap-3`}>
         <div className="relative flex-1 min-w-[180px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-600" />
+          <Search className="absolute start-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-600" />
           <input
             value={search} onChange={e => setSearch(e.target.value)}
             placeholder="Search name or email…"
-            className={`${inputCls} pl-9`}
+            className={`${inputCls} ps-9`}
           />
         </div>
         <div className="relative">
           <select value={roleFilter} onChange={e => setRoleFilter(e.target.value)} className={selectCls}>
             <option value="">All roles</option>
-            <option value="customer">Customer</option>
-            <option value="moderator">Moderator</option>
-            <option value="admin">Admin</option>
+            {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
           </select>
-          <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 pointer-events-none" />
+          <ChevronDown className="absolute end-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-500 pointer-events-none" />
         </div>
         <span className="text-xs text-slate-500">{filtered.length} of {total}</span>
       </div>
@@ -96,7 +102,7 @@ export default function UsersSection({ onNavigate: _ }: SectionProps) {
               <thead>
                 <tr className="border-b border-[#1e2030]">
                   {['User', 'Role', 'Status', 'Verified', 'Last Login', 'Joined', 'Actions'].map(h => (
-                    <th key={h} className="px-4 py-3 text-left text-[10px] font-semibold text-slate-600 uppercase tracking-widest whitespace-nowrap">{h}</th>
+                    <th key={h} className="px-4 py-3 text-start text-[10px] font-semibold text-slate-600 uppercase tracking-widest whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
               </thead>
@@ -115,16 +121,9 @@ export default function UsersSection({ onNavigate: _ }: SectionProps) {
                       </div>
                     </td>
                     <td className="px-4 py-3">
-                      <select
-                        value={user.role}
-                        onChange={e => void changeRole(user.id, e.target.value)}
-                        disabled={updating === user.id}
-                        className={`${selectCls} py-1 text-xs`}
-                      >
-                        <option value="customer">Customer</option>
-                        <option value="moderator">Moderator</option>
-                        <option value="admin">Admin</option>
-                      </select>
+                      <span className={roleBadge(user.role)}>
+                        {ROLES.find(r => r.value === user.role)?.label ?? user.role}
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       <span className={user.disabled ? badge.red : badge.green}>
@@ -143,18 +142,28 @@ export default function UsersSection({ onNavigate: _ }: SectionProps) {
                       {fmtShort(user.createdAt)}
                     </td>
                     <td className="px-4 py-3">
-                      <button
-                        onClick={() => void toggleDisable(user.id, !user.disabled)}
-                        disabled={updating === user.id}
-                        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 ${
-                          user.disabled
-                            ? 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
-                            : 'bg-red-500/10 text-red-400 hover:bg-red-500/20'
-                        }`}
-                      >
-                        {user.disabled ? <UserCheck className="w-3 h-3" /> : <UserX className="w-3 h-3" />}
-                        {user.disabled ? 'Enable' : 'Disable'}
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={user.role}
+                          onChange={e => void changeRole(user.id, e.target.value)}
+                          disabled={updating === user.id}
+                          className={`${selectCls} py-1 text-xs`}
+                        >
+                          {ROLES.map(r => <option key={r.value} value={r.value}>{r.label}</option>)}
+                        </select>
+                        <button
+                          onClick={() => void toggleDisable(user.id, !user.disabled)}
+                          disabled={updating === user.id}
+                          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-50 ${
+                            user.disabled
+                              ? 'bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20'
+                              : 'bg-red-500/10 text-red-400 hover:bg-red-500/20'
+                          }`}
+                        >
+                          {user.disabled ? <UserCheck className="w-3 h-3" /> : <UserX className="w-3 h-3" />}
+                          {user.disabled ? 'Enable' : 'Disable'}
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -166,11 +175,12 @@ export default function UsersSection({ onNavigate: _ }: SectionProps) {
 
       {/* Role legend */}
       <div className={`${cardCls} p-4 flex flex-wrap gap-4`}>
-        <p className="text-xs text-slate-600 font-semibold uppercase tracking-wider w-full">Roles</p>
+        <p className="text-xs text-slate-600 font-semibold uppercase tracking-wider w-full">Role Reference</p>
         {[
-          { role: 'customer', label: 'Customer — Standard user access', cls: badge.blue },
-          { role: 'moderator', label: 'Moderator — Content moderation', cls: badge.purple },
-          { role: 'admin', label: 'Admin — Full admin access', cls: badge.red },
+          { label: 'Customer — Standard user access',        cls: badge.slate },
+          { label: 'Moderator — Content moderation',         cls: badge.blue },
+          { label: 'Admin — Full admin panel access',        cls: badge.purple },
+          { label: 'Super Admin — Unrestricted system access', cls: badge.red },
         ].map(({ label, cls }) => (
           <div key={label} className="flex items-center gap-2">
             <Shield className="w-3 h-3 text-slate-600" />

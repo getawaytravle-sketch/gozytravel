@@ -1,0 +1,157 @@
+You are a senior SaaS admin dashboard architect.
+
+Upgrade the Gozy Travel admin panel into a full enterprise control center.
+
+==================================================
+MAIN GOALS
+==================================================
+
+Fix:
+1. Locale inconsistency
+2. Theme inconsistency
+3. Missing admin controls
+4. Missing API management
+5. Missing loyalty management
+
+==================================================
+1. FULL LOCALE SUPPORT
+==================================================
+
+Admin must fully support:
+- Arabic RTL
+- English LTR
+
+Use locale-aware routes:
+- /ar/admin
+- /en/admin
+
+Remove ALL hardcoded English text.
+
+Use:
+- next-intl
+- translation JSON files
+
+Locale must persist globally.
+
+==================================================
+2. GLOBAL THEME SYSTEM
+==================================================
+
+Unify theme across:
+- homepage
+- dashboard
+- admin
+- auth pages
+
+Create:
+- light mode
+- dark mode
+- theme persistence
+
+Admin must use same branding/colors/logo.
+
+==================================================
+3. LOYALTY PROGRAM CONTROL
+==================================================
+
+Create full loyalty management system.
+
+Admin can:
+- enable loyalty
+- disable loyalty
+- set points rules
+- set earning ratios
+- set redemption rules
+- reset user points
+- manually add/remove points
+
+Create:
+Settings → Loyalty
+
+==================================================
+4. API MANAGEMENT PANEL
+==================================================
+
+Create API management page.
+
+Admin can:
+- add API keys
+- remove API keys
+- enable/disable APIs
+- test API connection
+- monitor API status
+
+Support:
+- Travelpayouts
+- OpenWeather
+- Email provider
+- Future integrations
+
+Store keys securely in env/database.
+
+==================================================
+5. ADMIN SETTINGS CENTER
+==================================================
+
+Create centralized settings panel.
+
+Tabs:
+- General
+- Branding
+- Languages
+- Loyalty
+- APIs
+- Security
+- Emails
+- Analytics
+
+==================================================
+6. ADMIN USER MANAGEMENT
+==================================================
+
+Admin can:
+- create moderators
+- create admins
+- change user roles
+- suspend users
+- delete users
+- reset passwords
+
+Roles:
+- customer
+- moderator
+- admin
+- super_admin
+
+==================================================
+7. ADMIN ANALYTICS
+==================================================
+
+Create:
+- traffic analytics
+- revenue analytics
+- search analytics
+- destination trends
+- API usage monitoring
+
+==================================================
+8. GLOBAL NAVIGATION
+==================================================
+
+Add:
+- Back to Website
+- language switcher
+- theme switcher
+
+==================================================
+9. FINAL REQUIREMENTS
+==================================================
+
+Ensure:
+- production-grade architecture
+- reusable components
+- scalable admin CMS
+- zero hardcoded text
+- zero hydration mismatch
+- full RTL support
+- unified Gozy branding

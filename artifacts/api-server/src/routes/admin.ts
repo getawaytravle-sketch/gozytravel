@@ -7,7 +7,7 @@ import { fileURLToPath } from "url";
 import { logger } from "../lib/logger";
 import { adminLoginLimiter, resetLoginLimit } from "../lib/rateLimiter";
 import { sendAdminPasswordResetEmail } from "../lib/email";
-import { db } from "@workspace/db";
+import { db, pool } from "@workspace/db";
 import {
   newsletterSubscribersTable,
   contactMessagesTable,
@@ -18,6 +18,8 @@ import {
   searchesTable,
   usersTable,
   userLoyaltyTable,
+  auditLogsTable,
+  loginAttemptsTable,
 } from "@workspace/db";
 import { count, eq, desc, gte, lt, sql, and, isNotNull } from "drizzle-orm";
 
@@ -437,43 +439,95 @@ router.get("/admin/audit", requireAdmin, (_req: Request, res: Response): void =>
 });
 
 // ── GET /api/admin/security ───────────────────────────────────────────────────
-router.get("/admin/security", requireAdmin, (_req: Request, res: Response): void => {
-  const entries = [...readJSON<AuditEntry>(AUDIT_LOG_FILE)].reverse();
-  const dayAgo  = Date.now() - 24 * 60 * 60 * 1000;
+router.get("/admin/security", requireAdmin, async (_req: Request, res: Response): Promise<void> => {
+  const adminEntries = [...readJSON<AuditEntry>(AUDIT_LOG_FILE)].reverse();
+  const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+  const dayAgoMs = dayAgo.getTime();
 
-  const todayEntries  = entries.filter(e => new Date(e.ts).getTime() >= dayAgo);
-  const todayFailed   = todayEntries.filter(e => e.action === "login_failed").length;
-  const todaySuccess  = todayEntries.filter(e => e.action === "login_success").length;
+  try {
+    // Fetch user auth events from the DB audit_logs table
+    const dbRows = await db
+      .select({
+        email:     auditLogsTable.email,
+        action:    auditLogsTable.action,
+        ip:        auditLogsTable.ip,
+        userAgent: auditLogsTable.userAgent,
+        createdAt: auditLogsTable.createdAt,
+      })
+      .from(auditLogsTable)
+      .orderBy(desc(auditLogsTable.createdAt))
+      .limit(300);
 
-  const failedByIp: Record<string, { count: number; lastTs: string }> = {};
-  for (const e of entries) {
-    if (e.action === "login_failed") {
-      const rec = failedByIp[e.ip];
-      if (!rec) {
-        failedByIp[e.ip] = { count: 1, lastTs: e.ts };
-      } else {
-        rec.count++;
-        if (new Date(e.ts) > new Date(rec.lastTs)) rec.lastTs = e.ts;
+    const dbEntries: AuditEntry[] = dbRows.map(r => ({
+      ts:        r.createdAt.toISOString(),
+      email:     r.email ?? "unknown",
+      action:    r.action,
+      ip:        r.ip ?? "unknown",
+      userAgent: r.userAgent ?? "unknown",
+    }));
+
+    // Merge admin JSON + DB user events, sort newest first
+    const allEntries = [...adminEntries, ...dbEntries]
+      .sort((a, b) => new Date(b.ts).getTime() - new Date(a.ts).getTime());
+
+    const todayEntries = allEntries.filter(e => new Date(e.ts).getTime() >= dayAgoMs);
+    const todayFailed  = todayEntries.filter(e =>
+      e.action === "login_failed" || e.action === "login_blocked" || e.action === "login_locked"
+    ).length;
+    const todaySuccess = todayEntries.filter(e => e.action === "login_success").length;
+
+    // Suspicious IPs from login_attempts table (more accurate per-user tracking)
+    const suspResult = await pool.query<{ ip: string; count: number; last_ts: string }>(
+      `SELECT ip, count(*)::int AS count, max(created_at)::text AS last_ts
+       FROM login_attempts
+       WHERE success = false AND created_at >= $1 AND ip IS NOT NULL
+       GROUP BY ip
+       HAVING count(*) >= 3
+       ORDER BY count(*) DESC
+       LIMIT 20`,
+      [dayAgo]
+    );
+
+    const suspiciousIps = suspResult.rows.map(r => ({
+      ip: r.ip, count: r.count, lastTs: r.last_ts,
+    }));
+
+    res.json({
+      auditLog: allEntries.slice(0, 200),
+      stats: {
+        todayLogins:   todaySuccess,
+        todayFailed,
+        totalEvents:   allEntries.length,
+        suspiciousIps: suspiciousIps.length,
+      },
+      suspiciousIps,
+    });
+  } catch {
+    // Graceful fallback to JSON-only if DB is unavailable
+    const todayEntries = adminEntries.filter(e => new Date(e.ts).getTime() >= dayAgoMs);
+    const todayFailed  = todayEntries.filter(e => e.action === "login_failed").length;
+    const todaySuccess = todayEntries.filter(e => e.action === "login_success").length;
+
+    const failedByIp: Record<string, { count: number; lastTs: string }> = {};
+    for (const e of adminEntries) {
+      if (e.action === "login_failed") {
+        const rec = failedByIp[e.ip];
+        if (!rec) failedByIp[e.ip] = { count: 1, lastTs: e.ts };
+        else { rec.count++; if (new Date(e.ts) > new Date(rec.lastTs)) rec.lastTs = e.ts; }
       }
     }
+    const suspiciousIps = Object.entries(failedByIp)
+      .filter(([, v]) => v.count >= 3)
+      .map(([ip, v]) => ({ ip, count: v.count, lastTs: v.lastTs }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 20);
+
+    res.json({
+      auditLog: adminEntries.slice(0, 150),
+      stats: { todayLogins: todaySuccess, todayFailed, totalEvents: adminEntries.length, suspiciousIps: suspiciousIps.length },
+      suspiciousIps,
+    });
   }
-
-  const suspiciousIps = Object.entries(failedByIp)
-    .filter(([, v]) => v.count >= 3)
-    .map(([ip, v]) => ({ ip, count: v.count, lastTs: v.lastTs }))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 20);
-
-  res.json({
-    auditLog: entries.slice(0, 150),
-    stats: {
-      todayLogins:   todaySuccess,
-      todayFailed,
-      totalEvents:   entries.length,
-      suspiciousIps: suspiciousIps.length,
-    },
-    suspiciousIps,
-  });
 });
 
 // ── GET /api/admin/subscribers/export ─────────────────────────────────────────
