@@ -1,0 +1,179 @@
+CRITICAL AUTH SYSTEM FAILURE AFTER DOMAIN MIGRATION
+
+Production domain:
+https://gozytravel.com
+
+CURRENT ISSUES:
+- Client login fails
+- Sessions not persisting
+- Forgot password email not sending
+- Account page inaccessible
+- Auth APIs broken after domain connection
+
+We need COMPLETE production auth repair.
+
+ROOT CAUSE LIKELY:
+- cookie domain mismatch
+- auth middleware issue
+- CORS issue
+- API URL mismatch
+- frontend using old replit.dev URLs
+
+FIX EVERYTHING.
+
+==================================================
+1. ENVIRONMENT VARIABLES
+==================================================
+
+Ensure ALL production env vars are correct:
+
+APP_URL=https://gozytravel.com
+FRONTEND_URL=https://gozytravel.com
+NEXT_PUBLIC_APP_URL=https://gozytravel.com
+NEXT_PUBLIC_API_URL=https://gozytravel.com/api
+
+COOKIE_DOMAIN=.gozytravel.com
+
+NODE_ENV=production
+
+==================================================
+2. COOKIE CONFIGURATION
+==================================================
+
+Use production-safe cookies:
+
+secure: true
+sameSite: "lax"
+httpOnly: true
+path: "/"
+domain: ".gozytravel.com"
+
+Sessions must persist across:
+- homepage
+- account page
+- admin page
+
+==================================================
+3. REMOVE OLD URLS
+==================================================
+
+Search entire codebase and replace:
+- replit.dev
+- replit.app
+- localhost
+- 127.0.0.1
+
+Use ONLY:
+https://gozytravel.com
+
+==================================================
+4. AUTH API FIX
+==================================================
+
+Fix:
+- login
+- logout
+- register
+- forgot-password
+- reset-password
+- OTP verification
+
+Verify frontend requests use:
+https://gozytravel.com/api
+
+==================================================
+5. PASSWORD RESET FIX
+==================================================
+
+Forgot password currently fails.
+
+Fix entire flow:
+- generate token
+- store token
+- send resend email
+- frontend reset page
+- token validation
+- password update
+
+Ensure email sends correctly.
+
+==================================================
+6. RESEND EMAILS
+==================================================
+
+Verify:
+- RESEND_API_KEY exists
+- EMAIL_FROM exists
+- production URLs used
+
+Reset links MUST use:
+https://gozytravel.com/auth/reset-password?token=...
+
+==================================================
+7. CLIENT ACCOUNT PAGE
+==================================================
+
+Fix auth guard for:
+/account
+
+Users should:
+- login successfully
+- stay authenticated
+- access dashboard
+
+==================================================
+8. CORS FIX
+==================================================
+
+Allow ONLY:
+https://gozytravel.com
+https://www.gozytravel.com
+
+credentials: true
+
+==================================================
+9. MIDDLEWARE FIX
+==================================================
+
+Check middleware.ts
+
+Ensure:
+- auth routes not blocked
+- reset-password route accessible
+- sessions validated correctly
+
+==================================================
+10. DEBUGGING
+==================================================
+
+Add temporary server logs for:
+- login requests
+- session creation
+- resend email sending
+- password reset requests
+
+Identify exact failing step.
+
+==================================================
+11. FINAL QA
+==================================================
+
+Verify working:
+- homepage
+- register
+- OTP
+- login
+- logout
+- forgot password
+- reset password
+- account page
+- admin page
+
+==================================================
+12. IMPORTANT
+==================================================
+
+DO NOT use mock auth.
+DO NOT disable security.
+DO NOT hardcode sessions.
+Implement proper production-grade auth.
