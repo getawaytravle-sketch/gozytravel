@@ -35,19 +35,17 @@ app.use(
   }),
 );
 
-// Allow same-origin requests and the production domain.
-// Replit dev: requests are same-origin through the proxy — CORS not invoked.
-app.use(
-  cors({
-    origin: [
-      "https://gozytravel.com",
-      "https://www.gozytravel.com",
-      /\.replit\.dev$/,
-      /\.replit\.app$/,
-    ],
-    credentials: true,
-  }),
-);
+// Production: allow only the real domain.
+// Development (Replit): also allow *.replit.dev and *.replit.app so the
+// cross-site preview iframe can reach the API.
+const CORS_ORIGINS: (string | RegExp)[] = [
+  "https://gozytravel.com",
+  "https://www.gozytravel.com",
+];
+if (!IS_PROD) {
+  CORS_ORIGINS.push(/\.replit\.dev$/, /\.replit\.app$/);
+}
+app.use(cors({ origin: CORS_ORIGINS, credentials: true }));
 
 app.use(
   session({

@@ -46,3 +46,4 @@ channel = "stable-25_05"
 [userenv]
 
 [userenv.shared]
+NEXT_PUBLIC_APP_URL = "https://gozytravel.com"

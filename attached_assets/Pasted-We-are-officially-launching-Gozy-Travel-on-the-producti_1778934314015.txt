@@ -1,0 +1,112 @@
+We are officially launching Gozy Travel on the production domain.
+
+IMPORTANT:
+Replace ALL old Replit URLs and configure the entire platform for production deployment using:
+
+https://gozytravel.com
+
+TASKS:
+
+1. DOMAIN CONFIGURATION
+- Update all environment variables:
+  APP_URL=https://gozytravel.com
+  FRONTEND_URL=https://gozytravel.com
+  PUBLIC_APP_URL=https://gozytravel.com
+  NEXT_PUBLIC_APP_URL=https://gozytravel.com
+
+2. REMOVE OLD URLS
+Search entire codebase and replace:
+- *.replit.dev
+- *.replit.app
+- localhost
+- 127.0.0.1
+
+with:
+https://gozytravel.com
+
+3. AUTH SYSTEM
+Fix all authentication flows to use production domain:
+- login
+- register
+- logout
+- OTP verification
+- email verification
+- forgot password
+- reset password
+- session redirects
+
+4. PASSWORD RESET
+Ensure reset password emails generate:
+https://gozytravel.com/auth/reset-password?token=...
+
+Create fully working page:
+app/auth/reset-password/page.tsx
+
+Features:
+- validate token
+- reset password form
+- localized Arabic/English
+- responsive
+- light mode
+- success redirect
+
+5. EMAIL SYSTEM
+Update all Resend email templates:
+- use official logo
+- production URLs only
+- Arabic RTL support
+- English LTR support
+
+6. SECURITY
+- force HTTPS
+- secure cookies
+- production CORS allowlist:
+  https://gozytravel.com
+- remove all dev/demo origins
+
+7. SEO
+- update canonical URLs
+- sitemap domain
+- robots.txt
+- metadata base URL
+- OpenGraph URLs
+
+8. BRANDING
+- use same navbar globally
+- same logo everywhere
+- fix tiny logo issue
+- remove old branding remnants
+
+9. RESPONSIVE QA
+Verify:
+- homepage
+- account page
+- admin dashboard
+- login/register
+- reset password
+- mobile navbar
+
+10. DEPLOYMENT
+After all fixes:
+- build production app
+- verify no TypeScript errors
+- verify no hydration errors
+- redeploy clean production build
+
+11. FINAL QA CHECKLIST
+Verify:
+- OTP emails work
+- reset password works
+- Arabic emails work
+- English emails work
+- logo appears everywhere
+- account page branding fixed
+- auth redirects correct
+- no broken links
+- no Replit URLs remain
+
+12. IMPORTANT
+Do NOT use mock pages.
+Do NOT leave placeholder URLs.
+Do NOT break existing auth/database system.
+Use production-ready architecture only.

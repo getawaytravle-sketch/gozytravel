@@ -35,8 +35,8 @@ function shell(content: string, rtl: boolean): string {
 
 <!-- Logo -->
 <tr><td style="padding:0 0 24px;text-align:center;">
-  <img src="https://gozytravel.com/logo.png" alt="Gozy Travel" width="160"
-    style="display:block;margin:0 auto;height:auto;max-width:160px;border:0;" />
+  <img src="${BASE_URL}/images/gozy-logo.png" alt="Gozy Travel" width="200"
+    style="display:block;margin:0 auto;height:auto;max-width:200px;border:0;" />
 </td></tr>
 
 <!-- Card -->
