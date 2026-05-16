@@ -58,14 +58,6 @@ interface AuditEntry {
   userAgent: string;
 }
 
-// ── Session augmentation ──────────────────────────────────────────────────────
-declare module "express-session" {
-  interface SessionData {
-    adminId: string;
-    email: string;
-    role: string;
-  }
-}
 
 // ── JSON helpers (admin users + audit log only) ───────────────────────────────
 function readJSON<T>(file: string): T[] {

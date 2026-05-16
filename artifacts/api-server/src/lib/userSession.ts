@@ -23,7 +23,13 @@ export function requireRole(...roles: string[]) {
 
 declare module "express-session" {
   interface SessionData {
+    // Customer session
     userId:   number;
     userRole: string;
+    // Shared between admin and user
+    email:    string;
+    // Admin session
+    adminId:  string;
+    role:     string;
   }
 }

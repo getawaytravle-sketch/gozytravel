@@ -1,0 +1,153 @@
+CRITICAL PRODUCTION FAILURE AFTER CUSTOM DOMAIN CONNECTION
+
+After connecting:
+https://gozytravel.com
+
+multiple systems stopped working.
+
+BROKEN:
+- Login
+- Register
+- OTP emails
+- Password reset emails
+- Client dashboard
+- Admin dashboard
+- Auth sessions
+- API requests
+
+We need FULL production domain migration fix.
+
+IMPORTANT:
+The app was previously working on replit.dev before custom domain connection.
+
+ROOT CAUSE IS LIKELY:
+- wrong env vars
+- cookies domain mismatch
+- CORS
+- frontend/backend URL mismatch
+- auth callback mismatch
+- API base URL mismatch
+
+FIX EVERYTHING.
+
+REQUIRED TASKS:
+
+1. ENV VARIABLES
+
+Update ALL production env variables:
+
+APP_URL=https://gozytravel.com
+FRONTEND_URL=https://gozytravel.com
+NEXT_PUBLIC_APP_URL=https://gozytravel.com
+NEXT_PUBLIC_API_URL=https://gozytravel.com/api
+
+COOKIE_DOMAIN=.gozytravel.com
+
+2. REMOVE OLD URLS
+
+Search entire project for:
+- replit.dev
+- replit.app
+- localhost
+- 127.0.0.1
+
+Replace with production domain.
+
+3. AUTH FIX
+
+Fix:
+- login
+- register
+- logout
+- forgot password
+- OTP verification
+- session persistence
+
+Ensure cookies work under:
+.gozytravel.com
+
+4. COOKIE SETTINGS
+
+Use secure production cookies:
+
+secure: true
+sameSite: "lax"
+httpOnly: true
+
+domain: ".gozytravel.com"
+
+5. CORS FIX
+
+Allow ONLY:
+https://gozytravel.com
+https://www.gozytravel.com
+
+Remove old origins.
+
+6. API ROUTING
+
+Ensure frontend API calls use:
+https://gozytravel.com/api
+
+NOT replit URLs.
+
+7. RESEND EMAILS
+
+Fix all email generation links:
+- reset password
+- OTP
+- verification
+
+Use ONLY:
+https://gozytravel.com
+
+8. PASSWORD RESET
+
+Fix broken reset flow completely.
+
+Verify:
+- token generation
+- email sending
+- frontend route exists
+- backend validation works
+
+9. DATABASE CONNECTION
+
+Verify PostgreSQL connection still works after deployment.
+
+10. BUILD ERRORS
+
+Check:
+- hydration issues
+- middleware
+- auth middleware
+- redirects
+- server actions
+- API routes
+
+11. PRODUCTION QA
+
+Verify ALL:
+- homepage
+- login
+- register
+- OTP
+- forgot password
+- reset password
+- account page
+- admin page
+
+12. REDEPLOY
+
+After fixes:
+- clear cache
+- rebuild
+- redeploy production
+
+13. IMPORTANT
+
+DO NOT use mock fixes.
+DO NOT hardcode temporary values.
+DO NOT revert to replit.dev.
+
+Implement proper production-grade domain migration.

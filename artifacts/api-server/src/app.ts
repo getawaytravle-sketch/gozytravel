@@ -1,13 +1,17 @@
 import express, { type Express } from "express";
 import cors from "cors";
 import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
 import pinoHttp from "pino-http";
 import router from "./routes";
 import { logger } from "./lib/logger";
 import { apiLimiter } from "./lib/rateLimiter";
+import { pool } from "@workspace/db";
 
 const SESSION_SECRET = process.env["SESSION_SECRET"] ?? "dev-fallback-secret-change-in-production";
 const IS_PROD = process.env["NODE_ENV"] === "production";
+
+const PgSession = connectPgSimple(session);
 
 const app: Express = express();
 
@@ -53,13 +57,25 @@ app.use(
     resave: false,
     saveUninitialized: false,
     name: "gozy_sid",
+    // PostgreSQL-backed session store — survives server restarts and scales
+    // across multiple processes. `createTableIfMissing` auto-provisions the
+    // `user_sessions` table on first boot.
+    store: new PgSession({
+      pool,
+      tableName: "user_sessions",
+      createTableIfMissing: true,
+    }),
     cookie: {
       httpOnly: true,
       // Replit always serves over HTTPS through the proxy; trust proxy:1 makes req.secure=true.
       secure: true,
-      // "none" in dev so the cookie is sent in Replit's cross-site preview iframe.
-      // "strict" in production for maximum CSRF protection.
-      sameSite: IS_PROD ? "strict" : "none",
+      // "lax" in production: cookies sent on same-origin requests and top-level
+      // navigations (e.g. clicking email links). "none" in dev so the cookie is
+      // sent in Replit's cross-site preview iframe.
+      sameSite: IS_PROD ? "lax" : "none",
+      // Scope cookie to root domain so it works on both gozytravel.com and
+      // www.gozytravel.com. Undefined in dev (no custom domain).
+      domain: IS_PROD ? ".gozytravel.com" : undefined,
       // 8-hour session lifetime
       maxAge: 8 * 60 * 60 * 1000,
     },
