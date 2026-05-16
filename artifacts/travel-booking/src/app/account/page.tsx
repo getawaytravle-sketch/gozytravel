@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { useAuthLocale } from '@/hooks/useAuthLocale';
 import { accountMessages, type AccountMessages } from '@/lib/accountMessages';
 import { localeNames } from '@/i18n/routing';
+import { AccountNavbar } from '@/components/layout/AccountNavbar';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface UserProfile {
@@ -240,48 +241,7 @@ export default function AccountPage() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
 
-      {/* ── Header ── */}
-      <header className="bg-white border-b border-slate-200 px-4 py-4">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {/* Logo */}
-            <a href={homeUrl} className="flex items-center gap-2 shrink-0" aria-label="Gozy Travel">
-              <div className="w-8 h-8 rounded-[22%] bg-[#0057B8] flex items-center justify-center shrink-0">
-                <svg width="18" height="18" viewBox="0 0 100 100" fill="none" aria-hidden="true">
-                  <path d="M 14 76 L 78 16 L 86 82 L 44 52 Z" fill="white" />
-                  <path d="M 14 76 L 44 52" stroke="white" strokeWidth="3.5" strokeOpacity="0.35" strokeLinecap="round" />
-                  <path d="M 44 52 L 65 68 L 86 82 Z" fill="white" fillOpacity="0.45" />
-                </svg>
-              </div>
-              <div className="flex items-baseline leading-none gap-0.5">
-                <span className="font-extrabold text-[1.1rem] tracking-tight text-slate-900">Gozy</span>
-                <span className="font-medium text-[0.7rem] tracking-widest uppercase text-slate-400 ms-0.5">Travel</span>
-              </div>
-            </a>
-            {/* Back to Home */}
-            <a href={homeUrl}
-              className="hidden sm:flex items-center gap-1.5 text-sm text-slate-400 hover:text-blue-600 border border-slate-200 hover:border-blue-200 bg-slate-50 hover:bg-blue-50 rounded-lg px-3 py-1.5 transition-all">
-              <ChevronLeft className={`w-3.5 h-3.5 shrink-0 ${isRTL ? 'rotate-180' : ''}`} />
-              {at.backToHome}
-            </a>
-          </div>
-          <div className="flex items-center gap-3">
-            {user && (
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white text-sm font-bold shrink-0">
-                  {user.name ? user.name[0]!.toUpperCase() : user.email[0]!.toUpperCase()}
-                </div>
-                <span className="hidden sm:block text-sm font-medium text-slate-700 max-w-[140px] truncate">{user.name || user.email}</span>
-              </div>
-            )}
-            <button onClick={handleLogout}
-              className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 transition-colors px-3 py-1.5 rounded-lg hover:bg-slate-100">
-              <LogOut className="w-4 h-4" />
-              <span className="hidden sm:block">{at.signOut}</span>
-            </button>
-          </div>
-        </div>
-      </header>
+      <AccountNavbar user={user} onLogout={handleLogout} />
 
       <div className="max-w-5xl mx-auto w-full px-4 py-8 flex gap-6 flex-1">
 
