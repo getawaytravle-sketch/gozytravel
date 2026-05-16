@@ -1,0 +1,104 @@
+Fix all branding and multilingual email issues across the entire Gozy Travel platform.
+
+REQUIRED FIXES:
+
+1. GLOBAL LOGO SIZE
+- Increase logo size globally across:
+  - Homepage
+  - Navbar
+  - Client dashboard
+  - Admin dashboard
+  - Login/Register pages
+  - Mobile responsive view
+- Current logo is too small.
+- Use professional sizing:
+  - Desktop: height 52px–64px
+  - Mobile: height 40px–48px
+- Preserve aspect ratio.
+- Ensure retina/sharp rendering.
+
+2. UNIFY CLIENT LOGO
+- Client dashboard currently uses a different logo style.
+- Replace all old logos with the main official GozyTravel logo.
+- Use the same branding everywhere.
+
+3. EMAIL TEMPLATE BRANDING
+- Replace 🌍 earth emoji in emails with actual GozyTravel logo image.
+- Add logo at top center of email.
+- Logo should load from:
+  https://gozytravel.com/logo.png
+
+- Email design should be modern:
+  - white card
+  - blue primary color
+  - rounded corners
+  - Arabic RTL support
+  - responsive mobile design
+
+4. MULTI-LANGUAGE EMAILS
+- Detect selected language from website.
+- Save user preferred language during registration/login.
+
+RULES:
+- If language is Arabic:
+  - send Arabic email
+  - RTL direction
+  - Arabic content
+
+- If language is NOT Arabic:
+  - send English email
+  - LTR direction
+  - English content
+
+5. EMAIL LOCALIZATION EXAMPLES
+
+ARABIC SUBJECT:
+مرحبًا بك في جوزي ترافل ✈️
+
+ENGLISH SUBJECT:
+Welcome to Gozy Travel ✈️
+
+6. EMAIL TEMPLATE CONTENT
+
+Arabic Version:
+- Title:
+أهلاً بك في جوزي ترافل
+
+- Message:
+تم إنشاء حسابك بنجاح ويمكنك الآن حجز الرحلات والفنادق وإدارة حجوزاتك بسهولة.
+
+English Version:
+- Title:
+Welcome to Gozy Travel
+
+- Message:
+Your account has been created successfully. You can now book flights and hotels easily.
+
+7. RESEND EMAIL SYSTEM
+- Use Resend dynamic templates.
+- Send correct localized HTML template based on:
+  user.language
+
+8. DATABASE UPDATE
+Add:
+preferred_language
+
+inside users table.
+
+Save selected language automatically.
+
+9. RESPONSIVE FIXES
+- Ensure logo size adapts properly on:
+  - desktop
+  - tablet
+  - mobile
+
+10. CLEANUP
+- Remove all old mock branding remnants.
+- Remove inconsistent logos/icons.
+- Make branding identical everywhere.
+
+IMPORTANT:
+Do NOT break existing auth system.
+Do NOT remove resend integration.
+Keep dark/light theme compatibility.

@@ -198,7 +198,7 @@ export default function AdminShell({ adminEmail, onLogout }: AdminShellProps) {
     <div className="flex flex-col h-full">
       {/* Logo */}
       <div className={`flex items-center gap-3 px-4 py-4 border-b border-slate-200 shrink-0 ${collapsed ? 'justify-center' : ''}`}>
-        <GozyLogo height={48} priority />
+        <GozyLogo height={56} priority />
         {!collapsed && (
           <p className="text-[10px] text-slate-400 font-semibold truncate uppercase tracking-widest">{adminT.controlCenter}</p>
         )}

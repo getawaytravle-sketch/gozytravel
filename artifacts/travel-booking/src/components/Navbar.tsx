@@ -229,7 +229,7 @@ export function Navbar() {
               <Button variant="ghost" size="icon"><Menu className="h-5 w-5" /></Button>
             </SheetTrigger>
             <SheetContent side="right" className="flex flex-col gap-4 pt-10 w-72">
-              <div className="mb-2"><GozyLogo /></div>
+              <div className="mb-2"><GozyLogo height={44} /></div>
               <div className="border-b pb-4 mb-2">
                 {navLinks.map((link) => {
                   const active = isActive(link.href);

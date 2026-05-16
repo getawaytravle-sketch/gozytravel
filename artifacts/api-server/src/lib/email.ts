@@ -34,10 +34,9 @@ function shell(content: string, rtl: boolean): string {
 <table width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;">
 
 <!-- Logo -->
-<tr><td style="padding:0 0 20px;text-align:${rtl ? "right" : "left"};">
-  <span style="display:inline-block;background:linear-gradient(135deg,#0057B8 0%,#0080ff 100%);border-radius:10px;padding:7px 18px;color:#fff;font-weight:700;font-size:15px;letter-spacing:-0.01em;">
-    Gozy Travel
-  </span>
+<tr><td style="padding:0 0 24px;text-align:center;">
+  <img src="https://gozytravel.com/logo.png" alt="Gozy Travel" width="160"
+    style="display:block;margin:0 auto;height:auto;max-width:160px;border:0;" />
 </td></tr>
 
 <!-- Card -->
@@ -102,15 +101,16 @@ export async function sendWelcomeEmail(
   const link = verifyToken ? `${BASE_URL}/auth/verify-email?token=${verifyToken}` : undefined;
   const rtl  = isAr(locale);
 
-  const subjectEn = verifyToken ? "Welcome to Gozy Travel — verify your email" : "Welcome to Gozy Travel! 🌍";
-  const subjectAr = verifyToken ? "مرحباً بك في جوزي للسفر — تحقق من بريدك الإلكتروني" : "مرحباً بك في جوزي للسفر! 🌍";
+  const subjectEn = verifyToken ? "Welcome to Gozy Travel ✈️ — please verify your email" : "Welcome to Gozy Travel ✈️";
+  const subjectAr = verifyToken ? "مرحبًا بك في جوزي ترافل ✈️ — تحقق من بريدك الإلكتروني" : "مرحبًا بك في جوزي ترافل ✈️";
 
   const contentEn = `
-<h1 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 8px;">Welcome, ${name || "traveler"}! 🌍</h1>
+<h1 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 12px;">Welcome to Gozy Travel</h1>
 <p style="color:#475569;font-size:14px;margin:0 0 4px;line-height:1.7;">
+  Hi ${name || "there"}! Your account has been created successfully.
   ${link
-    ? "Your Gozy Travel account is ready. One last step — verify your email address to unlock flight search, hotel bookings, and your personal dashboard."
-    : "Your Gozy Travel account is ready. Start searching for flights and hotels, and enjoy your personal travel dashboard."
+    ? " One last step — verify your email address to unlock flight search, hotel bookings, and your personal dashboard."
+    : " You can now book flights and hotels easily and manage your bookings from your personal dashboard."
   }
 </p>
 ${link ? btn(link, "Verify Email Address", false) : ""}
@@ -118,17 +118,18 @@ ${divider()}
 <p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.6;">
   ${link
     ? "This link expires in <strong>24 hours</strong>. If you didn't create an account, you can safely ignore this email."
-    : "If you didn't create an account, please contact us at support@gozytravel.com."
+    : "If you didn't create this account, please contact us at <a href='mailto:support@gozytravel.com' style='color:#94a3b8;'>support@gozytravel.com</a>."
   }
 </p>
 ${link ? fallback(link, false) : ""}`;
 
   const contentAr = `
-<h1 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 8px;">أهلاً وسهلاً، ${name || "مسافر"}! 🌍</h1>
+<h1 style="font-size:22px;font-weight:700;color:#0f172a;margin:0 0 12px;">أهلاً بك في جوزي ترافل</h1>
 <p style="color:#475569;font-size:14px;margin:0 0 4px;line-height:1.9;">
+  مرحباً ${name || ""}! تم إنشاء حسابك بنجاح.
   ${link
-    ? "تم إنشاء حسابك في جوزي للسفر بنجاح. خطوة أخيرة — تحقق من بريدك الإلكتروني لتفعيل حسابك والوصول إلى البحث عن رحلات جوية وحجوزات فندقية ولوحة التحكم الخاصة بك."
-    : "تم إنشاء حسابك في جوزي للسفر بنجاح. ابدأ الآن بالبحث عن رحلات جوية وفنادق، واستمتع بلوحة التحكم الخاصة بك."
+    ? " خطوة أخيرة — تحقق من بريدك الإلكتروني لتفعيل حسابك والوصول إلى البحث عن رحلات جوية وحجوزات فندقية ولوحة التحكم الخاصة بك."
+    : " يمكنك الآن حجز الرحلات والفنادق وإدارة حجوزاتك بسهولة."
   }
 </p>
 ${link ? btn(link, "تحقق من عنوان البريد الإلكتروني", true) : ""}
@@ -136,7 +137,7 @@ ${divider()}
 <p style="color:#94a3b8;font-size:12px;margin:0;line-height:1.7;">
   ${link
     ? "ينتهي هذا الرابط خلال <strong>24 ساعة</strong>. إذا لم تقم بإنشاء حساب، يمكنك تجاهل هذه الرسالة بأمان."
-    : "إذا لم تقم بإنشاء هذا الحساب، يرجى التواصل معنا على support@gozytravel.com."
+    : "إذا لم تقم بإنشاء هذا الحساب، يرجى التواصل معنا على <a href='mailto:support@gozytravel.com' style='color:#94a3b8;'>support@gozytravel.com</a>."
   }
 </p>
 ${link ? fallback(link, true) : ""}`;

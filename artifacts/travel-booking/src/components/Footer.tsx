@@ -62,7 +62,7 @@ export function Footer() {
           {/* Brand */}
           <div className="space-y-4">
             <Link href="/" className="flex shrink-0" aria-label="Gozy Travel — Home">
-              <GozyLogo />
+              <GozyLogo height={56} />
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed">{tFooter('tagline')}</p>
           </div>

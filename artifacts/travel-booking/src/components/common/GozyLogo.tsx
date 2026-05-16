@@ -16,7 +16,7 @@ interface GozyLogoProps {
  * Full Gozy Travel logo PNG — G-mark + airplane + wordmark + Arabic tagline.
  * Transparent background; works on both light and dark surfaces.
  */
-export function GozyLogo({ height = 52, className, priority = false }: GozyLogoProps) {
+export function GozyLogo({ height = 56, className, priority = false }: GozyLogoProps) {
   return (
     <Image
       src="/images/gozy-logo.png"
@@ -35,7 +35,7 @@ export function GozyLogo({ height = 52, className, priority = false }: GozyLogoP
  * Renders the full logo PNG scaled to the requested size.
  * Use when a square icon was previously shown (admin sidebar, auth header, etc.)
  */
-export function GozyMark({ size = 34, priority = false }: { size?: number; priority?: boolean }) {
+export function GozyMark({ size = 36, priority = false }: { size?: number; priority?: boolean }) {
   return (
     <Image
       src="/images/gozy-logo.png"
@@ -66,7 +66,9 @@ export function GozyLogoLink({ className }: { className?: string }) {
       className={['flex shrink-0 items-center', className].filter(Boolean).join(' ')}
       aria-label="Gozy Travel — Home"
     >
-      <GozyLogo height={52} priority />
+      {/* Desktop: 60px  Mobile: 44px */}
+      <span className="hidden md:block"><GozyLogo height={60} priority /></span>
+      <span className="md:hidden"><GozyLogo height={44} priority /></span>
     </Link>
   );
 }
