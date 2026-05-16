@@ -1,0 +1,164 @@
+EMERGENCY PRODUCTION FIX REQUIRED
+
+Production domain:
+https://gozytravel.com
+
+BROKEN SYSTEMS:
+- Login does not work
+- Forgot password does not send email
+- OTP emails fail
+- Sessions fail
+- Account dashboard inaccessible
+
+The application worked before domain migration.
+
+This is likely a production environment / API routing / auth issue.
+
+FIX COMPLETELY.
+
+==================================================
+1. VERIFY API ROUTES
+==================================================
+
+Check all auth API routes:
+- /api/auth/login
+- /api/auth/register
+- /api/auth/forgot-password
+- /api/auth/reset-password
+- /api/auth/send-otp
+- /api/auth/verify-otp
+
+Ensure routes exist and work in production.
+
+==================================================
+2. VERIFY ENV VARIABLES
+==================================================
+
+Production secrets must exist:
+
+RESEND_API_KEY
+EMAIL_FROM
+DATABASE_URL
+APP_URL=https://gozytravel.com
+NEXT_PUBLIC_APP_URL=https://gozytravel.com
+NEXT_PUBLIC_API_URL=https://gozytravel.com/api
+
+Verify they are available in production runtime.
+
+==================================================
+3. FIX FRONTEND API CALLS
+==================================================
+
+Frontend must use:
+https://gozytravel.com/api
+
+NOT:
+- relative broken paths
+- replit.dev URLs
+- localhost
+
+==================================================
+4. RESEND EMAIL DEBUG
+==================================================
+
+Forgot password emails are not sending.
+
+Check:
+- resend initialization
+- API key
+- sender email
+- domain verification
+- server logs
+
+Add server logging for:
+- forgot password requests
+- resend send attempts
+- resend errors
+
+==================================================
+5. AUTH COOKIE FIX
+==================================================
+
+Use production cookies:
+
+secure: true
+sameSite: "lax"
+httpOnly: true
+domain: ".gozytravel.com"
+
+==================================================
+6. LOGIN DEBUG
+==================================================
+
+Add temporary logging:
+- request received
+- user found
+- password validation
+- session creation
+- cookie creation
+
+Identify exact failing step.
+
+==================================================
+7. PASSWORD RESET FLOW
+==================================================
+
+Verify:
+- token generation
+- token DB save
+- email send
+- reset page route
+- token validation
+- password update
+
+==================================================
+8. CORS
+==================================================
+
+Allow:
+https://gozytravel.com
+https://www.gozytravel.com
+
+credentials: true
+
+==================================================
+9. MIDDLEWARE
+==================================================
+
+Check middleware.ts
+
+Ensure:
+- auth APIs not blocked
+- reset-password accessible
+- sessions validated correctly
+
+==================================================
+10. BUILD + DEPLOY
+==================================================
+
+After fixes:
+- rebuild production app
+- clear cache
+- redeploy
+
+==================================================
+11. FINAL QA
+==================================================
+
+Verify ALL:
+- register
+- OTP email
+- login
+- forgot password email
+- reset password
+- account dashboard
+- admin dashboard
+
+==================================================
+12. IMPORTANT
+==================================================
+
+DO NOT use mock fixes.
+DO NOT bypass authentication.
+DO NOT disable security.
+Implement proper production-ready auth repair.
