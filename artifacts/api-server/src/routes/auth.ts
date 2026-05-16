@@ -268,7 +268,7 @@ router.post("/auth/forgot-password", authLimiter, async (req: Request, res: Resp
     const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase())).limit(1);
     if (!user || user.disabled) return;
     const token  = generateToken();
-    const expiry = new Date(Date.now() + 60 * 60 * 1000);
+    const expiry = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes — single-use
     await db.update(usersTable).set({ passwordResetToken: token, passwordResetExpiry: expiry }).where(eq(usersTable.id, user.id));
     void sendPasswordResetEmail(user.email, user.name, token, user.locale);
     logAudit({ userId: user.id, email: user.email, action: AUDIT_ACTIONS.PASSWORD_RESET_REQUESTED, ip, userAgent: ua });

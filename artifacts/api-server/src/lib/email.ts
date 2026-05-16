@@ -217,35 +217,37 @@ export async function sendPasswordResetEmail(
   const link = `${BASE_URL}/auth/reset-password?token=${token}`;
   const rtl  = isAr(locale);
 
-  const subjectEn = "Reset your Gozy Travel password";
-  const subjectAr = "إعادة تعيين كلمة مرور جوزي للسفر";
+  const subjectEn = "Reset Your Password - Gozy Travel";
+  const subjectAr = "إعادة تعيين كلمة المرور - جوزي ترافل";
 
   const contentEn = `
-<h1 style="font-size:20px;font-weight:700;color:#0f172a;margin:0 0 8px;">Reset your password</h1>
-<p style="color:#475569;font-size:14px;margin:0;line-height:1.7;">
-  Hi ${name || "there"}, we received a request to reset the password for your Gozy Travel account. Click the button below to set a new password.
-</p>
+<h1 style="font-size:20px;font-weight:700;color:#0f172a;margin:0 0 16px;">Reset Your Password</h1>
+<p style="color:#475569;font-size:14px;margin:0 0 6px;line-height:1.7;">Hello ${name || "there"},</p>
+<p style="color:#475569;font-size:14px;margin:0 0 6px;line-height:1.7;">We received a request to reset your password.</p>
+<p style="color:#475569;font-size:14px;margin:0 0 4px;line-height:1.7;">Click the button below to create a new password.</p>
 ${btn(link, "Reset Password", false)}
 ${divider()}
 <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px 18px;">
   <p style="color:#92400e;font-size:12px;margin:0;font-weight:600;">Security notice</p>
   <p style="color:#78350f;font-size:12px;margin:6px 0 0;line-height:1.6;">
-    This link expires in <strong>1 hour</strong> and can only be used once. If you didn't request a password reset, your account is safe — no action is needed.
+    This link expires in <strong>15 minutes</strong> and can only be used once.<br>
+    If you did not request this, you can safely ignore this email.
   </p>
 </div>
 ${fallback(link, false)}`;
 
   const contentAr = `
-<h1 style="font-size:20px;font-weight:700;color:#0f172a;margin:0 0 8px;">إعادة تعيين كلمة المرور</h1>
-<p style="color:#475569;font-size:14px;margin:0;line-height:1.9;">
-  مرحباً ${name || "هناك"}، تلقينا طلباً لإعادة تعيين كلمة مرور حسابك في جوزي للسفر. انقر على الزر أدناه لتعيين كلمة مرور جديدة.
-</p>
+<h1 style="font-size:20px;font-weight:700;color:#0f172a;margin:0 0 16px;">إعادة تعيين كلمة المرور</h1>
+<p style="color:#475569;font-size:14px;margin:0 0 6px;line-height:1.9;">مرحبًا ${name || ""},</p>
+<p style="color:#475569;font-size:14px;margin:0 0 6px;line-height:1.9;">تلقينا طلبًا لإعادة تعيين كلمة المرور الخاصة بحسابك.</p>
+<p style="color:#475569;font-size:14px;margin:0 0 4px;line-height:1.9;">اضغط على الزر أدناه لإنشاء كلمة مرور جديدة.</p>
 ${btn(link, "إعادة تعيين كلمة المرور", true)}
 ${divider()}
 <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:14px 18px;">
   <p style="color:#92400e;font-size:12px;margin:0;font-weight:600;">تنبيه أمني</p>
   <p style="color:#78350f;font-size:12px;margin:6px 0 0;line-height:1.7;">
-    ينتهي هذا الرابط خلال <strong>ساعة واحدة</strong> ويمكن استخدامه مرة واحدة فقط. إذا لم تطلب إعادة تعيين كلمة المرور، فحسابك آمن ولا حاجة لأي إجراء.
+    ينتهي الرابط خلال <strong>15 دقيقة</strong> ولا يمكن استخدامه إلا مرة واحدة.<br>
+    إذا لم تطلب هذا الإجراء، يمكنك تجاهل الرسالة بأمان.
   </p>
 </div>
 ${fallback(link, true)}`;
